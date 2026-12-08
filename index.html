@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>NEXORA – Connect Beyond Limits</title>
+<meta name="claude:search" content="NEXORA adalah aplikasi messenger premium berbahasa Indonesia bertema biru gelap. Bisa masuk dengan OTP, mengobrol, melihat story, panggilan, komunitas, dan pengaturan tema. Mirip WhatsApp atau Telegram.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#070b1a;--bg2:#0d1328;--card:#141c38;--tx:#eef1ff;--mu:#8a94b8;--ac:#4f6bff;--bd:#222c50;--in:#18213f;color-scheme:dark}
+:root[data-theme=light]{--bg:#fff;--bg2:#f3f5fc;--card:#eef1fa;--tx:#111936;--mu:#6b7496;--bd:#e0e5f3;--in:#e9edf8;color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:15px/1.4 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 20% 0,#1b2a6b55,transparent),#04060f;color:var(--tx);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input{font:inherit;color:inherit;border:0;background:none;outline:0}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#app{position:relative;width:100%;max-width:420px;height:100%;max-height:860px;background:var(--bg);overflow:hidden;box-shadow:0 0 0 1px var(--bd),0 30px 80px #0009}
+@media(min-width:900px){#app{max-width:1080px;height:min(780px,94vh);border-radius:24px}}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.scr.on{display:flex;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.logo{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,#1d2f8f,#0b1235);display:grid;place-items:center;box-shadow:0 0 40px #4f6bff66;font-size:52px;font-weight:900;font-style:italic;color:#6f8cff}
+.logo b{background:linear-gradient(135deg,#7aa2ff,#7b4dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+h1{font-size:28px;letter-spacing:.06em}h2{font-size:22px}.mu{color:var(--mu);font-size:13px}
+.btn{background:linear-gradient(135deg,var(--ac),#6a4dff);color:#fff;padding:14px;border-radius:14px;font-weight:700;width:100%;box-shadow:0 8px 24px #4f6bff44}
+.btn.g{background:var(--card);color:var(--tx);box-shadow:none;border:1px solid var(--bd)}
+.fld{width:100%;background:var(--in);border-radius:12px;padding:14px;border:1px solid var(--bd);text-align:left}
+.pad{padding:24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.otp{display:flex;gap:8px;justify-content:center}.otp input{width:44px;height:52px;text-align:center;font-size:20px;font-weight:700;background:var(--in);border:1px solid var(--bd);border-radius:12px}.otp input:focus{border-color:var(--ac)}
+.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:9px;background:var(--bd)}.dots i.on{background:var(--ac);width:18px}
+.hero{width:210px;height:150px;border-radius:30px;background:linear-gradient(135deg,#27389a,#10173d);display:grid;place-items:center;font-size:64px;box-shadow:0 0 50px #4f6bff44}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;position:relative}
+.av.on::after{content:"";position:absolute;right:0;bottom:0;width:28%;height:28%;border-radius:50%;background:#2ee59d;border:2px solid var(--bg)}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}.top h3{flex:1;font-size:19px}
+.ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px}.ib:hover{background:var(--card)}
+.srch{margin:6px 16px;background:var(--in);border-radius:12px;padding:11px 14px;width:calc(100% - 32px)}
+.body{flex:1;overflow:auto;min-height:0}
+.stories{display:flex;gap:14px;padding:10px 16px;overflow:auto}.stories div{text-align:center;font-size:12px;color:var(--mu);cursor:pointer;flex:none}.ring{padding:3px;border-radius:50%;background:conic-gradient(var(--ac),#9b5cff,var(--ac));display:inline-block}.ring .av{border:3px solid var(--bg)}
+.row{display:flex;gap:12px;align-items:center;padding:10px 16px;cursor:pointer;width:100%;text-align:left}.row:hover,.row.sel{background:var(--bg2)}
+.row .m{flex:1;min-width:0}.row b{display:block}.row .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .r{text-align:right;font-size:12px;color:var(--mu)}
+.bd{background:var(--ac);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;display:inline-block;margin-top:3px}
+.nav{display:flex;border-top:1px solid var(--bd);background:var(--bg);padding:6px 0}.nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mu);gap:2px;padding:4px}.nav button span{font-size:19px}.nav .on{color:var(--ac)}
+#main{width:100%}
+@media(min-width:900px){#main,#sub{right:auto;width:390px;border-right:1px solid var(--bd)}#chat{left:390px}#chat .bk{display:none}}
+#chat{z-index:2}#sub,#story{z-index:3}#story{background:#000}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--wp,var(--bg))}
+.b{max-width:78%;padding:9px 13px;border-radius:16px;background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
+.b.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),#3b52e0);color:#fff;border-radius:16px 16px 4px 16px}
+.b small{display:block;text-align:right;opacity:.6;font-size:10px;margin-top:2px}
+.vn{display:flex;align-items:center;gap:8px;min-width:170px}.vn i{flex:1;height:4px;border-radius:4px;background:#fff5}
+.img{width:200px;height:120px;border-radius:12px;background:linear-gradient(#ff9a56,#7a3d8c 60%,#1b2a55);margin-bottom:4px}
+.inp{display:flex;gap:8px;padding:10px;align-items:center;border-top:1px solid var(--bd)}.inp input{flex:1;background:var(--in);border-radius:22px;padding:11px 16px}
+.send{width:42px;height:42px;border-radius:50%;background:var(--ac);color:#fff;font-size:17px}
+.chips{display:flex;gap:8px;padding:8px 16px;overflow:auto}.chip{padding:6px 14px;border-radius:18px;background:var(--card);font-size:13px;flex:none}.chip.on{background:var(--ac);color:#fff}
+.sec{padding:8px 16px;color:var(--mu);font-size:12px;font-weight:700}
+.tg{width:46px;height:26px;border-radius:14px;background:var(--bd);position:relative;flex:none;transition:.2s}.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.tg.on{background:var(--ac)}.tg.on::after{left:23px}
+.ico{width:34px;height:34px;border-radius:10px;background:var(--card);display:grid;place-items:center;flex:none}
+.sw{display:flex;gap:12px;padding:6px 16px}.sw i{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent}.sw i.on{border-color:var(--tx)}
+.ring2{width:150px;height:150px;border-radius:50%;margin:16px auto;display:grid;place-items:center;background:conic-gradient(var(--ac) 68%,var(--bd) 0)}.ring2 div{width:118px;height:118px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center;font-size:26px;font-weight:800}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 16px}.grid3 i{aspect-ratio:1;border-radius:8px}
+.card{margin:10px 16px;padding:16px;background:var(--card);border-radius:18px;text-align:center}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card);border:1px solid var(--bd);padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:9}#toast.on{opacity:1}
+.empty{flex:1;display:none;align-items:center;justify-content:center;color:var(--mu);flex-direction:column;gap:8px}
+@media(min-width:900px){#chat:not(.has) .empty{display:flex}#chat:not(.has)>:not(.empty){display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+ <section class="scr on" id="splash"><div class="center"><div class="logo"><b>N</b></div><h1>NEXORA</h1><p class="mu">Connect Beyond Limits</p></div></section>
+
+ <section class="scr" id="onb"><div class="center"><div class="hero" id="hero">💬</div><h2 id="ot">Terhubung dengan Semua Orang</h2><p class="mu" id="od">Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.</p><div class="dots" id="dots"><i class="on"></i><i></i><i></i></div></div>
+  <div class="pad" style="flex:none"><button class="btn" id="nx">Mulai</button><button class="mu" onclick="go('login')">Lewati</button></div></section>
+
+ <section class="scr" id="login"><div class="pad" style="justify-content:center;text-align:center;align-items:center"><div class="logo" style="width:56px;height:56px;font-size:34px;border-radius:16px"><b>N</b></div><h2>Selamat Datang 👋</h2><p class="mu">Masuk untuk melanjutkan</p>
+  <input class="fld" id="em" placeholder="Email atau No. HP" autocomplete="username"><input class="fld" type="password" placeholder="Kata sandi" autocomplete="current-password">
+  <button class="btn" onclick="go('otp');tick()">Masuk</button><p class="mu">atau lanjutkan dengan</p><button class="btn g" onclick="go('otp');tick()">G&nbsp; Lanjutkan dengan Google</button><button class="mu" onclick="go('otp');tick()">Buat Akun</button></div></section>
+
+ <section class="scr" id="otp"><div class="pad" style="justify-content:center;text-align:center;align-items:center"><div style="font-size:54px">🛡️</div><h2>Verifikasi Akun</h2><p class="mu">Masukkan kode 6 digit yang dikirim ke nomormu</p>
+  <div class="otp" id="ob"></div><p class="mu" id="rs">Kirim ulang kode dalam 00:45</p><button class="btn" id="vf">Verifikasi</button></div></section>
+
+ <section class="scr" id="prof"><div class="pad" style="justify-content:center;text-align:center;align-items:center"><h2>Lengkapi Profilmu</h2><p class="mu">Tambahkan foto dan nama</p><div class="ring"><div class="av" style="width:96px;height:96px;font-size:34px;background:linear-gradient(135deg,#ff7eb3,#7b4dff)">👤</div></div>
+  <input class="fld" id="nm" placeholder="Nama lengkap" maxlength="30"><input class="fld" placeholder="Bio (opsional)"><button class="btn" onclick="enter()">Lanjutkan</button></div></section>
+
+ <section class="scr" id="main">
+  <div id="p0" class="pane" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+  <div id="p1" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
+  <div id="p2" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
+  <div id="p3" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
+  <nav class="nav" id="nav"></nav></section>
+
+ <section class="scr" id="chat"><div class="empty"><div class="logo"><b>N</b></div><b>NEXORA Web</b><span>Pilih obrolan untuk mulai</span></div></section>
+ <section class="scr" id="sub"></section>
+ <section class="scr" id="story"></section>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),T=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.i);T.i=setTimeout(()=>e.classList.remove('on'),1800)};
+const COL=['#ff7eb3,#7b4dff','#4facfe,#00c6ff','#f6d365,#fda085','#43e97b,#38a3a5','#fa709a,#fee140','#a18cd1,#fbc2eb'];
+const av=(n,s=46,on)=>`<div class="av ${on?'on':''}" style="width:${s}px;height:${s}px;font-size:${s/2.6}px;background:linear-gradient(135deg,${COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%6]})">${n[0]}</div>`;
+let me='',cur=null,tab=0,C=[],M={},K=[];
+const SK='nexora_v1';function save(){try{localStorage.setItem(SK,JSON.stringify({me,C,M,K}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(SK)||'null');if(d){me=d.me||'';C=d.C||[];M=d.M||{};K=d.K||[]}}catch(e){}
+function go(id){document.querySelectorAll('#app>.scr:not(#main):not(#chat):not(#sub):not(#story)').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on')}
+setTimeout(()=>me?enter(true):go('onb'),1800);
+const OB=[['💬','Terhubung dengan Semua Orang','Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.'],['🛡️','Privasi Terjamin','Pesanmu terlindungi dan hanya bisa dibaca oleh kamu dan lawan bicara.'],['✨','Dibantu NEXORA AI','Rangkum obrolan dan tulis balasan lebih cepat dengan asisten AI.']];let oi=0;
+$('#nx').onclick=()=>{if(oi<2){oi++;$('#hero').textContent=OB[oi][0];$('#ot').textContent=OB[oi][1];$('#od').textContent=OB[oi][2];[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i==oi));if(oi==2)$('#nx').textContent='Mulai Sekarang'}else go('login')};
+$('#ob').innerHTML=[...Array(6)].map(()=>'<input inputmode="numeric" maxlength="1" aria-label="Digit kode">').join('');
+const oi_=[...$('#ob').children];oi_.forEach((e,i)=>{e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value&&oi_[i+1])oi_[i+1].focus()};e.onkeydown=k=>{if(k.key=='Backspace'&&!e.value&&oi_[i-1])oi_[i-1].focus()}});
+let sec=45,ti;function tick(){sec=45;clearInterval(ti);ti=setInterval(()=>{sec--;$('#rs').textContent=sec>0?'Kirim ulang kode dalam 00:'+String(sec).padStart(2,'0'):'Kirim ulang kode';if(sec<=0)clearInterval(ti)},1000)}
+$('#vf').onclick=()=>{if(oi_.every(e=>e.value))go('prof');else T('Isi 6 digit kode dulu ya')};
+function enter(x){if(!x)me=($('#nm').value.replace(/['"<>\\`$]/g,'').trim())||'Pengguna';save();document.querySelectorAll('#app>.scr.on').forEach(e=>e.classList.remove('on'));$('#main').classList.add('on');render()}
+const NAV=[['💬','Chat'],['📞','Panggilan'],['👥','Komunitas'],['👤','Profil']];
+function sw(i){tab=i;render()}
+function render(){
+ $('#nav').innerHTML=NAV.map((n,i)=>`<button class="${i==tab?'on':''}" onclick="sw(${i})"><span>${n[0]}</span>${n[1]}</button>`).join('');
+ document.querySelectorAll('.pane').forEach((p,i)=>p.style.display=i==tab?'flex':'none');
+ const q=($('#q')||{}).value||'';
+ $('#p0').innerHTML=`<div class="top"><h3>NEXORA</h3><button class="ib" onclick="sub('kon')" aria-label="Kontak baru">✏️</button></div><input class="srch" id="q" placeholder="🔍 Cari obrolan…" value="${q}" oninput="list()"><div class="body"><div class="stories"><div onclick="story('Kamu')"><span class="ring">${av(me,56)}</span><br>Story Kamu</div></div><div id="cl"></div></div>`;
+ list();$('#q').focus&&q&&($('#q').setSelectionRange(q.length,q.length));
+ $('#p1').innerHTML=`<div class="top"><h3>Panggilan</h3></div><div class="chips">${['Semua','Tak terjawab','Masuk','Keluar'].map((c,i)=>`<button class="chip ${i?'':'on'}" onclick="cf(this,${i})">${c}</button>`).join('')}</div><div class="body" id="cb"></div>`;cf(null,0);
+ $('#p2').innerHTML=`<div class="top"><h3>Komunitas</h3></div><div class="body"><div class="card"><div style="font-size:38px">🌐</div><h3>Belum ada komunitas</h3><p class="mu" style="margin:6px 0 12px">Buat komunitas untuk berdiskusi dengan banyak orang.</p><button class="btn" onclick="T('Komunitas butuh server, belum tersambung')">Buat Komunitas</button></div></div>`;
+ $('#p3').innerHTML=`<div class="top"><h3>Pengaturan</h3></div><div class="body"><div class="card" style="background:none"><div style="display:grid;place-items:center">${av(me,84)}</div><h3 style="margin-top:8px">${me}</h3><p class="mu">@${me.toLowerCase().replace(/\s+/g,'')}</p><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="T('Edit profil segera hadir')">Edit Profil</button><button class="btn g" onclick="T('Tautan profil disalin')">Bagikan</button></div></div>${[['🔑','Akun','Keamanan · Email','acc'],['🔒','Privasi & Keamanan','Terakhir dilihat · Tanda baca','pri'],['🎨','Tema & Personalisasi','Mode gelap · Wallpaper','tema'],['🔔','Notifikasi','Suara · Getar','not'],['💾','Penyimpanan','Penggunaan data','sto'],['❓','Bantuan','FAQ · Dukungan','bnt']].map(r=>`<button class="row" onclick="sub('${r[3]}')"><span class="ico">${r[0]}</span><span class="m"><b>${r[1]}</b><span class="mu">${r[2]}</span></span>›</button>`).join('')}</div>`}
+function list(){const q=(($('#q')||{}).value||'').toLowerCase();$('#cl').innerHTML=C.filter(c=>c.n.toLowerCase().includes(q)).map(c=>`<button class="row ${cur==c.n?'sel':''}" onclick="openChat('${c.n}')">${av(c.n,48,c.on)}<span class="m"><b>${c.n}</b><span class="mu">${c.m}</span></span><span class="r">${c.t}${c.u?`<br><span class="bd">${c.u}</span>`:''}</span></button>`).join('')||'<p class="mu" style="padding:24px;text-align:center">'+(C.length?'Tidak ada obrolan ditemukan':'Belum ada obrolan.<br>Ketuk ✏️ untuk menambah kontak.')+'</p>'}
+function cf(b,i){if(b){document.querySelectorAll('#p1 .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on')}$('#cb').innerHTML='<div class="empty" style="display:flex;padding:60px 24px;text-align:center"><div style="font-size:42px">📞</div><b>Belum ada riwayat panggilan</b><span>Panggilan suara dan video akan muncul di sini.</span></div>'}
+function openChat(n){cur=n;const c=C.find(x=>x.n==n)||{n,on:1};c.u=0;if(!M[n])M[n]=[];const ch=$('#chat');ch.classList.add('has','on');ch.innerHTML=`<div class="empty"></div><div class="top" style="border-bottom:1px solid var(--bd)"><button class="ib bk" onclick="closeChat()" aria-label="Kembali">←</button>${av(n,40,c.on)}<div style="flex:1"><b>${n}</b><div class="mu" id="st">Kontak NEXORA</div></div><button class="ib" onclick="T('Panggilan belum tersambung ke server')" aria-label="Video">🎥</button><button class="ib" onclick="T('Panggilan belum tersambung ke server')" aria-label="Telepon">📞</button></div><div class="msgs" id="ms"></div><div class="inp"><button class="ib" onclick="T('Lampiran segera hadir')" aria-label="Lampiran">📎</button><input id="mi" placeholder="Ketik pesan…" onkeydown="if(event.key=='Enter')snd()"><button class="send" onclick="snd()" aria-label="Kirim">➤</button></div>`;draw();list()};
+function closeChat(){$('#chat').classList.remove('on','has');cur=null;list()}
+function draw(){const e=$('#ms');if(!e)return;e.innerHTML=!M[cur].length?'<p class="mu" style="margin:auto;text-align:center">Belum ada pesan.<br>Mulai obrolan sekarang 👋</p>':M[cur].map(m=>`<div class="b ${m.me?'me':''}">${m.vn?'<div class="vn">▶<i></i>0:32</div>':''}${m.img?'<div class="img"></div>':''}${m.x||''}<small>${m.t}</small></div>`).join('');e.scrollTop=e.scrollHeight}
+const now=()=>new Date().toTimeString().slice(0,5);
+function snd(){const i=$('#mi'),v=i.value.trim();if(!v)return;const n=cur;M[n].push({me:1,x:v.replace(/</g,'&lt;'),t:now()});i.value='';draw();const c=C.find(x=>x.n==n);if(c){c.m='Kamu: '+v;c.t=now()}save();list()}
+function story(n){const s=$('#story');s.classList.add('on');s.innerHTML=`<div class="top" style="color:#fff">${av(me,40)}<div style="flex:1"><b>Story Kamu</b></div><button class="ib" onclick="$('#story').classList.remove('on')" aria-label="Tutup">✕</button></div><div class="center" style="color:#fff;font-size:60px">📸<p style="font-size:16px;font-weight:700">Belum ada story</p><p style="font-size:13px;opacity:.7">Unggah story butuh server. Segera hadir.</p></div>`}
+const tg=(l,d,on=1)=>`<div class="row" style="cursor:default"><span class="m"><b>${l}</b>${d?`<span class="mu">${d}</span>`:''}</span><button class="tg ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${l}" onclick="this.classList.toggle('on');this.setAttribute('aria-checked',this.classList.contains('on'))"></button></div>`;
+const WP=['#0d1328','#1b2a6b','#3a1b5c','#0f3b3a'];
+function sub(k){const s=$('#sub');s.classList.add('on');let t='',b='';
+ if(k=='kon'){t='Kontak';b=`<div style="display:flex;gap:8px;padding:8px 16px"><input class="fld" id="kn" placeholder="Nama kontak baru" maxlength="30" onkeydown="if(event.key=='Enter')addK()"><button class="btn" style="width:auto;padding:0 18px" onclick="addK()">Tambah</button></div><div style="padding:0 16px 8px"><button class="btn g" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>T('Tautan undangan disalin'),()=>T('Gagal menyalin'))">👋 Undang Teman</button></div>`+(K.length?K.map(k=>`<button class="row" onclick="$('#sub').classList.remove('on');openChat('${k}')">${av(k,46)}<span class="m"><b>${k}</b></span></button>`).join(''):'<p class="mu" style="padding:24px;text-align:center">Belum ada kontak</p>')}
+ if(k=='tema'){t='Tema & Personalisasi';b=`<div class="sec">Tema</div>${[['Gelap','dark'],['Terang','light']].map(x=>`<button class="row" onclick="document.documentElement.dataset.theme='${x[1]}';sub('tema')"><span class="m"><b>${x[0]}</b></span>${document.documentElement.dataset.theme==x[1]?'<span style="color:var(--ac)">●</span>':'○'}</button>`).join('')}<div class="sec">Warna Aksen</div><div class="sw">${['#4f6bff','#2f9bff','#1fc8a5','#f5a524','#f0457a','#9b5cff'].map(c=>`<i style="background:${c}" class="${getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()==c?'on':''}" onclick="document.documentElement.style.setProperty('--ac','${c}');sub('tema')"></i>`).join('')}</div><div class="sec">Wallpaper Chat</div><div class="sw">${WP.map(c=>`<i style="background:${c}" onclick="document.documentElement.style.setProperty('--wp','${c}');T('Wallpaper diterapkan')"></i>`).join('')}</div>`}
+ if(k=='pri'){t='Privasi & Keamanan';b=tg('Terakhir dilihat','Semua orang')+tg('Tanda baca','Centang biru')+tg('Status online')+tg('Foto profil','Kontak saya')+tg('Tentang')+tg('Grup','Semua orang',0)}
+ if(k=='not'){t='Notifikasi';b=tg('Notifikasi pesan')+tg('Suara','Bawaan')+tg('Getar')+tg('Pratinjau dalam aplikasi')+tg('Notifikasi panggilan')+tg('Notifikasi grup')}
+ if(k=='sto'){t='Penyimpanan';b=`<div class="ring2" id="rg"><div id="rp">0%</div></div><div class="row" style="cursor:default"><span class="m"><b>Data obrolan</b></span><span class="mu" id="rd">0 KB</span></div><div style="padding:16px"><button class="btn g" onclick="wipe(this)">Hapus Data Lokal</button></div>`;est()}
+ if(k=='acc'){t='Akun';b=tg('Verifikasi 2 langkah','Keamanan ekstra',0)+tg('Notifikasi keamanan')}
+ if(k=='bnt'){t='Bantuan';b=['FAQ','Hubungi dukungan','Tentang NEXORA 1.0'].map(x=>`<button class="row" onclick="T('${x}')"><span class="m"><b>${x}</b></span>›</button>`).join('')}
+ s.innerHTML=`<div class="top"><button class="ib" onclick="$('#sub').classList.remove('on')" aria-label="Kembali">←</button><h3>${t}</h3></div><div class="body">${b}</div>`}
+function addK(){const i=$('#kn'),n=i.value.replace(/['"<>\\`$]/g,'').trim();if(!n)return T('Isi nama kontak dulu');if(K.includes(n))return T('Kontak sudah ada');K.push(n);C.unshift({n,m:'Belum ada pesan',t:''});save();sub('kon');list()}
+function wipe(b){if(!b.dataset.c){b.dataset.c=1;b.textContent='Ketuk lagi untuk menghapus';return}try{localStorage.removeItem(SK)}catch(e){}location.reload()}
+async function est(){let u=0,q=0;try{u=(localStorage.getItem(SK)||'').length*2}catch(e){}try{q=(await navigator.storage.estimate()).quota||0}catch(e){}const p=q?Math.min(100,u/q*100):0,g=$('#rg');if(!g)return;g.style.background=`conic-gradient(var(--ac) ${p}%,var(--bd) 0)`;$('#rp').innerHTML=p.toFixed(1)+'%<small class="mu" style="font-size:11px;font-weight:400;display:block">'+(u/1024).toFixed(1)+' KB</small>';$('#rd').textContent=(u/1024).toFixed(1)+' KB'}
+</script>
+</body>
+</html>
