@@ -27,3 +27,11 @@ Menu 📎 (Kirim) sekarang punya: Kapsul Waktu, Game, Papan, Stiker. Tombol 🏷
 5. Stiker        - foto -> stiker (hapus latar otomatis untuk latar polos + kuas), video -> stiker gerak (GIF, maks. 3 detik).
 Paket stiker disimpan di IndexedDB perangkat (maks. 24). Cadangan chat menyimpan kapsul, game, aura, papan, dan stiker di pesan;
 paket stiker pribadi belum ikut dicadangkan.
+
+
+=== FITUR 6 (fitur6.js + fitur6.css) ===
+1. Terjemahan otomatis - menu ⋮ > Terjemahan otomatis (per chat, pilih bahasa tujuan) + "Terjemahkan" di menu pesan. Memakai Translator bawaan Chrome bila ada, jika tidak MyMemory (butuh internet, kuota gratis harian terbatas).
+2. Panggilan - tombol 🖥️ Bagikan layar (browser desktop/Android yang mendukung) dan 🔄 Balik kamera. Lawan bicara masih simulasi; panggilan antar perangkat sungguhan butuh server WebRTC.
+3. Polling - 📎 > Polling (pilihan tunggal/ganda, hasil langsung, tutup polling). Suara kontak = simulasi demo.
+4. Pesan terjadwal lanjutan - kalender + jam, ulangi harian/mingguan/bulanan, edit teks/waktu, kirim sekarang, batalkan. Kelola semua di ⋮ atau Profil > Terjadwal & Pengingat.
+5. Pengingat pesan - ketuk pesan > Ingatkan saya (10 mnt / 1 jam / 3 jam / besok 08:00 / pilih waktu). Muncul kartu + notifikasi browser selama aplikasi terbuka.
