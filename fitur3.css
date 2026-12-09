@@ -1,0 +1,35 @@
+/* NEXORA fitur3 — balas (swipe), teruskan, sematkan, pilih pesan, cadangan, pemulihan akun */
+.msgs{overflow-x:hidden}
+.b{touch-action:pan-y}
+.b.swr{box-shadow:0 0 0 2px var(--ac)}
+.b.selx{outline:2px solid var(--ac);outline-offset:2px}
+.b.selx::after{content:"✓";position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;display:grid;place-items:center}
+.flash{animation:flash 1.3s}
+@keyframes flash{0%,55%{box-shadow:0 0 0 3px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
+.qt.rl{cursor:pointer}
+.fwl{font-size:11px;opacity:.75;font-style:italic;margin-bottom:2px}
+
+/* bar balasan di atas kolom ketik */
+.rpb{display:flex;align-items:center;gap:6px;padding:8px 10px 0;border-top:1px solid var(--bd);background:var(--bg)}
+.rpb+.inp{border-top:0}
+.rq{flex:1;min-width:0;border-left:3px solid var(--ac);background:var(--card);border-radius:8px;padding:4px 10px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rq b{display:block;color:var(--ac)}.rq br{display:none}
+
+/* bar pesan tersemat */
+.pnb{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 14px;border-bottom:1px solid var(--bd);background:var(--bg2)}
+.pnb .pt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:6px 0}
+.pnb .pc{font-size:11px;color:var(--ac);font-weight:700}
+.pnb .px{flex:1;min-width:0;font-size:12px;line-height:1.3}
+.pnb .px b{display:block;color:var(--ac);font-size:11px}
+.pnb .px span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* mode pilih pesan */
+.selbar{display:none;align-items:center;gap:4px;padding:14px 12px 8px}
+.selbar b{flex:1;font-size:16px}
+#chat.selmode>.selbar{display:flex}
+#chat.selmode>.top{display:none}
+
+/* akun & cadangan */
+.bdg{display:inline-block;background:var(--ac);color:#fff;border-radius:8px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:6px;vertical-align:middle}
+.rcode{font:800 21px/1.7 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-align:center;padding:14px 8px;margin:6px 16px;background:var(--card);border-radius:14px;user-select:all;word-break:break-all}
+select.fld{appearance:none;-webkit-appearance:none}
