@@ -136,6 +136,7 @@ function cleanMsg(m,map){if(!m||typeof m!='object')return null;const o={id:sidOk
  if(m.vid&&map[m.vid]){o.vid=map[m.vid];o.fm={name:fnm(m.fm&&m.fm.name),size:+(m.fm&&m.fm.size)||0}}
  if(m.file&&typeof m.file=='object'&&map[m.file.fid])o.file={name:fnm(m.file.name),size:+m.file.size||0,type:String(m.file.type||'').replace(/[^\w.+\/-]/g,'').slice(0,80),fid:map[m.file.fid]};
  if(m.loc&&isFinite(+m.loc.lat)&&isFinite(+m.loc.lng))o.loc={lat:+m.loc.lat,lng:+m.loc.lng};if(m.ct&&typeof m.ct=='object'&&nm(m.ct.name))o.ct={name:nm(m.ct.name),phone:String(m.ct.phone||'').replace(/[^\d+]/g,'').slice(0,16)};
+ if(window.nxClean)window.nxClean(m,o);
  return(o.x||o.img||o.vn||o.vid||o.file||o.loc||o.ct||o.del||o.sys)?o:null}
 function cleanStory(s,map,have){if(!s||!['foto','video','teks'].includes(s.type))return null;const o={id:sidOk(String(s.id||'')),type:s.type,w:+s.w||Date.now(),priv:['all','except','only','me'].includes(s.priv)?s.priv:'all',pl:ns(s.pl),mus:Number.isInteger(s.mus)&&s.mus>=-1&&s.mus<MUS.length?s.mus:-1,hl:s.hl?1:0,bg:BGS.includes(s.bg)?s.bg:BGS[0],text:tx(s.text),cap:tx(s.cap)};
  if(s.type=='foto'){if(!IMG.test(s.d))return null;o.d=s.d}if(s.type=='video'){if(!have.has(map[s.fid]))return null;o.fid=map[s.fid]}if(s.mf&&have.has(map[s.mf]))o.mf=map[s.mf];return o}
@@ -144,6 +145,7 @@ function cleanX(x,map,have){x=x&&typeof x=='object'?x:{};const o={};
  o.hid=ns(x.hid);o.blk=ns(x.blk);o.dis={};if(x.dis&&typeof x.dis=='object')for(const k in x.dis)if(nm(k)&&DUR.some(a=>a[1]===+x.dis[k]))o.dis[nm(k)]=+x.dis[k];
  o.cw={};if(x.cw&&typeof x.cw=='object')for(const k in x.cw){const v=x.cw[k];if(nm(k)&&typeof v=='string'&&(hexOk(v)||/^url\(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+\) center\/cover$/.test(v)))o.cw[nm(k)]=v}
  o.ctl={call:['all','contacts','none'].includes((x.ctl||{}).call)?x.ctl.call:'all'};if(typeof x.foto=='string'&&IMG.test(x.foto))o.foto=x.foto;o.trOn=!!x.trOn;o.bkRem=!!x.bkRem;
+ if(window.nxCleanX)window.nxCleanX(x,o);
  o.stories=(Array.isArray(x.stories)?x.stories:[]).map(s=>cleanStory(s,map,have)).filter(Boolean);return o}
 async function putRaw(id,b){BC.set(id,b);const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(b,id);t.oncomplete=ok;t.onerror=no})}
 async function bkRestore(){const pw=$('#bkp').value,mode=$('#bkm').value;if(!pw)return T('Isi kata sandi cadangan');const g=$('#bkg');g.disabled=true;g.textContent='Memulihkan…';
