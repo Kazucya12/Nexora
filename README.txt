@@ -16,3 +16,14 @@ Fitur baru (fitur2.js):
 
 Catatan: panggilan nyata antar pengguna, pesan antar perangkat, penonton story asli, dan enkripsi
 ujung-ke-ujung butuh backend (Firebase/Supabase + WebRTC). Saat ini lawan bicara/penonton disimulasikan.
+
+
+=== FITUR 4 (fitur4.js + fitur4.css) ===
+Menu 📎 (Kirim) sekarang punya: Kapsul Waktu, Game, Papan, Stiker. Tombol 🏷️ di kolom ketik membuka paket stiker.
+1. Kapsul Waktu  - pesan/foto terkunci sampai tanggal pilihan, isinya tersembunyi (juga dari pengirim) + hitung mundur.
+2. Mini game     - Tic-Tac-Toe, Suit, Jujur, Berani. Lawan = bot lokal (belum ada server).
+3. Aura Mood     - 🌈 di daftar chat / Profil: cincin avatar + warna bubble chat mengikuti mood (1 jam - sampai diganti).
+4. Papan Bersama - ⋮ > Papan Bersama: coretan + sticky note per chat, bisa dikirim sebagai foto. Tersimpan lokal, belum sinkron antar perangkat.
+5. Stiker        - foto -> stiker (hapus latar otomatis untuk latar polos + kuas), video -> stiker gerak (GIF, maks. 3 detik).
+Paket stiker disimpan di IndexedDB perangkat (maks. 24). Cadangan chat menyimpan kapsul, game, aura, papan, dan stiker di pesan;
+paket stiker pribadi belum ikut dicadangkan.
