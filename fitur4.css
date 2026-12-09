@@ -90,3 +90,23 @@ html.aura-on .b.me:not(.stkb) a{color:inherit}
 
 /* kolom ketik: muat tombol stiker di layar sempit */
 #chat .inp{gap:4px}#chat .inp input{min-width:0}#chat .inp .ib{flex:none;width:34px}
+
+/* ===== Animasi pembuka (splash) ===== */
+#splash{overflow:hidden;background:radial-gradient(520px 420px at 50% 42%,#1b2a6b66,transparent 70%),var(--bg)}
+#splash::before{content:"";position:absolute;left:50%;top:42%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,#4f6bff55,transparent 68%);animation:nxAura 2.4s ease-in-out infinite}
+#splash .center{position:relative;z-index:1}
+#splash .logo{position:relative;animation:nxLogo .95s cubic-bezier(.2,1.25,.4,1) both,nxGlow 1.8s 1s ease-in-out infinite}
+#splash .logo::before,#splash .logo::after{content:"";position:absolute;inset:-2px;border-radius:26px;border:2px solid #6f8cff;opacity:0;animation:nxRing 1.8s .8s ease-out infinite}
+#splash .logo::after{animation-delay:1.35s}
+#splash .logo b{display:inline-block;animation:nxN 1.1s .25s cubic-bezier(.2,1.2,.4,1) both}
+#splash h1{animation:nxTitle 1s .55s cubic-bezier(.2,.8,.2,1) both}
+#splash .center>p{animation:nxFade .7s 1.15s ease-out both}
+#splash .center::after{content:"";display:block;width:120px;height:3px;margin-top:26px;border-radius:3px;background:linear-gradient(90deg,transparent,#6f8cff,#9b5cff,transparent) 0 0/200% 100%,var(--bd);animation:nxLoad 1.2s 1.2s linear infinite,nxFade .4s 1.1s both}
+@keyframes nxLogo{from{opacity:0;transform:scale(.3) rotate(-24deg)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes nxN{from{opacity:0;transform:translateY(14px) skewX(-12deg)}to{opacity:1;transform:none}}
+@keyframes nxGlow{50%{box-shadow:0 0 70px #4f6bffaa}}
+@keyframes nxRing{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+@keyframes nxAura{50%{transform:scale(1.18);opacity:.75}}
+@keyframes nxTitle{from{opacity:0;letter-spacing:.6em;filter:blur(8px)}to{opacity:1;letter-spacing:.06em;filter:blur(0)}}
+@keyframes nxFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes nxLoad{to{background-position:-200% 0,0 0}}
