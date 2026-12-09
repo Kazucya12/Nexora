@@ -1,0 +1,8 @@
+/* NEXORA fitur9 */
+.gph{width:84px;height:84px;border-radius:50%;object-fit:cover}
+.mnl{display:flex;gap:6px;overflow-x:auto;padding:0 12px}.mnl:empty{display:none}.mnl .chip{background:var(--card);flex:none}
+.mn{color:#7aa2ff;font-weight:700}.b.mnme{box-shadow:0 0 0 2px #f5a524}
+.tk{font-size:11px;opacity:.7}.tk.rd{color:#4fc3ff;opacity:1}
+.b code{font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.25);padding:1px 5px;border-radius:5px;font-size:13px}
+.bq{display:block;border-left:3px solid var(--ac);padding-left:8px;opacity:.9}
+.dft{color:#ff6b81;font-weight:600}
