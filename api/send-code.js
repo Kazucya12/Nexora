@@ -4,6 +4,21 @@ const { TTL_MS, sign, isEmail, isUser, admin, hit } = require('./_otp');
 
 const MODES = ['register', 'reset', 'legacy'];
 const LABEL = { register: 'pendaftaran akun', reset: 'atur ulang password', legacy: 'masuk' };
+// Saran username acak yang masih kosong (maks. 3)
+async function suggest(db, base) {
+  const b = (base.replace(/[^a-z0-9_]/g, '') || 'user').slice(0, 14);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const set = new Set();
+  while (set.size < 9) {
+    const n = Math.floor(10 + Math.random() * 990);
+    const c = pick([`${b}${n}`, `${b}_${n}`, `${pick(['the', 'real', 'its'])}_${b}`.slice(0, 20), `${b}${pick(['xx', 'id', 'ku'])}${n % 100}`]);
+    if (/^[a-z0-9_]{3,20}$/.test(c)) set.add(c.slice(0, 20));
+  }
+  const cands = [...set];
+  const { data } = await db.from('profiles').select('username').in('username', cands);
+  const taken = new Set((data || []).map((r) => r.username));
+  return cands.filter((c) => !taken.has(c)).slice(0, 3);
+}
 const notFound = (e) => e && (e.status === 404 || /not found/i.test(e.message || ''));
 
 module.exports = async (req, res) => {
@@ -44,7 +59,9 @@ module.exports = async (req, res) => {
       if (!username) return res.status(400).json({ error: 'Username wajib diisi' });
       if (exists) return res.status(409).json({ error: 'Email sudah terdaftar. Silakan masuk.' });
       const { data: p } = await db.from('profiles').select('id').eq('username', username).maybeSingle();
-      if (p) return res.status(409).json({ error: 'Username sudah dipakai' });
+      if (p) {
+        return res.status(409).json({ error: 'Username sudah dipakai', suggestions: await suggest(db, username) });
+      }
     } else if (!exists) {
       return res.status(404).json({ error: 'Email belum terdaftar' });
     }
