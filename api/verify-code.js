@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
   const { data, error } = await db.auth.admin.generateLink(params);
   if (error || !data || !data.properties) {
     console.error('generateLink gagal:', error && error.message);
-    return res.status(500).json({ ok: false, error: 'Gagal membuat sesi' });
+    return res.status(500).json({ ok: false, error: 'Gagal membuat sesi: ' + ((error && error.message) || 'tanpa token') });
   }
 
   await db.from('otp_log').delete().eq('email', email);
