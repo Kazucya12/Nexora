@@ -1,4 +1,4 @@
-const { isEmail, isUser, admin, hit } = require('./_otp');
+const { isEmail, isUser, admin, hit, ensureProfile } = require('./_otp');
 
 const SALAH = 'Username/email atau password salah. Akun lama tanpa password? Pakai "Lupa password".';
 
@@ -39,9 +39,11 @@ module.exports = async (req, res) => {
   }
 
   await db.from('otp_log').delete().eq('email', logKey);
+  const username = await ensureProfile(db, data.user);
   res.status(200).json({
     ok: true,
     email,
+    username,
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
   });
