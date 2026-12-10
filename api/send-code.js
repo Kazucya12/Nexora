@@ -1,14 +1,32 @@
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
-const { TTL_MS, sign, isEmail } = require('./_otp');
+const { TTL_MS, sign, isEmail, isUser, admin, hit } = require('./_otp');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+  const username = String((req.body && req.body.username) || '').trim().toLowerCase();
   if (!isEmail(email)) return res.status(400).json({ error: 'Email tidak valid' });
+  if (username && !isUser(username)) return res.status(400).json({ error: 'Username tidak valid' });
 
-  const code = String(crypto.randomInt(100000, 1000000)); // 6 digit
+  const db = admin();
+
+  if (!(await hit(db, email, 'sends', 5))) {
+    return res.status(429).json({ error: 'Terlalu sering minta kode, coba lagi 10 menit lagi' });
+  }
+
+  // Tanpa username = login akun lama. Jika akun belum ada, minta username dulu.
+  if (!username) {
+    const { error } = await db.auth.admin.generateLink({ type: 'recovery', email });
+    if (error) {
+      if (/not found/i.test(error.message)) return res.status(404).json({ error: 'new_account' });
+      console.error('Cek akun gagal:', error.message);
+      return res.status(500).json({ error: 'Server error' });
+    }
+  }
+
+  const code = String(crypto.randomInt(100000, 1000000));
   const exp = Date.now() + TTL_MS;
   const sig = sign(email, exp, code);
 
@@ -37,6 +55,5 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'Gagal mengirim email' });
   }
 
-  // Kode TIDAK dikirim balik ke browser; hanya exp + tanda tangan.
-  res.status(200).json({ ok: true, exp, sig });
+  res.status(200).json({ ok: true, exp, sig }); // kode tidak dikirim balik
 };
