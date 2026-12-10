@@ -27,7 +27,7 @@ window.rowDo=(k,n)=>{if(k=='pin'||k=='fav')flip(k,n);else if(k=='u'){const c=C.f
 // ---------- navigasi, header, FAB ----------
 function badge(){const b=$('#nav [data-t="0"] span');if(!b)return;const u=C.filter(c=>c.u).length;b.innerHTML=ic('chat')+(u?`<sup>${u}</sup>`:'')}
 const fab=document.createElement('button');fab.id='fab';fab.textContent='＋';fab.setAttribute('aria-label','Buat baru');$('#main').appendChild(fab);
-fab.onclick=()=>sheet('<h3>Buat baru</h3>'+sr('👤','Kontak baru','',"sub('kon')")+sr('👥','Grup baru','',"sub('grup')")+sr('🔳','Pindai / Kode QR','','qrOpen()')+sr('📣','Daftar siaran','','blPage()')+sr('🌐','Komunitas & saluran','','sw(2)')+sr('📁','Folder baru','','foNew()'));
+fab.onclick=()=>sheet('<h3>Buat baru</h3>'+sr('👤','Cari pengguna','',"sub('kon')")+sr('👥','Grup baru','',"sub('grup')")+sr('🔳','Pindai / Kode QR','','qrOpen()')+sr('📣','Daftar siaran','','blPage()')+sr('🌐','Komunitas & saluran','','sw(2)')+sr('📁','Folder baru','','foNew()'));
 window.tap11=l=>{const b=$(`#p0 .top [aria-label="${l}"]`)||[...document.querySelectorAll('#p0 .top .ib:not(.n11)')].find(x=>x.textContent==l);b&&b.click()};
 window.homeMenu=()=>sheet('<h3>Menu</h3>'+sr('🔎','Cari pesan','',"tap11('Cari pesan')")+sr('👥','Grup baru','',"sub('grup')")+sr('📣','Daftar siaran','','blPage()')+sr('⭐','Pesan berbintang','',"sub('fav')")+sr('🌈','Aura Mood','',"tap11('🌈')")+sr('⚙️','Pengaturan','','sw(3)'));
 
