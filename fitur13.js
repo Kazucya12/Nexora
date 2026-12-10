@@ -26,7 +26,7 @@ async function send(){const email=val('m13').toLowerCase(),username=val('u13').t
  }catch(e){T('Tidak bisa menghubungi server')}finally{b.disabled=false}}
 async function verify(){const token=val('c13').replace(/\D/g,''),b=$('#v13');if(token.length<6)return T('Kode belum lengkap');b.disabled=true;
  try{const{data,error}=await NXOTP.verify(cl,mail,token);
-  if(error||!data.session)return T('Kode salah atau kedaluwarsa');
+  if(error||!data||!data.session)return T((error&&error.message)||'Kode salah atau kedaluwarsa');
   const{data:p}=await cl.from('profiles').select('username').eq('id',data.session.user.id).single();
   if(!p)return T('Profil tidak ditemukan di server');
   const A=baca(AK,{});if(!Object.hasOwn(A,mail)){A[mail]={name:p.username,bio:'',salt:'',hash:''};if(!tulis(AK,A))return T('Penyimpanan browser tidak tersedia')}
