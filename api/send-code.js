@@ -2,13 +2,20 @@ const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const { TTL_MS, sign, isEmail, isUser, admin, hit } = require('./_otp');
 
+const MODES = ['register', 'reset', 'legacy'];
+const LABEL = { register: 'pendaftaran akun', reset: 'atur ulang password', legacy: 'masuk' };
+const notFound = (e) => e && (e.status === 404 || /not found/i.test(e.message || ''));
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const email = String((req.body && req.body.email) || '').trim().toLowerCase();
-  const username = String((req.body && req.body.username) || '').trim().toLowerCase();
+  const b = req.body || {};
+  const email = String(b.email || '').trim().toLowerCase();
+  const username = String(b.username || '').trim().toLowerCase();
+  const mode = String(b.mode || 'legacy');
+  if (!MODES.includes(mode)) return res.status(400).json({ error: 'Mode tidak valid' });
   if (!isEmail(email)) return res.status(400).json({ error: 'Email tidak valid' });
-  if (username && !isUser(username)) return res.status(400).json({ error: 'Username tidak valid' });
+  if (username && !isUser(username)) return res.status(400).json({ error: 'Username 3–20: huruf kecil, angka, _' });
 
   const db = admin();
 
@@ -16,19 +23,36 @@ module.exports = async (req, res) => {
     return res.status(429).json({ error: 'Terlalu sering minta kode, coba lagi 10 menit lagi' });
   }
 
-  // Tanpa username = login akun lama. Jika akun belum ada, minta username dulu.
-  if (!username) {
+  if (mode === 'legacy') {
+    // Tanpa username = akun lama. Jika akun belum ada, minta username dulu.
+    if (!username) {
+      const { error } = await db.auth.admin.generateLink({ type: 'recovery', email });
+      if (error) {
+        if (notFound(error)) return res.status(404).json({ error: 'new_account' });
+        console.error('Cek akun gagal:', error.message);
+        return res.status(500).json({ error: 'Server error' });
+      }
+    }
+  } else {
     const { error } = await db.auth.admin.generateLink({ type: 'recovery', email });
-    if (error) {
-      if (/not found/i.test(error.message)) return res.status(404).json({ error: 'new_account' });
+    if (error && !notFound(error)) {
       console.error('Cek akun gagal:', error.message);
       return res.status(500).json({ error: 'Server error' });
+    }
+    const exists = !error;
+    if (mode === 'register') {
+      if (!username) return res.status(400).json({ error: 'Username wajib diisi' });
+      if (exists) return res.status(409).json({ error: 'Email sudah terdaftar. Silakan masuk.' });
+      const { data: p } = await db.from('profiles').select('id').eq('username', username).maybeSingle();
+      if (p) return res.status(409).json({ error: 'Username sudah dipakai' });
+    } else if (!exists) {
+      return res.status(404).json({ error: 'Email belum terdaftar' });
     }
   }
 
   const code = String(crypto.randomInt(100000, 1000000));
   const exp = Date.now() + TTL_MS;
-  const sig = sign(email, exp, code);
+  const sig = sign(mode === 'legacy' ? email : `${email}|${mode}`, exp, code);
 
   const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
@@ -42,10 +66,10 @@ module.exports = async (req, res) => {
       from: `"NEXORA" <${process.env.GMAIL_USER}>`,
       to: email,
       subject: `Kode verifikasi NEXORA: ${code}`,
-      text: `Kode verifikasi kamu: ${code}\nBerlaku 10 menit. Jangan bagikan ke siapa pun.`,
+      text: `Kode verifikasi untuk ${LABEL[mode]}: ${code}\nBerlaku 10 menit. Jangan bagikan ke siapa pun.`,
       html: `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px">
         <h2 style="margin:0 0 12px">NEXORA</h2>
-        <p>Kode verifikasi kamu:</p>
+        <p>Kode verifikasi untuk ${LABEL[mode]}:</p>
         <p style="font-size:32px;letter-spacing:8px;font-weight:700;margin:12px 0">${code}</p>
         <p style="color:#666;font-size:13px">Berlaku 10 menit. Jangan bagikan kode ini ke siapa pun.</p>
       </div>`,
@@ -55,5 +79,5 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'Gagal mengirim email' });
   }
 
-  res.status(200).json({ ok: true, exp, sig }); // kode tidak dikirim balik
+  res.status(200).json({ ok: true, exp, now: Date.now(), sig }); // kode tidak dikirim balik
 };
