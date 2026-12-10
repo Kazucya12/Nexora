@@ -12,7 +12,7 @@ const li0=window.list;window.list=()=>{li0();const box=$('#cl');if(!box)return;c
  const rows=[...box.querySelectorAll('.row')];
  rows.forEach(r=>{const n=nameOf(r);if(!n)return;const c=C.find(x=>x.n==n)||{};
   if(FLT=='u')r.hidden=!c.u||ar.includes(n);if(FLT=='v')r.hidden=!has('fav',n)||ar.includes(n);
-  if(has('pin',n))r.querySelector('.r').insertAdjacentHTML('beforeend','<br>📌');
+  if(has('pin',n))r.querySelector('.r').insertAdjacentHTML('beforeend','<br><span class="pico">📌</span>');
   r.oncontextmenu=e=>{e.preventDefault();rowMenu(n)}});
  rows.filter(r=>has('pin',nameOf(r))).reverse().forEach(r=>box.prepend(r));
  if(FLT=='all'&&ar.length&&!($('#q')||{}).value)box.insertAdjacentHTML('afterbegin',`<button class="row arc" onclick="foS('ar')"><span class="ico">📦</span><span class="m"><b>Diarsipkan</b></span>${ar.length}</button>`);
@@ -56,7 +56,7 @@ const rd0=window.render;window.render=()=>{rd0();
  const pb=p4.querySelector('.body');if(all[0])pb.appendChild(all[0]);if(hs&&hs!==all[0]){const t=hs.previousElementSibling;t&&t.classList.contains('sec')&&pb.appendChild(t);pb.appendChild(hs)}
  const top=$('#p0 .top');top.querySelector('h3').style.flex=1;
  if(!top.querySelector('.n11'))top.insertAdjacentHTML('beforeend',`<button class="ib n11" aria-label="Kamera" onclick="snew()">${ic('cam')}</button><button class="ib n11" aria-label="Menu" onclick="homeMenu()">⋮</button>`);
- $('#q').placeholder='🔍 Cari obrolan atau pesan…';
+ $('#q').placeholder='Cari obrolan atau pesan…';
  $('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${tab==t[0]?'on':''}" onclick="sw(${t[0]})"><span>${ic(t[1])}</span>${t[2]}</button>`).join('');
  fab.hidden=tab!=0;settings();list()};
 
@@ -76,4 +76,25 @@ const op0=window.openChat;window.openChat=n=>{op0(n);const w=$('#chat .top div[s
 const at0=window.attSheet;window.attSheet=()=>{at0();const g=$('#sheet .ag2');if(!g)return;[...g.children].forEach(b=>{if(!/(Foto|Video|Dokumen|Lokasi|Kontak|Polling)$/.test(b.textContent.trim())||/langsung/.test(b.textContent))b.dataset.more=1});
  g.insertAdjacentHTML('beforeend','<button onclick="this.parentNode.classList.add(\'all\');this.remove()"><span>➕</span>Lainnya</button>')};
 if(me)render();
+})();
+
+// ---------- ikon garis seragam ----------
+(()=>{
+const c=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`,box='M4 5h16v14H4z',doc='M6 3h8l4 4v14H6zM14 3v4h4',bell='M6 17V10a6 6 0 0 1 12 0v7l2 1H4zM10 21h4',pin='M9 3h6l-1 7 4 4H6l4-4zM12 14v7',tag='M4 4h8l8 8-8 8-8-8z'+c(8.5,8.5,1),zap='M13 2L5 14h6l-1 8 9-13h-6z';
+const P={'📎':'M20 11l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8','😊':c(12,12,9)+'M8 14c2 3 6 3 8 0M9 9v1M15 9v1','🎤':'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3','⏹':'M7 7h10v10H7z','➤':'M3 11l18-8-8 18-2-8z','🎥':'M3 7h12v10H3zM15 11l6-4v10l-6-4','📞':'M5 4h4l2 5-2 1c1 3 3 4 5 5l1-2 5 2v4c-9 2-17-8-15-15','⋮':c(12,5,1)+c(12,12,1)+c(12,19,1),'←':'M20 12H4M10 6l-6 6 6 6','✕':'M6 6l12 12M18 6L6 18','🔍':c(10,10,6)+'M15 15l6 6','🔳':'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3M20 17v3h-3','📷':'M4 8h4l2-3h4l2 3h4v11H4z'+c(12,13,3.5),'🖼':box+'M4 17l5-5 4 4 3-3 4 4'+c(15,9,1),'🎬':'M4 8h16v12H4zM4 8l2-4 14 1-1 3M10 11l5 3-5 3z','📄':doc,'🗜':doc+'M10 7h2M10 11h2M10 15h2','📍':'M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12'+c(12,10,2.5),'👤':c(12,8,4)+'M4 21c0-8 16-8 16 0','👥':c(9,8,3)+'M3 20c0-7 12-7 12 0M16 5a3 3 0 0 1 0 6M18 14c3 1 3 3 3 5','⏰':c(12,13,8)+'M12 9v4l3 2M3 6l4-3M21 6l-4-3','⏳':'M6 3h12M6 21h12M7 3c0 6 5 6 5 9s-5 3-5 9M17 3c0 6-5 6-5 9s5 3 5 9','🎮':'M7 8h10a4 4 0 0 1 4 8c-2 2-4-1-5-2H8c-1 1-3 4-5 2a4 4 0 0 1 4-8M7 10v4M5 12h4','🧩':box+'M8 15c3-8 4 3 8-5','🏷':tag,'📊':'M5 20V10M12 20V4M19 20v-7','👁':'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12'+c(12,12,3),'📡':c(12,12,2)+'M7 17a7 7 0 0 1 0-10M17 7a7 7 0 0 1 0 10','➕':'M12 5v14M5 12h14','🔑':c(8,12,4)+'M12 12h9M18 12v4','🔒':'M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3','🎨':c(12,12,9)+c(8,10,1)+c(12,7.5,1)+c(16,10,1),'🔔':bell,'🔕':bell+'M3 3l18 18','💾':'M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0','❓':c(12,12,9)+'M9.5 9a2.5 2.5 0 1 1 3.5 2.5c-1 .5-1 1-1 2M12 17v.5','✔':c(12,12,9)+'M8 12l3 3 5-6','📣':'M4 10v4h4l10 5V5L8 10zM8 14l1 6','🌐':c(12,12,9)+'M3 12h18M12 3c-8 9 0 18 0 18s8-9 0-18','🌙':'M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10','⚡':zap,'🧹':'M19 4l-7 8M8 11l6 5-3 5-8-4z','🗂':'M3 6h6l2 2h10v11H3z','📁':'M3 6h6l2 2h10v11H3z','📦':'M3 4h18v4H3zM5 8v12h14V8M9 12h6','📤':'M12 15V3M7 8l5-5 5 5M4 14v7h16v-7','⭐':'M12 3l3 6 6 1-4.500 4.500 1 6.500-5.500-3-5.500 3 1-6.500L3 10l6-1z','🛡':'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z','ℹ':c(12,12,9)+'M12 11v6M12 7v.5','🌈':'M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0','📌':pin,'✉':box+'M4 6l8 7 8-7','⚙':c(12,12,3)+c(12,12,7)+'M12 2v3M12 19v3M2 12h3M19 12h3','🙈':'M3 3l18 18M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12','⛔':c(12,12,9)+'M6 6l12 12','🚩':'M5 21V4h13l-3 4 3 4H5','✨':'M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z','📝':doc+'M9 12h6M9 16h6','🗑':'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14','🎙':'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3'};
+const SEL='.ico,.ag2 button>span,.ib,.send,.pico';
+const paint=()=>document.querySelectorAll(SEL).forEach(e=>{if(e.firstElementChild||e.closest('#p0 .top')&&!e.classList.contains('n11'))return;const k=e.textContent.trim().replace(/\uFE0F/g,''),d=P[k];if(d)e.innerHTML=`<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`});
+new MutationObserver(paint).observe(document.getElementById('app'),{childList:true,subtree:true});paint();
+})();
+
+// ---------- geser chat + tekan lama ----------
+(()=>{
+let r,x,y,dx,t;const p0=document.getElementById('p0'),name=e=>((e.getAttribute('onclick')||'').match(/openChat\('(.*)'\)/)||[])[1];
+const end=()=>{clearTimeout(t);if(r){r.style.transform='';r.removeAttribute('data-sw')}r=null};
+p0.addEventListener('touchstart',e=>{end();const b=e.target.closest('#cl .row');if(!b||!name(b))return;r=b;dx=0;x=e.touches[0].clientX;y=e.touches[0].clientY;b.setAttribute('data-noswipe','');t=setTimeout(()=>{const n=name(b);end();window.skip11=Date.now();rowMenu(n)},600)},{passive:true});
+p0.addEventListener('touchmove',e=>{if(!r)return;dx=e.touches[0].clientX-x;const dy=e.touches[0].clientY-y;if(Math.abs(dx)>10||Math.abs(dy)>10)clearTimeout(t);if(Math.abs(dy)>Math.abs(dx))return end();r.style.transform=`translateX(${Math.max(-110,Math.min(110,dx))}px)`;r.dataset.sw=dx>0?'pin':'ar'},{passive:true});
+p0.addEventListener('touchend',()=>{if(!r)return;const n=name(r),d=dx;end();if(Math.abs(d)>10)window.skip11=Date.now();
+ if(d>80){rowDo('pin',n);T('Sematan diperbarui')}else if(d<-80)sheet(`<h3>${n}</h3>`+sr('📦','Arsipkan / keluarkan','',`rowDo('ar','${n}')`)+sr('🔕','Bisukan','',`rowDo('mu','${n}')`))},{passive:true});
+p0.addEventListener('touchcancel',end);
+p0.addEventListener('click',e=>{if(Date.now()-(window.skip11||0)<500){e.stopPropagation();e.preventDefault()}},true);
 })();
