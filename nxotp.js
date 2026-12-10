@@ -27,7 +27,11 @@ window.NXOTP = {
   // mode: 'register' | 'reset' | 'legacy'. Melempar Error bila gagal.
   async request(email, mode, username) {
     const { ok, d } = await NXOTP.post('/api/send-code', { email, mode, username: username || '' });
-    if (!ok) throw new Error(d.error || 'Gagal mengirim kode');
+    if (!ok) {
+      const err = new Error(d.error || 'Gagal mengirim kode');
+      err.suggestions = d.suggestions || [];
+      throw err;
+    }
     const list = NXOTP.load(email, mode);
     list.push({ exp: d.exp, sig: d.sig, username: username || '' });
     NXOTP.save(email, mode, list);
@@ -46,6 +50,11 @@ window.NXOTP = {
     if (!ok) return { error: d.error || 'Kode salah' };
     try { localStorage.removeItem(NXOTP.key(email, p.mode)); } catch (e) {}
     return d;
+  },
+  // Cek username tersedia atau belum -> { available, suggestions } atau { error }
+  async checkUser(username) {
+    const { ok, d } = await NXOTP.post('/api/check-username', { username });
+    return ok ? d : { error: d.error || 'Gagal mengecek' };
   },
   // Masuk dengan username/email + password
   async login(id, password) {
