@@ -35,4 +35,25 @@ async function hit(db, email, field, max) {
   return true;
 }
 
-module.exports = { TTL_MS, sign, safeEqual, isEmail, isUser, admin, hit };
+// Pastikan tiap akun punya baris di tabel profiles (dibaca lewat service_role, jadi tidak kena RLS).
+// Mengembalikan username. Bila tabel belum ada, tetap mengembalikan nama dari metadata/email.
+async function ensureProfile(db, user) {
+  const meta = (user && user.user_metadata && user.user_metadata.username) || '';
+  const { data: p } = await db.from('profiles').select('username').eq('id', user.id).maybeSingle();
+  if (p && p.username) return p.username;
+  let name = String(meta || String(user.email || 'user').split('@')[0])
+    .toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 20);
+  if (name.length < 3) name = (name + '_user').slice(0, 20);
+  for (let i = 0; i < 5; i++) {
+    const cand = i ? name.slice(0, 15) + Math.floor(1000 + Math.random() * 9000) : name;
+    const { error } = await db.from('profiles').upsert({ id: user.id, username: cand });
+    if (!error) return cand;
+    if (!/duplicate|unique/i.test(error.message || '')) {
+      console.error('ensureProfile gagal:', error.message);
+      break;
+    }
+  }
+  return name;
+}
+
+module.exports = { TTL_MS, sign, safeEqual, isEmail, isUser, admin, hit, ensureProfile };
