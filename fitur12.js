@@ -10,27 +10,73 @@ async function connect(){const c=cfg();owner=uid;mine=null;if(sb){sb.removeAllCh
  try{sb=supabase.createClient(c.url,c.key,{auth:{storageKey:'nx-sb-'+uid}})}catch(e){return T('Alamat server tidak valid')}
  const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id)}
 async function start(id){const{data}=await sb.from('profiles').select('username').eq('id',id).single();if(!data)return;mine={id,u:data.username};
- sb.channel('pesan').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe(s=>{if(s=='SUBSCRIBED')pull()})}
+ sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe(s=>{if(s=='SUBSCRIBED'){pull();beat()}})}
 
 function contact(u,id){const n='@'+u;put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
+
+const ID=/^[a-z0-9]{1,40}$/i, safe=v=>String(v||'file').replace(/[<>"'`&\\]/g,'').slice(0,80)||'file';
+const toData=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
+
+async function media(r,o){const x=r.meta||{};
+ if(r.kind=='loc'){const lat=+x.lat,lng=+x.lng;if(isFinite(lat)&&isFinite(lng))o.loc={lat,lng};return}
+ let d=await sb.storage.from('media').download(`${r.sender}/${r.recipient}/${r.client_id}`);
+ if(d.error)d=await sb.storage.from('media').download(`${r.sender}/${r.recipient}/${r.client_id}`);
+ const b=d.data;if(!b){o.x='📎 Media tidak tersedia';return}
+ if(r.kind=='vn'){const u=await toData(b);if(/^data:audio\/[\w.+-]+(;codecs=[\w.,]+)?;base64,[A-Za-z0-9+\/=]*$/.test(u))o.vn=u;return}
+ const name=safe(x.name),fid=await bPut(b);
+ if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size}}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}
 
 async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=owner;
  try{for(;;){const{data,error}=await sb.from('messages').select('*').gt('id',O().last||0).order('id').limit(50);if(error||!data.length||who!=uid)break;
   const miss=[...new Set(data.map(r=>r.sender==mine.id?r.recipient:r.sender))];const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);if(!P)break;
-  for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username))continue;const n=contact(p.username,p.id);
-   if(M[n].some(m=>m.id==(out?r.client_id:'s'+r.id)))continue;
-   const o={id:out?r.client_id:'s'+r.id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=1}
-   if(r.kind!='text'&&IMG.test(r.img||''))o[r.kind]=r.img;else o.x=esc(r.body||'');M[n].push(o);
-   const c=C.find(x=>x.n==n);c.m=o.x||'📷 Foto';c.t=o.t;if(!out&&cur!=n)c.u=1;C=[c,...C.filter(x=>x!=c)]}
-  put({last:data[data.length-1].id});save();if(cur&&M[cur])draw();list()}}finally{busy=0;if(again){again=0;pull()}}}
+  for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username)||!ID.test(r.client_id))continue;const n=contact(p.username,p.id);
+   if(r.kind=='re'||r.kind=='del'){const ref=(r.meta||{}).ref;if(!ID.test(ref))continue;
+    if(r.kind=='re'){const m=M[n].find(m=>m.id==ref||m.id=='r'+ref);if(m)m.re=[...(r.body||'')].slice(0,2).join('').replace(/[<>&"']/g,'')}
+    else{const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out){for(const k of['x','img','vn','vid','file','loc','stk','q','re'])delete m[k];m.del=1}}
+    continue}
+   const id=out?r.client_id:'r'+r.client_id;if(M[n].some(m=>m.id==id))continue;
+   const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:1}
+   if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
+   if(who!=uid)return;M[n].push(o);
+   const c=C.find(x=>x.n==n);c.m=o.x||(o.vn?'🎤 Pesan suara':o.vid?'🎬 Video':o.file?'📎 '+o.file.name:o.loc?'📍 Lokasi':'📷 Foto');c.t=o.t;if(!out&&cur!=n)c.u=1;C=[c,...C.filter(x=>x!=c)]}
+  put({last:data[data.length-1].id});save();if(cur&&M[cur])draw();list();seen()}}finally{busy=0;if(again){again=0;pull()}}}
 
 let sending=0;
 async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
- try{for(const[n,id]of Object.entries(O().ids||{}))for(const m of M[n]||[]){if(m.net!==0||m.sch)continue;const kind=m.img?'img':m.stk?'stk':'text',img=m.img||m.stk||null;
-  const{error}=await sb.from('messages').insert({sender:mine.id,recipient:id,client_id:m.id,kind,img,body:img?null:plain(m.x||'')});
-  if(!error||error.code=='23505'){m.net=1;save()}else if(error.code=='23514'){m.net=2;save();T('Pesan atau foto terlalu besar')}else return}}finally{sending=0}}
+ try{for(const[n,id]of Object.entries(O().ids||{}))for(const m of M[n]||[]){if(!m.me||m.sch||m.sys||m.del||m.once||(m.net!==0&&m.net!==undefined))continue;
+  if(!(m.x||m.img||m.stk||m.vn||m.vid||m.file||m.loc)||m.cap||m.gm||m.poll||m.ct)continue;
+  const row={sender:mine.id,recipient:id,client_id:m.id};let blob=null;
+  if(m.img||m.stk){row.kind=m.img?'img':'stk';row.img=m.img||m.stk}
+  else if(m.loc){row.kind='loc';row.meta=m.loc}
+  else if(m.vn){row.kind='vn';blob=await(await fetch(m.vn)).blob()}
+  else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video')};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
+  else{row.kind='text';row.body=plain(m.x||'')}
+  if(blob){if(blob.size>20971520){m.net=2;save();T('Maksimal 20 MB per file');continue}
+   const{error}=await sb.storage.from('media').upload(`${mine.id}/${id}/${m.id}`,blob,{contentType:blob.type||'application/octet-stream'});
+   if(error&&!/exist|Duplicate/i.test(error.message)){T('Gagal unggah: '+error.message);return}}
+  const{error}=await sb.from('messages').insert(row);
+  if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(error.code=='23514'){m.net=2;save();T('Pesan ditolak server. Sudah jalankan schema2.sql?')}else return}
+  for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&!['23505','23514'].includes(error.code))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
+ }finally{sending=0}}
 
-const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(o.x||o.img||o.stk){o.net=0;save();flush()}else T('Jenis ini belum terkirim online (baru teks, foto, stiker)')}return o};
+const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(!o.once&&(o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc)){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
+
+// reaksi & hapus untuk semua
+const ev=(kind,mid,body)=>{const to=(O().ids||{})[cur];if(!to||!mine)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind,body,meta:{ref:mid.replace(/^r/,'')}}]});flush()};
+const rx0=window.rx;window.rx=(id,r)=>{rx0(id,r);const m=fm(id);m&&ev('re',id,m.re||'')};
+const md0=window.mdel;window.mdel=(id,me_)=>{const m=fm(id),mineMsg=m&&m.me;md0(id,me_);if(!me_&&mineMsg)ev('del',id,'')};
+
+// dibaca, online, sedang mengetik
+let off=0,lastType=0;
+async function seen(){const to=(O().ids||{})[cur];if(!mine||!to||document.hidden)return;await sb.from('messages').update({read_at:new Date().toISOString()}).eq('recipient',mine.id).eq('sender',to).is('read_at',null)}
+async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;const{data}=await sb.from('messages').select('client_id').eq('sender',mine.id).eq('recipient',to).not('read_at','is',null).order('id',{ascending:false}).limit(60);
+ let ch=0;for(const r of data||[]){const m=(M[n]||[]).find(m=>m.id==r.client_id);if(m&&m.net!=3){m.net=3;ch=1}}if(ch){save();if(cur==n)draw()}}
+async function beat(to){if(!mine||document.hidden)return;const{data}=await sb.from('status').upsert({id:mine.id,typing_to:to||null}).select('seen').single();if(data)off=Date.parse(data.seen)-Date.now()}
+async function peer(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to||document.hidden)return;const{data}=await sb.from('status').select('seen,typing_to').eq('id',to).maybeSingle();
+ const e=$('#chat .top .who small')||$('#chat .top .who')?.lastElementChild;if(!e||cur!=n)return;const age=data?Date.now()+off-Date.parse(data.seen):1e12;
+ e.textContent=!data?'Kontak NEXORA':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+document.addEventListener('input',e=>{const to=(O().ids||{})[cur];if(e.target.id=='mi'&&to&&Date.now()-lastType>3000){lastType=Date.now();beat(to)}});
+setInterval(()=>{peer();seen();reads()},3000);setInterval(()=>{if(Date.now()-lastType>6000)beat()},20000);
 
 // ---------- halaman akun ----------
 const page=h=>{const s=$('#sub');s.classList.add('on');s.innerHTML=`<div class="top"><button class="ib" aria-label="Kembali" onclick="$('#sub').classList.remove('on')">←</button><h3>Akun online</h3></div><div class="body"><div class="pad">${h}</div></div>`};
@@ -54,4 +100,15 @@ window.olOut=async()=>{await sb.auth.signOut();sb.removeAllChannels();mine=null;
 const hm=window.homeMenu;window.homeMenu=()=>{hm();$('#sheet h3').insertAdjacentHTML('afterend',sr('🌐','Akun online',mine?'@'+mine.u:'Chat antar HP','olPage()'))};
 setInterval(()=>{if((me&&!guest?uid:null)!==(owner&&sb?owner:null)&&cfg().url&&me&&!guest)connect();else{flush()}},3000);
 setInterval(()=>{if(!document.hidden)pull()},15000);
+
+// tambah teman lewat username, dari semua pintu "Kontak"
+const su0=window.sub;window.sub=k=>{su0(k);const b=$('#sub.on .body');if(k!='kon'||!b||!cfg().url||guest)return;
+ b.insertAdjacentHTML('afterbegin',`<div class="pad olbox"><b>Tambah teman online</b>${mine?`<span class="mu">Username kamu: @${mine.u}</span><input class="fld" id="of" placeholder="username teman" autocapitalize="none"><button class="btn" onclick="olAdd()">Tambah & chat</button>`:'<span class="mu">Masuk dulu supaya bisa menambah teman.</span><button class="btn" onclick="olPage()">Masuk / Daftar akun online</button>'}</div><div class="sec">Kontak lokal (hanya di perangkat ini)</div>`)};
+
+// centang jujur untuk chat online: 🕓 menunggu, ✓ sudah sampai server
+const dr0=window.draw;window.draw=()=>{const on=(O().ids||{})[cur];if(on)for(const m of M[cur]||[])delete m.ts;dr0();if(!on)return;
+ const s=$('#ms .sysm');if(s)s.textContent='Pesan dikirim lewat server. Belum terenkripsi ujung-ke-ujung.';
+ for(const m of M[cur])if(m.me&&(m.net===0||m.net===3)){const e=$(`#ms [onclick*="'${m.id}'"] small`);if(e)e.innerHTML=e.innerHTML.replace('✓',m.net?'<span class="tk rd">✓✓</span>':'🕓')}};
+const op0=window.openChat;window.openChat=n=>{op0(n);if((O().ids||{})[n])draw()};
+let starting=0;setInterval(async()=>{if(!sb||mine||starting||owner!=uid)return;starting=1;try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id)}catch(e){}starting=0},8000);
 })();
