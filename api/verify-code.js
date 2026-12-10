@@ -1,4 +1,4 @@
-const { sign, safeEqual, isEmail, isUser, admin, hit } = require('./_otp');
+const { sign, safeEqual, isEmail, isUser, admin, hit, ensureProfile } = require('./_otp');
 
 const MODES = ['register', 'reset', 'legacy'];
 const fail = (res, code, error) => res.status(code).json({ ok: false, error });
@@ -58,8 +58,9 @@ module.exports = async (req, res) => {
   }
 
   // ---- daftar / atur ulang password ----
+  let ownerUser = null;
   if (mode === 'register') {
-    const { error } = await db.auth.admin.createUser({
+    const { error, data: created } = await db.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
@@ -71,10 +72,12 @@ module.exports = async (req, res) => {
       if (/database error/i.test(error.message)) return fail(res, 409, 'Gagal membuat akun (username mungkin sudah dipakai)');
       return fail(res, 500, 'Gagal membuat akun: ' + error.message);
     }
+    ownerUser = created && created.user;
   } else {
     const { data: g, error: ge } = await db.auth.admin.generateLink({ type: 'recovery', email });
     if (ge || !g || !g.user) return fail(res, 404, 'Email belum terdaftar');
     const { error } = await db.auth.admin.updateUserById(g.user.id, { password, email_confirm: true });
+    ownerUser = g.user;
     if (error) {
       console.error('updateUser gagal:', error.message);
       return fail(res, 500, 'Gagal mengubah password: ' + error.message);
@@ -89,9 +92,11 @@ module.exports = async (req, res) => {
   }
 
   await db.from('otp_log').delete().eq('email', email);
+  const username2 = await ensureProfile(db, (s.user || ownerUser));
   res.status(200).json({
     ok: true,
     email,
+    username: username2,
     access_token: s.session.access_token,
     refresh_token: s.session.refresh_token,
   });
