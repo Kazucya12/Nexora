@@ -22,3 +22,22 @@ svg.li{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .nav button.on span{background:color-mix(in srgb,var(--ac) 22%,transparent)}
 .nav sup{left:30px}
 #fab{box-shadow:0 6px 18px #0007}
+:root[data-amoled][data-theme=dark]{--bg:#000;--bg2:#000;--card:#101014;--in:#121218;--bd:#1d1d26}
+#undo{position:fixed;left:12px;right:12px;bottom:90px;max-width:420px;margin:auto;display:none;justify-content:space-between;padding:12px 16px;border-radius:12px;background:var(--card);color:var(--tx);box-shadow:0 6px 20px #0008;z-index:50}
+#undo.on{display:flex}#undo button,.tip button,#sbar button{color:var(--ac);font-weight:700}
+#sbar{display:none;position:absolute;left:0;right:0;bottom:0;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));gap:8px;justify-content:space-between;align-items:center;background:var(--card);z-index:5}
+#sbar.on{display:flex}#cl .row.picked{background:color-mix(in srgb,var(--ac) 25%,transparent)}
+.tip{display:flex;gap:12px;align-items:center;margin:6px 12px;padding:10px 14px;border-radius:12px;background:var(--card);font-size:13px}.tip span{flex:1}
+.kosong{text-align:center;padding:32px 40px;display:grid;gap:12px}
+.dwrap{position:relative;height:0;z-index:3}#down{position:absolute;right:12px;bottom:10px;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--tx);box-shadow:0 3px 10px #0007}
+#down sup{position:absolute;top:-4px;right:-2px;background:var(--ac);color:#fff;border-radius:9px;min-width:16px;font-size:10px;line-height:16px}
+@media(prefers-reduced-motion:no-preference){#sheet.on .sbox{animation:naik .2s ease-out}#chat.has .msgs{animation:masuk .18s ease-out}}
+@keyframes naik{from{transform:translateY(40px);opacity:0}}@keyframes masuk{from{transform:translateX(24px);opacity:0}}
+#sheet.dock{top:auto!important;bottom:0;height:36vh}
+#sheet.dock .sbk,#sheet.dock h3{display:none}
+#sheet.dock .sbox{height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:0;padding-top:0;border-top:1px solid var(--bd);animation:none}
+#app:has(#sheet.on.dock) #chat{padding-bottom:36vh}
+.dtab{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:8px 12px;background:var(--bg2);flex:none}.dtab .x{margin-left:auto;padding:0 8px}
+#sheet.dock .stkg{grid-template-columns:repeat(5,1fr);gap:6px;padding:6px 12px}
+@media(min-width:760px){#sheet.dock{left:390px!important}}
+#sheet.dock .sbox{display:flex;flex-direction:column}#sheet.dock .sbox>*{flex-shrink:0}#sheet.dock .dtab{order:-1}
