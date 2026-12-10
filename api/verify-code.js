@@ -7,10 +7,16 @@ module.exports = async (req, res) => {
   const email = String(b.email || '').trim().toLowerCase();
   const code = String(b.code || '').trim();
   const username = String(b.username || '').trim().toLowerCase();
-  const exp = Number(b.exp);
 
-  if (!isEmail(email) || !/^\d{6}$/.test(code) || !exp || !b.sig || (username && !isUser(username))) {
-    return res.status(400).json({ ok: false, error: 'Data tidak lengkap' });
+  // Terima banyak kandidat (kode yang pernah dikirim), atau satu exp/sig lama.
+  let cands = Array.isArray(b.sigs) ? b.sigs : [{ exp: b.exp, sig: b.sig }];
+  cands = cands
+    .map((c) => ({ exp: Number(c && c.exp), sig: String((c && c.sig) || '') }))
+    .filter((c) => c.exp && c.sig)
+    .slice(-5);
+
+  if (!isEmail(email) || !/^\d{6}$/.test(code) || !cands.length || (username && !isUser(username))) {
+    return res.status(400).json({ ok: false, error: 'Data tidak lengkap, tekan "Kirim kode" lagi' });
   }
 
   const db = admin();
@@ -19,9 +25,10 @@ module.exports = async (req, res) => {
   if (!(await hit(db, email, 'fails', 5))) {
     return res.status(429).json({ ok: false, error: 'Terlalu banyak percobaan, coba lagi nanti' });
   }
-  if (Date.now() > exp) return res.status(400).json({ ok: false, error: 'Kode kedaluwarsa' });
-  if (!safeEqual(sign(email, exp, code), b.sig)) {
-    return res.status(400).json({ ok: false, error: 'Kode salah' });
+  const live = cands.filter((c) => Date.now() <= c.exp);
+  if (!live.length) return res.status(400).json({ ok: false, error: 'Kode kedaluwarsa, minta kode baru' });
+  if (!live.some((c) => safeEqual(sign(email, c.exp, code), c.sig))) {
+    return res.status(400).json({ ok: false, error: 'Kode salah. Pastikan memakai kode dari email terbaru' });
   }
 
   // Kode benar -> minta Supabase token sesi. Email TIDAK dikirim oleh Supabase.
