@@ -30,13 +30,16 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
  try{for(;;){const{data,error}=await sb.from('messages').select('*').gt('id',O().last||0).order('id').limit(50);if(error||!data.length||who!=uid)break;
   const miss=[...new Set(data.map(r=>r.sender==mine.id?r.recipient:r.sender))];const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);if(!P)break;
   for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username)||!ID.test(r.client_id))continue;const n=contact(p.username,p.id);
-   if(r.kind=='re'||r.kind=='del'){const ref=(r.meta||{}).ref;if(!ID.test(ref))continue;
+   if(r.kind=='re'||r.kind=='del'||r.kind=='edit'){const ref=(r.meta||{}).ref;if(!ID.test(ref))continue;
     if(r.kind=='re'){const m=M[n].find(m=>m.id==ref||m.id=='r'+ref);if(m)m.re=[...(r.body||'')].slice(0,2).join('').replace(/[<>&"']/g,'')}
+    else if(r.kind=='edit'){const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out&&!m.del&&r.body){m.x=esc(r.body);m.ed=1;delete m.tl;if(M[n][M[n].length-1]===m){const c=C.find(x=>x.n==n);if(c)c.m=m.x}}}
     else{const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out){for(const k of['x','img','vn','vid','file','loc','stk','q','re'])delete m[k];m.del=1}}
     continue}
    const id=out?r.client_id:'r'+r.client_id;if(M[n].some(m=>m.id==id))continue;
    const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:1}
    if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
+   const k=r.meta||{};if(typeof k.qt=='string'){const qt=esc(k.qt.slice(0,150));
+    if(ID.test(k.rid||'')){const theirs=!!k.qm!=out;o.q=`<b>${theirs?esc(n):'Kamu'}</b><br>${qt}`;o.rid=(theirs?'r':'')+k.rid}else o.q=qt}
    if(who!=uid)return;M[n].push(o);
    const c=C.find(x=>x.n==n);c.m=o.x||(o.vn?'🎤 Pesan suara':o.vid?'🎬 Video':o.file?'📎 '+o.file.name:o.loc?'📍 Lokasi':'📷 Foto');c.t=o.t;if(!out&&cur!=n)c.u=1;C=[c,...C.filter(x=>x!=c)]}
   put({last:data[data.length-1].id});save();if(cur&&M[cur])draw();list();seen()}}finally{busy=0;if(again){again=0;pull()}}}
@@ -51,6 +54,8 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   else if(m.vn){row.kind='vn';blob=await(await fetch(m.vn)).blob()}
   else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video')};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
   else{row.kind='text';row.body=plain(m.x||'')}
+  if(m.q){const p=m.q.split('<br>'),h={qt:plain((p[1]!==undefined?p.slice(1).join(' '):p[0]).replace(/<[^>]*>/g,'')).slice(0,150)};
+   if(m.rid){h.rid=m.rid.replace(/^r/,'');h.qm=!m.rid.startsWith('r')}row.meta={...row.meta,...h}}
   if(blob){if(blob.size>20971520){m.net=2;save();T('Maksimal 20 MB per file');continue}
    const{error}=await sb.storage.from('media').upload(`${mine.id}/${id}/${m.id}`,blob,{contentType:blob.type||'application/octet-stream'});
    if(error&&!/exist|Duplicate/i.test(error.message)){T('Gagal unggah: '+error.message);return}}
@@ -65,6 +70,9 @@ const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&
 const ev=(kind,mid,body)=>{const to=(O().ids||{})[cur];if(!to||!mine)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind,body,meta:{ref:mid.replace(/^r/,'')}}]});flush()};
 const rx0=window.rx;window.rx=(id,r)=>{rx0(id,r);const m=fm(id);m&&ev('re',id,m.re||'')};
 const md0=window.mdel;window.mdel=(id,me_)=>{const m=fm(id),mineMsg=m&&m.me;md0(id,me_);if(!me_&&mineMsg)ev('del',id,'')};
+
+const ed0=window.edOk;window.edOk=id=>{const m=fm(id),old=m&&m.x;ed0(id);
+ if(m&&m.me&&m.x!==old&&!(m.img||m.stk||m.vn||m.vid||m.file||m.loc))ev('edit',id,plain(m.x))};
 
 // dibaca, online, sedang mengetik
 let off=0,lastType=0;
