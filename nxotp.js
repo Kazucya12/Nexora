@@ -1,49 +1,71 @@
-// Kode masuk via Vercel (Gmail). Sesi tetap dari Supabase.
-// Semua kode yang dikirim dalam 10 menit terakhir tetap valid (kode lama di Gmail tidak ikut hangus
-// kalau kamu menekan "Kirim kode" lagi), dan tanda tangannya disimpan agar tahan reload/pindah app.
+// Klien kode email + login. Kode yang dikirim dalam 10 menit terakhir tetap valid
+// (tanda tangannya disimpan di localStorage, tahan reload / pindah ke Gmail).
 window.NXOTP = {
-  key(email) { return 'nxotp:' + String(email || '').trim().toLowerCase(); },
-  load(email) {
+  endAt: 0,      // kapan kode terakhir kedaluwarsa (jam perangkat)
+  resendAt: 0,   // kapan boleh kirim ulang
+  key(email, mode) {
+    return 'nxotp:' + (mode && mode !== 'legacy' ? mode + ':' : '') + String(email || '').trim().toLowerCase();
+  },
+  load(email, mode) {
     try {
-      const a = JSON.parse(localStorage.getItem(NXOTP.key(email)) || '[]');
+      const a = JSON.parse(localStorage.getItem(NXOTP.key(email, mode)) || '[]');
       return (Array.isArray(a) ? a : []).filter(x => x && x.exp > Date.now() && x.sig);
     } catch (e) { return []; }
   },
-  save(email, list) {
-    try { localStorage.setItem(NXOTP.key(email), JSON.stringify(list.slice(-5))); } catch (e) {}
+  save(email, mode, list) {
+    try { localStorage.setItem(NXOTP.key(email, mode), JSON.stringify(list.slice(-5))); } catch (e) {}
   },
-  has(email) { return NXOTP.load(email).length > 0; },
-  async send(email, username) {
-    const r = await fetch('/api/send-code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, username })
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'Gagal');
-    const list = NXOTP.load(email);
+  async post(path, body) {
+    try {
+      const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      return { ok: r.ok && d.ok !== false, d };
+    } catch (e) {
+      return { ok: false, d: { error: 'Tidak bisa menghubungi server' } };
+    }
+  },
+  // mode: 'register' | 'reset' | 'legacy'. Melempar Error bila gagal.
+  async request(email, mode, username) {
+    const { ok, d } = await NXOTP.post('/api/send-code', { email, mode, username: username || '' });
+    if (!ok) throw new Error(d.error || 'Gagal mengirim kode');
+    const list = NXOTP.load(email, mode);
     list.push({ exp: d.exp, sig: d.sig, username: username || '' });
-    NXOTP.save(email, list);
+    NXOTP.save(email, mode, list);
+    const now = Date.now();
+    NXOTP.endAt = now + (d.exp - (d.now || now));
+    NXOTP.resendAt = now + 60000;
   },
+  // Daftar / atur ulang password -> { email, access_token, refresh_token } atau { error }
+  async finish(email, code, p) {
+    const list = NXOTP.load(email, p.mode);
+    if (!list.length) return { error: 'Kode kedaluwarsa. Kirim ulang kode.' };
+    const { ok, d } = await NXOTP.post('/api/verify-code', {
+      email, code, mode: p.mode, username: p.username || '', password: p.password || '',
+      sigs: list.map(x => ({ exp: x.exp, sig: x.sig }))
+    });
+    if (!ok) return { error: d.error || 'Kode salah' };
+    try { localStorage.removeItem(NXOTP.key(email, p.mode)); } catch (e) {}
+    return d;
+  },
+  // Masuk dengan username/email + password
+  async login(id, password) {
+    const { ok, d } = await NXOTP.post('/api/login', { id, password });
+    return ok ? d : { error: d.error || 'Gagal masuk' };
+  },
+
+  // ---- jalur lama (tanpa password), dipakai halaman "Akun online" ----
+  send(email, username) { return NXOTP.request(email, 'legacy', username); },
   async verify(cl, email, code) {
-    const list = NXOTP.load(email);
+    const list = NXOTP.load(email, 'legacy');
     if (!list.length) return { error: { message: 'Kode kedaluwarsa. Tekan "Kirim kode" lagi.' } };
     const username = list[list.length - 1].username || '';
-    let d = {};
-    try {
-      const r = await fetch('/api/verify-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code, username, sigs: list.map(x => ({ exp: x.exp, sig: x.sig })) })
-      });
-      d = await r.json().catch(() => ({}));
-      if (!r.ok || !d.ok) return { error: { message: d.error || 'Kode salah' } };
-    } catch (e) {
-      return { error: { message: 'Tidak bisa menghubungi server' } };
-    }
+    const { ok, d } = await NXOTP.post('/api/verify-code', {
+      email, code, mode: 'legacy', username, sigs: list.map(x => ({ exp: x.exp, sig: x.sig }))
+    });
+    if (!ok) return { error: { message: d.error || 'Kode salah' } };
     const res = await cl.auth.verifyOtp({ token_hash: d.token_hash, type: d.type });
     if (res.error) return { error: { message: 'Sesi gagal dibuat: ' + res.error.message } };
-    try { localStorage.removeItem(NXOTP.key(email)); } catch (e) {}
+    try { localStorage.removeItem(NXOTP.key(email, 'legacy')); } catch (e) {}
     return res;
   }
 };
