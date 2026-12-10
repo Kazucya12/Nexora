@@ -12,3 +12,13 @@
 .ag2:not(.all) [data-more]{display:none}
 #chat .top .who{cursor:pointer}
 @media(max-width:759px){#main:has(~#chat.has) #fab{display:none}}
+svg.li{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
+.ico{color:var(--ac);display:grid;place-items:center}
+.ag2 button>span svg.li{width:26px;height:26px;color:var(--ac)}
+.pico{display:inline-block}.pico svg.li{width:15px;height:15px}
+#cl .row{touch-action:pan-y;transition:transform .15s;-webkit-touch-callout:none;user-select:none}
+#cl .row[data-sw]{transition:none;background:var(--card)}
+.nav button span{padding:3px 16px;border-radius:14px}
+.nav button.on span{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.nav sup{left:30px}
+#fab{box-shadow:0 6px 18px #0007}
