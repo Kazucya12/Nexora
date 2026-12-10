@@ -45,6 +45,9 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
   put({last:data[data.length-1].id});save();if(cur&&M[cur])draw();list();seen()}}finally{busy=0;if(again){again=0;pull()}}}
 
 let sending=0;
+// error sementara (jaringan/sesi) dicoba lagi; error lain menandai pesan gagal tanpa memacetkan antrean
+const temp=e=>!navigator.onLine||/fetch|network|load failed|timeout|jwt/i.test(e.message||'');
+const fail=(m,e,n)=>{m.tries=(m.tries||0)+1;if(m.tries>=3||['23514','42501'].includes(e.code)){m.net=2;T('Pesan gagal terkirim: '+e.message)}save();if(cur==n)draw()};
 async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
  try{for(const[n,id]of Object.entries(O().ids||{}))for(const m of M[n]||[]){if(!m.me||m.sch||m.sys||m.del||m.once||(m.net!==0&&m.net!==undefined))continue;
   if(!(m.x||m.img||m.stk||m.vn||m.vid||m.file||m.loc)||m.cap||m.gm||m.poll||m.ct)continue;
@@ -58,10 +61,10 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
    if(m.rid){h.rid=m.rid.replace(/^r/,'');h.qm=!m.rid.startsWith('r')}row.meta={...row.meta,...h}}
   if(blob){if(blob.size>20971520){m.net=2;save();T('Maksimal 20 MB per file');continue}
    const{error}=await sb.storage.from('media').upload(`${mine.id}/${id}/${m.id}`,blob,{contentType:blob.type||'application/octet-stream'});
-   if(error&&!/exist|Duplicate/i.test(error.message)){T('Gagal unggah: '+error.message);return}}
+   if(error&&!/exist|Duplicate/i.test(error.message)){if(temp(error))return;fail(m,error,n);continue}}
   const{error}=await sb.from('messages').insert(row);
-  if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(error.code=='23514'){m.net=2;save();T('Pesan ditolak server. Sudah jalankan schema2.sql?')}else return}
-  for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&!['23505','23514'].includes(error.code))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
+  if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(temp(error))return;else fail(m,error,n)}
+  for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
 const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(!o.once&&(o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc)){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
@@ -73,6 +76,10 @@ const md0=window.mdel;window.mdel=(id,me_)=>{const m=fm(id),mineMsg=m&&m.me;md0(
 
 const ed0=window.edOk;window.edOk=id=>{const m=fm(id),old=m&&m.x;ed0(id);
  if(m&&m.me&&m.x!==old&&!(m.img||m.stk||m.vn||m.vid||m.file||m.loc))ev('edit',id,plain(m.x))};
+
+window.olRetry=id=>{const m=fm(id);sheetX();if(!m)return;m.net=0;m.tries=0;save();draw();flush()};
+const ma0=window.mact;window.mact=(e,id)=>{ma0(e,id);const m=fm(id),b=$('#sheet.on .sbox');if(b&&m&&m.me&&m.net===2&&!m.del)b.insertAdjacentHTML('beforeend',sr('🔁','Kirim ulang','',`olRetry('${id}')`))};
+addEventListener('online',()=>{flush();pull()});
 
 // dibaca, online, sedang mengetik
 let off=0,lastType=0;
@@ -121,7 +128,7 @@ const su0=window.sub;window.sub=k=>{su0(k);const b=$('#sub.on .body');if(k!='kon
 // centang jujur untuk chat online: 🕓 menunggu, ✓ sudah sampai server
 const dr0=window.draw;window.draw=()=>{const on=(O().ids||{})[cur];if(on)for(const m of M[cur]||[])delete m.ts;dr0();if(!on)return;
  const s=$('#ms .sysm');if(s)s.textContent='Pesan dikirim lewat server. Belum terenkripsi ujung-ke-ujung.';
- for(const m of M[cur])if(m.me&&(m.net===0||m.net===3)){const e=$(`#ms [onclick*="'${m.id}'"] small`);if(e)e.innerHTML=e.innerHTML.replace('✓',m.net?'<span class="tk rd">✓✓</span>':'🕓')}};
+ for(const m of M[cur])if(m.me&&(m.net===0||m.net===2||m.net===3)){const e=$(`#ms [onclick*="'${m.id}'"] small`);if(e)e.innerHTML=e.innerHTML.replace('✓',m.net==2?'⚠️ gagal':m.net?'<span class="tk rd">✓✓</span>':'🕓')}};
 const op0=window.openChat;window.openChat=n=>{op0(n);if((O().ids||{})[n])draw()};
 let starting=0;setInterval(async()=>{if(!sb||mine||starting||owner!=uid)return;starting=1;try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id)}catch(e){}starting=0},8000);
 })();
