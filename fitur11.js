@@ -98,3 +98,87 @@ p0.addEventListener('touchend',()=>{if(!r)return;const n=name(r),d=dx;end();if(M
 p0.addEventListener('touchcancel',end);
 p0.addEventListener('click',e=>{if(Date.now()-(window.skip11||0)<500){e.stopPropagation();e.preventDefault()}},true);
 })();
+
+// ---------- paket kenyamanan ----------
+(()=>{
+const O=()=>S().f11||{},put=o=>sS({f11:{...O(),...o}}),F8=()=>S().f8||{},NT='Catatan Saya';
+const nm=r=>((r.getAttribute('onclick')||'').match(/openChat\('(.*)'\)/)||[])[1];
+
+// urungkan arsip
+const bar=document.createElement('div');bar.id='undo';document.body.appendChild(bar);let ut;
+function undo(msg,old){bar.innerHTML=`<span>${msg}</span><button>Urungkan</button>`;bar.classList.add('on');clearTimeout(ut);ut=setTimeout(()=>bar.classList.remove('on'),5000);
+ bar.querySelector('button').onclick=()=>{sS({f8:{...F8(),ar:old}});bar.classList.remove('on');list()}}
+const ar0=window.arT;window.arT=()=>{const old=[...(F8().ar||[])];ar0();undo(old.length<(F8().ar||[]).length?'Chat diarsipkan':'Chat dikembalikan',old)};
+
+// pilih banyak chat
+let SM=null,armed=0;const sb=document.createElement('div');sb.id='sbar';$('#main').appendChild(sb);
+const mark=()=>{document.querySelectorAll('#cl .row').forEach(r=>r.classList.toggle('picked',!!SM&&SM.has(nm(r))));sb.classList.toggle('on',!!SM);
+ if(SM)sb.innerHTML=`<b>${SM.size}</b><button onclick="bulk('ar')">Arsipkan</button><button onclick="bulk('mu')">Bisukan 8 jam</button><button onclick="bulk('del')">${armed?'Yakin?':'Hapus'}</button><button onclick="selChats(0)">Batal</button>`};
+window.selChats=n=>{SM=n===0?null:new Set(n?[n]:[]);armed=0;if(SM&&tab)sw(0);mark()};
+window.bulk=k=>{const L=[...SM];if(!L.length)return T('Pilih chat dulu');
+ if(k=='del'){if(!armed){armed=1;return mark()}L.forEach(n=>(M[n]||[]).forEach(m=>payFid(m).forEach(bDel)));C=C.filter(c=>!L.includes(c.n));L.forEach(n=>delete M[n]);if(L.includes(cur))closeChat();save();T('Chat dihapus')}
+ if(k=='ar'){const old=[...(F8().ar||[])];sS({f8:{...F8(),ar:[...new Set([...old,...L])]}});undo(L.length+' chat diarsipkan',old)}
+ if(k=='mu'){const mu={...(F8().mu||{})};L.forEach(n=>mu[n]=Date.now()+288e5);sS({f8:{...F8(),mu}});T('Chat dibisukan')}
+ selChats(0);list()};
+$('#p0').addEventListener('click',e=>{const r=e.target.closest('#cl .row'),n=r&&nm(r);if(!SM||!n)return;e.stopPropagation();if(n!=NT){SM.has(n)?SM.delete(n):SM.add(n);armed=0;mark()}},true);
+const rm0=window.rowMenu;window.rowMenu=n=>{if(SM)return;rm0(n);$('#sheet .sbox').insertAdjacentHTML('beforeend',sr('✔','Pilih beberapa chat','',`selChats('${n}')`))};
+const hm0=window.homeMenu;window.homeMenu=()=>{hm0();$('#sheet .sbox').insertAdjacentHTML('beforeend',sr('✔','Pilih chat','','selChats()'))};
+const sw0=window.sw;window.sw=i=>{if(SM&&i)selChats(0);sw0(i)};
+
+// petunjuk, ulang tahun, layar kosong
+const md=d=>d.slice(5),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(5,10);
+window.hintOk=()=>{try{localStorage.setItem('nexora_hint','1')}catch(e){}list()};
+window.greet=n=>{openChat(n);const i=$('#mi');if(i)i.value='Selamat ulang tahun! 🎉 Semoga sehat dan bahagia selalu.'};
+const li0=window.list;window.list=()=>{li0();const box=$('#cl');if(!box)return;const rows=[...box.querySelectorAll('.row:not(.arc)')];
+ const empty=(t,b,f)=>box.insertAdjacentHTML('beforeend',`<div class="kosong"><p class="mu">${t}</p><button class="btn" onclick="${f}">${b}</button></div>`);
+ if(!C.some(c=>c.n!=NT))empty('Belum ada obrolan.','Tambah kontak pertama',"sub('kon')");
+ else if(rows.length&&rows.every(r=>r.hidden)&&!($('#q')||{}).value)empty('Tidak ada obrolan di filter ini.','Lihat semua',"foS('all')");
+ let seen=1;try{seen=localStorage.getItem('nexora_hint')}catch(e){}
+ if(!seen&&C.some(c=>c.n!=NT))box.insertAdjacentHTML('afterbegin','<div class="tip"><span><b>Coba ini:</b> geser kanan untuk sematkan, geser kiri untuk arsip, tekan lama untuk menu.</span><button onclick="hintOk()">Mengerti</button></div>');
+ Object.entries(O().bd||{}).forEach(([n,d])=>{if(md(d)==today()&&C.some(c=>c.n==n))box.insertAdjacentHTML('afterbegin',`<div class="tip"><span>🎂 <b>${esc(n)}</b> ulang tahun hari ini</span><button onclick="greet('${n}')">Ucapkan</button></div>`)});mark()};
+
+// ketuk dua kali = ❤️
+const ma0=window.mact;let last='',tm;window.mact=(ev,id)=>{if($('#chat.selmode')||ev.target.closest('a,button,audio,video,img'))return ma0(ev,id);
+ const f={target:ev.target,currentTarget:ev.currentTarget,preventDefault(){},stopPropagation(){}};
+ if(last==id){clearTimeout(tm);last='';return rx(id,'❤️')}clearTimeout(tm);last=id;tm=setTimeout(()=>{last='';ma0(f,id)},260)};
+
+// tombol turun ke bawah
+let base=null;const far=e=>e.scrollHeight-e.scrollTop-e.clientHeight>150;
+const upd=()=>{const e=$('#ms'),b=$('#down');if(!e||!b)return;const f=far(e);if(!f)base=null;else if(base==null)base=M[cur].length;const n=f?M[cur].slice(base).filter(m=>!m.me).length:0;b.hidden=!f;b.innerHTML='⌄'+(n?`<sup>${n}</sup>`:'')};
+const dr0=window.draw;window.draw=()=>{const e=$('#ms'),keepY=e&&base!=null&&!(M[cur]||[]).slice(-1)[0]?.me?e.scrollTop:null;dr0();if(keepY!=null)$('#ms').scrollTop=keepY;upd()};
+const op0=window.openChat;window.openChat=n=>{base=null;op0(n);const e=$('#ms');if(!e)return;e.addEventListener('scroll',upd,{passive:true});
+ $('#chat .inp').insertAdjacentHTML('beforebegin','<div class="dwrap"><button id="down" aria-label="Ke pesan terbaru" hidden>⌄</button></div>');$('#down').onclick=()=>{$('#ms').scrollTop=$('#ms').scrollHeight;upd()}};
+
+// tab Momen + ulang tahun di Info
+const in0=window.info11;window.info11=()=>{in0();const n=cur,s=$('#sub'),b=s.querySelector('.body'),head=b.firstElementChild,rows=[...b.children].slice(1);
+ const info=document.createElement('div'),mo=document.createElement('div');rows.forEach(r=>info.appendChild(r));
+ info.insertAdjacentHTML('afterbegin',`<label class="row"><span class="ico">🎂</span><span class="m"><b>Ulang tahun</b></span><input type="date" id="ultah" value="${(O().bd||{})[n]||''}"></label>`);
+ const ms=M[n]||[],caps=ms.filter(m=>m.cap&&!m.del),games=ms.filter(m=>m.gm&&!m.del).length,board=(S().bd||{})['c:'+n];
+ mo.innerHTML=caps.map(m=>`<div class="row"><span class="ico">⏳</span><span class="m"><b>Kapsul Waktu</b><span class="mu">Dikirim ${m.t}</span></span></div>`).join('')+(games?`<div class="row"><span class="ico">🎮</span><span class="m"><b>${games} game dimainkan</b></span></div>`:'')+(board?'<button class="row" id="mb"><span class="ico">🧩</span><span class="m"><b>Buka Papan Bersama</b></span></button>':'')||'<p class="mu" style="padding:24px;text-align:center">Belum ada momen. Kirim Kapsul Waktu atau main game dari 📎 › Lainnya.</p>';
+ mo.hidden=true;b.append(head);head.insertAdjacentHTML('afterend','<div class="chips"><button class="chip on">Info</button><button class="chip">Momen</button></div>');b.append(info,mo);
+ const ch=b.querySelectorAll('.chips .chip');ch.forEach((c,i)=>c.onclick=()=>{ch.forEach(x=>x.classList.toggle('on',x==c));info.hidden=i!=0;mo.hidden=i!=1});
+ const mb=mo.querySelector('#mb');if(mb)mb.onclick=()=>{s.classList.remove('on');boardOpen()};
+ info.querySelector('#ultah').onchange=e=>{const bd={...(O().bd||{})};e.target.value?bd[n]=e.target.value:delete bd[n];put({bd});T('Tersimpan');list()}};
+
+// tema AMOLED
+const amo=v=>{document.documentElement.toggleAttribute('data-amoled',v);try{localStorage.setItem('nexora_amoled',v?'1':'')}catch(e){}};
+try{amo(!!localStorage.getItem('nexora_amoled'))}catch(e){}
+window.amoled11=()=>{const v=!document.documentElement.hasAttribute('data-amoled');if(v)tema({t:'dark'});amo(v);sub('tema')};
+const su0=window.sub;window.sub=k=>{su0(k);const b=$('#sub.on .body');if(k=='tema'&&b)b.insertAdjacentHTML('afterbegin',`<button class="row" onclick="amoled11()"><span class="m"><b>Hitam AMOLED</b><span class="mu">Untuk tema gelap</span></span>${document.documentElement.hasAttribute('data-amoled')?'●':'○'}</button>`)};
+if(me)render();
+})();
+
+// ---------- panel stiker & emoji menempel di bawah kolom ketik ----------
+(()=>{
+const keep=()=>{const b=$('#sheet.dock .sbox');return b?b.scrollTop:0};
+const toBottom=()=>{const m=$('#ms');if(m)m.scrollTop=m.scrollHeight};
+const sh0=window.sheet;window.sheet=h=>{const y=keep(),was=!!$('#sheet.on.dock');sh0(h);
+ const s=$('#sheet'),stk=h.includes('Stikerku'),dock=!!$('#chat.has')&&(stk||h.includes('Emoji & GIF'));s.classList.toggle('dock',dock);if(!dock)return;
+ const box=s.querySelector('.sbox');box.insertAdjacentHTML('afterbegin',`<div class="dtab"><button class="chip${stk?'':' on'}" onclick="emSheet()">Emoji & GIF</button><button class="chip${stk?' on':''}" onclick="stkSheet()">Stiker</button><button class="x" aria-label="Tutup panel" onclick="sheetX()">✕</button></div>`);
+ $('#mi')&&$('#mi').blur();const same=s.dataset.k==String(stk);s.dataset.k=stk;if(was)box.scrollTop=same?y:0;else setTimeout(toBottom,60)};
+const x0=window.sheetX;window.sheetX=()=>{x0();const s=$('#sheet');s&&s.classList.remove('dock')};
+// panel tetap terbuka setelah stiker terkirim
+for(const k of ['stkTap','skSend']){const f=window[k];if(f)window[k]=async(...a)=>{const open=!!$('#sheet.dock'),y=keep();await f(...a);if(open&&!$('#sheet.on')){stkSheet();setTimeout(()=>{const b=$('#sheet .sbox');b&&(b.scrollTop=y);toBottom()},60)}else toBottom()}}
+document.addEventListener('focusin',e=>{if(e.target.id=='mi'&&$('#sheet.dock'))sheetX()});
+const cl0=window.closeChat;window.closeChat=()=>{if($('#sheet.dock'))sheetX();cl0()};
+})();
