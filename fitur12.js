@@ -12,6 +12,7 @@ async function connect(){const c=cfg();owner=uid;mine=null;if(sb){sb.removeAllCh
 async function start(id){const{data}=await sb.from('profiles').select('username').eq('id',id).single();if(!data)return;mine={id,u:data.username};
  sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe(s=>{if(s=='SUBSCRIBED'){pull();beat()}})}
 
+window.NXO={sb:()=>sb,mine:()=>mine,ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
 function contact(u,id){const n='@'+u;put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
 
 const ID=/^[a-z0-9]{1,40}$/i, safe=v=>String(v||'file').replace(/[<>"'`&\\]/g,'').slice(0,80)||'file';
@@ -132,3 +133,4 @@ const dr0=window.draw;window.draw=()=>{const on=(O().ids||{})[cur];if(on)for(con
 const op0=window.openChat;window.openChat=n=>{op0(n);if((O().ids||{})[n])draw()};
 let starting=0;setInterval(async()=>{if(!sb||mine||starting||owner!=uid)return;starting=1;try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id)}catch(e){}starting=0},8000);
 })();
+                          
