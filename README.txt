@@ -35,3 +35,17 @@ paket stiker pribadi belum ikut dicadangkan.
 3. Polling - 📎 > Polling (pilihan tunggal/ganda, hasil langsung, tutup polling). Suara kontak = simulasi demo.
 4. Pesan terjadwal lanjutan - kalender + jam, ulangi harian/mingguan/bulanan, edit teks/waktu, kirim sekarang, batalkan. Kelola semua di ⋮ atau Profil > Terjadwal & Pengingat.
 5. Pengingat pesan - ketuk pesan > Ingatkan saya (10 mnt / 1 jam / 3 jam / besok 08:00 / pilih waktu). Muncul kartu + notifikasi browser selama aplikasi terbuka.
+
+
+=== FITUR 15 (fitur15.js) + schema.sql: PANGGILAN SUNGGUHAN ===
+Panggilan suara/video/grup sekarang memakai WebRTC antar pengguna online (bukan simulasi).
+Setup (sekali): jalankan schema.sql di Supabase > SQL Editor (membuat tabel `signals` + RLS + realtime).
+Lawan bicara harus kontak online (punya akun) dan sedang membuka aplikasi. Tanpa itu: "Kontak ini belum terhubung online".
+TURN (opsional tapi disarankan, ~sebagian jaringan seluler/kantor tidak bisa tersambung dengan STUN saja):
+  tambahkan di config.js:  window.NX_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:HOST:3478',username:'U',credential:'P'}];
+Belum ada: dering saat aplikasi tertutup (butuh Web Push), berbagi layar di panggilan suara.
+Masih simulasi (belum dikerjakan): Story (penonton), Polling, Mini game, Kapsul Waktu, Papan Bersama, grup chat online.
+
+=== FITUR 16 (fitur16.js): KONTAK = PENGGUNA ONLINE ===
+Setelah login email, tombol "Cari pengguna" (✏️ / Buat baru) menampilkan semua pengguna terdaftar + pencarian username. Ketuk untuk langsung chat.
+Menu "Akun online" dan "Tambah teman online" tidak dipakai lagi (login sudah satu pintu lewat fitur13).
