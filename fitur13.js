@@ -14,6 +14,7 @@ css.textContent=`#login .pad>*:not(#l13):not(.logo){display:none!important}
 .pw13{position:relative}
 .pw13 .fld{width:100%;box-sizing:border-box;padding-right:48px}
 .eye13{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;padding:8px;line-height:1;cursor:pointer}
+.us13{margin:-4px 2px 0;font-size:13px;font-weight:600}.us13:empty{display:none}.us13.ok{color:#34d399}.us13.no{color:#ff6b6b}.us13.wait{opacity:.6}
 .sg13{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sg13 span{font-size:13px;opacity:.7;width:100%}
 .sg13 button{border:1px solid rgba(255,255,255,.18);background:rgba(91,91,255,.18);color:inherit;padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:600}
@@ -54,9 +55,10 @@ function register(){stop();pend=null;
  box.innerHTML=tabs('register')+`<h2>Buat akun NEXORA</h2><p class="mu">Kode verifikasi akan dikirim ke emailmu.</p>
 <input class="fld" id="m13" type="email" placeholder="Email" autocomplete="email" autocapitalize="none">
 <input class="fld" id="u13" placeholder="Username (huruf kecil, angka, _)" autocapitalize="none" maxlength="20" autocomplete="off">
+<p class="us13" id="us13"></p>
 ${pw('p13','Password (min. 6 karakter)','new-password')}
 <button class="btn" id="s13">Kirim kode</button>`;
- wire();$('#s13').onclick=()=>ask('register');$('#p13').onkeydown=e=>{if(e.key=='Enter')ask('register')}}
+ wire();$('#u13').oninput=cekUser;$('#s13').onclick=()=>ask('register');$('#p13').onkeydown=e=>{if(e.key=='Enter')ask('register')}}
 
 // ---------- Lupa password (juga untuk akun lama yang belum punya password) ----------
 function reset(){stop();pend=null;
@@ -75,10 +77,21 @@ async function ask(mode){const email=val('m13').toLowerCase(),username=mode=='re
  b.disabled=true;
  try{await NXOTP.request(email,mode,username);pend={mode,email,username,password};code()}
  catch(e){T(e.message);if(mode=='register'&&e.suggestions&&e.suggestions.length)saran(e.suggestions)}finally{b.disabled=false}}
+let ut=null,uq=0;
+function cekUser(){const u=$('#u13'),st=$('#us13'),old=$('#sg13');clearTimeout(ut);if(old)old.remove();
+ u.value=u.value.toLowerCase();const n=u.value.trim();
+ if(!n){st.textContent='';st.className='us13';return}
+ if(!US.test(n)){st.textContent='3–20 karakter: huruf kecil, angka, _';st.className='us13 no';return}
+ st.textContent='Memeriksa…';st.className='us13 wait';const q=++uq;
+ ut=setTimeout(async()=>{const r=await NXOTP.checkUser(n);
+  if(q!=uq||!$('#us13'))return;
+  if(r.error){st.textContent='';st.className='us13';return}
+  if(r.available){st.textContent='✓ Username tersedia';st.className='us13 ok'}
+  else{st.textContent='✗ Username sudah dipakai';st.className='us13 no';if(r.suggestions&&r.suggestions.length)saran(r.suggestions)}},450)}
 function saran(a){const old=$('#sg13');if(old)old.remove();
  const d=document.createElement('div');d.className='sg13';d.id='sg13';d.innerHTML='<span>Username dipakai. Coba salah satu ini:</span>';
- a.forEach(n=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.onclick=()=>{$('#u13').value=n;d.remove()};d.appendChild(x)});
- $('#u13').after(d);$('#u13').oninput=()=>{const o=$('#sg13');if(o)o.remove()}}
+ a.forEach(n=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.onclick=()=>{$('#u13').value=n;d.remove();cekUser()};d.appendChild(x)});
+ ($('#us13')||$('#u13')).after(d)}
 
 // ---------- Masukkan kode (countdown + kirim ulang) ----------
 function code(){stop();
