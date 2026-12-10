@@ -17,15 +17,15 @@ async function send(){const email=val('m13').toLowerCase(),username=val('u13').t
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return T('Email tidak valid');
  if(username&&!/^[a-z0-9_]{3,20}$/.test(username))return T('Username 3–20: huruf kecil, angka, _');
  mail=email;b.disabled=true;
- try{cl=client();const{error}=await cl.auth.signInWithOtp({email,options:{shouldCreateUser:!!username,data:{username}}});
-  if(error)return T(!username&&/signups not allowed/i.test(error.message)?'Akun baru? Isi username dulu':'Gagal kirim kode: '+error.message);
+ try{cl=client();let error=null;try{await NXOTP.send(email,username)}catch(e){error=e}
+  if(error)return T(error.message=='new_account'?'Akun baru? Isi username dulu':'Gagal kirim kode: '+error.message);
   box.innerHTML=`<h2>Cek emailmu</h2><p class="mu">Masukkan kode yang dikirim. Cek juga folder spam.</p>
 <input class="fld" id="c13" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kode">
 <button class="btn" id="v13">Verifikasi</button><button class="btn g" id="b13">Kembali</button>`;
   $('#v13').onclick=verify;$('#b13').onclick=form
  }catch(e){T('Tidak bisa menghubungi server')}finally{b.disabled=false}}
 async function verify(){const token=val('c13').replace(/\D/g,''),b=$('#v13');if(token.length<6)return T('Kode belum lengkap');b.disabled=true;
- try{const{data,error}=await cl.auth.verifyOtp({email:mail,token,type:'email'});
+ try{const{data,error}=await NXOTP.verify(cl,mail,token);
   if(error||!data.session)return T('Kode salah atau kedaluwarsa');
   const{data:p}=await cl.from('profiles').select('username').eq('id',data.session.user.id).single();
   if(!p)return T('Profil tidak ditemukan di server');
