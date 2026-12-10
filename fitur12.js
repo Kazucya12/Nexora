@@ -108,11 +108,11 @@ let otpMail='';
 window.olSend=async()=>{if(!sb)return T('Server belum terhubung');const email=val('oe'),username=val('on').toLowerCase();
  if(!/^\S+@\S+\.\S+$/.test(email))return T('Email tidak valid');
  if(username&&!/^[a-z0-9_]{3,20}$/.test(username))return T('Username 3–20: huruf kecil, angka, _');
- const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:!!username,data:{username}}});
- if(error)return T(!username&&/signups not allowed/i.test(error.message)?'Akun baru? Isi username dulu':'Gagal kirim kode: '+error.message);
+ let error=null;try{await NXOTP.send(email,username)}catch(e){error=e}
+ if(error)return T(error.message=='new_account'?'Akun baru? Isi username dulu':'Gagal kirim kode: '+error.message);
  otpMail=email;page('<p class="mu">Masukkan kode dari email. Cek juga folder spam.</p><input class="fld" id="oc" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kode"><button class="btn" onclick="olVerify()">Verifikasi</button><button class="btn g" onclick="olPage()">Ganti email / kirim ulang</button>')};
 window.olVerify=async()=>{const token=val('oc').replace(/\D/g,'');if(token.length<6)return T('Kode belum lengkap');
- const{data,error}=await sb.auth.verifyOtp({email:otpMail,token,type:'email'});
+ const{data,error}=await NXOTP.verify(sb,otpMail,token);
  if(error||!data.session)return T('Kode salah atau kedaluwarsa');await start(data.session.user.id);if(!mine)return T('Masuk berhasil, tapi profil tidak ditemukan');olPage()};
 window.olAdd=async()=>{const u=val('of').toLowerCase().replace(/^@/,'');const{data}=await sb.from('profiles').select('id,username').eq('username',u).maybeSingle();
  if(!data||data.id==mine.id)return T('Username tidak ditemukan');const n=contact(data.username,data.id);save();render();$('#sub').classList.remove('on');openChat(n)};
