@@ -14,6 +14,9 @@ css.textContent=`#login .pad>*:not(#l13):not(.logo){display:none!important}
 .pw13{position:relative}
 .pw13 .fld{width:100%;box-sizing:border-box;padding-right:48px}
 .eye13{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;padding:8px;line-height:1;cursor:pointer}
+.sg13{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sg13 span{font-size:13px;opacity:.7;width:100%}
+.sg13 button{border:1px solid rgba(255,255,255,.18);background:rgba(91,91,255,.18);color:inherit;padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:600}
 .cd13{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;margin:0;font-size:15px}
 .cd13.bad{color:#ff6b6b}`;
 document.head.appendChild(css);
@@ -71,7 +74,11 @@ async function ask(mode){const email=val('m13').toLowerCase(),username=mode=='re
  if(password.length>72)return T('Password maksimal 72 karakter');
  b.disabled=true;
  try{await NXOTP.request(email,mode,username);pend={mode,email,username,password};code()}
- catch(e){T(e.message)}finally{b.disabled=false}}
+ catch(e){T(e.message);if(mode=='register'&&e.suggestions&&e.suggestions.length)saran(e.suggestions)}finally{b.disabled=false}}
+function saran(a){const old=$('#sg13');if(old)old.remove();
+ const d=document.createElement('div');d.className='sg13';d.id='sg13';d.innerHTML='<span>Username dipakai. Coba salah satu ini:</span>';
+ a.forEach(n=>{const x=document.createElement('button');x.type='button';x.textContent=n;x.onclick=()=>{$('#u13').value=n;d.remove()};d.appendChild(x)});
+ $('#u13').after(d);$('#u13').oninput=()=>{const o=$('#sg13');if(o)o.remove()}}
 
 // ---------- Masukkan kode (countdown + kirim ulang) ----------
 function code(){stop();
@@ -104,9 +111,10 @@ async function verify(){const token=val('c13').replace(/\D/g,''),b=$('#v13');if(
 async function done(r){mail=r.email;cl=client();
  const{data,error}=await cl.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token});
  if(error||!data||!data.session)return T('Sesi gagal dibuat: '+((error&&error.message)||'coba lagi'));
- const{data:p}=await cl.from('profiles').select('username').eq('id',data.session.user.id).single();
- if(!p)return T('Profil tidak ditemukan di server');
- const A=baca(AK,{});if(!Object.hasOwn(A,mail)){A[mail]={name:p.username,bio:'',salt:'',hash:''};if(!tulis(AK,A))return T('Penyimpanan browser tidak tersedia')}
+ let name=r.username;
+ if(!name){const{data:p}=await cl.from('profiles').select('username').eq('id',data.session.user.id).single();name=p&&p.username}
+ if(!name)return T('Profil tidak ditemukan di server');
+ const A=baca(AK,{});if(!Object.hasOwn(A,mail)){A[mail]={name,bio:'',salt:'',hash:''};if(!tulis(AK,A))return T('Penyimpanan browser tidak tersedia')}
  stop();pend=null;guest=false;muat(mail);sesi(mail,true);login();enter()}
 
 const k0=window.keluar;window.keluar=()=>{const was=guest,id=uid;k0();if(!was&&id){try{localStorage.removeItem('nx-sb-'+id)}catch(e){}location.reload()}else login()};
