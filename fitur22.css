@@ -1,4 +1,4 @@
-/* NEXORA fitur22 — gaya iOS + Liquid Glass, terang & gelap */
+/* ChatHub fitur22 — gaya iOS + Liquid Glass, terang & gelap */
 :root{--bg:#050914;--bg2:#0a1122;--card:#121b30;--tx:#eef2fa;--mu:#98a6c4;--bd:#ffffff17;--in:#141e35;--ac:#3d7bff;--gl:#16213ab3;--hi:#ffffff24;--sh:0 10px 30px #0008;--glow:#2f6bff55}
 :root[data-theme=light]{--bg:#fff;--bg2:#f2f3f7;--card:#f2f3f7;--tx:#0d1526;--mu:#6a7285;--bd:#0d152614;--in:#eef0f5;--gl:#ffffffb8;--hi:#fff;--sh:0 8px 28px #1b2a5522;--glow:#3d7bff33}
 body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.01em;background:var(--bg2)}
@@ -46,7 +46,7 @@ body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;lette
 #app #chat .top>div>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* beranda */
 #app #p0 .top h3{display:flex;align-items:center;gap:10px}
-#app #p0 .top h3::before{content:"";width:32px;height:32px;border-radius:10px;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23142a6b"/><path d="M30 74V26L70 74V26" fill="none" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/cover;box-shadow:0 4px 14px var(--glow)}
+#app #p0 .top h3::before{content:"";width:32px;height:32px;border-radius:10px;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23142a6b"/><path d="M22 28h56v38H46L32 78V66H22ZM37 47h.1M50 47h.1M63 47h.1" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/cover;box-shadow:0 4px 14px var(--glow)}
 #app #p0 .hs{padding:10px 16px 6px;gap:14px;scrollbar-width:none}
 #app #p0 .hs>div{width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
 #app #p0 .hs .ring{background:conic-gradient(#7fb0ff,#3d7bff,#d5deef,#7fb0ff);padding:2.5px}
