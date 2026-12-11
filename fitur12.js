@@ -1,22 +1,23 @@
 // NEXORA 2.0: akun online + chat realtime (Supabase)
 (()=>{
-let sb=null,mine=null,owner=null,busy=0,again=0;
+let sb=null,mine=null,owner=null,busy=0,again=0,msgCh=null,rt='',rtErr='',rtTry=0;
 const cfg=()=>{if(NX_SERVER.url)return NX_SERVER;try{return JSON.parse(localStorage.getItem('nexora_server'))||NX_SERVER}catch(e){return NX_SERVER}};
 const O=()=>S().ol||{},put=o=>sS({ol:{...O(),...o}});
 const plain=h=>{const t=document.createElement('textarea');t.innerHTML=h;return t.value};
 const IMG=/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
 
 let err='';
-async function connect(){const c=cfg();owner=uid;mine=null;err='';if(sb){sb.removeAllChannels();sb=null}if(!c.url||!me||guest)return;
+async function connect(){const c=cfg();owner=uid;mine=null;err='';if(sb){sb.removeAllChannels();sb=null}msgCh=null;if(!c.url||!me||guest)return;
  try{sb=supabase.createClient(c.url,c.key,{auth:{storageKey:'nx-sb-'+uid}})}catch(e){err='Alamat server tidak valid';return T(err)}
  const{data,error}=await sb.auth.getSession();if(data&&data.session)await start(data.session.user.id);else err=error?'Sesi gagal: '+error.message:'SESI'}
 async function start(id){const{data,error}=await sb.from('profiles').select('username').eq('id',id).maybeSingle();
  if(error){err='Server menolak membaca profil: '+error.message;return}
  if(!data){err='PROFIL';return}
  err='';mine={id,u:data.username};
- sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe(s=>{if(s=='SUBSCRIBED'){pull();beat();blkSync()}})}
+ if(msgCh){try{sb.removeChannel(msgCh)}catch(e){}}
+ msgCh=sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe((s,e)=>{rt=s;if(s=='SUBSCRIBED'){rtErr='';pull();beat();blkSync()}else if(s=='CHANNEL_ERROR'||s=='TIMED_OUT'){rtErr=(e&&e.message)||s;if(!rtTry)rtTry=setTimeout(()=>{rtTry=0;if(sb&&mine&&owner==uid)start(mine.id)},5000)}})}
 
-window.NXO={sb:()=>sb,mine:()=>mine,err:()=>err,retry:()=>connect(),ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
+window.NXO={rt:()=>({s:rt,e:rtErr}),sb:()=>sb,mine:()=>mine,err:()=>err,retry:()=>connect(),ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
 function contact(u,id){const n='@'+u;put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
 
 const ID=/^[a-z0-9]{1,40}$/i, safe=v=>String(v||'file').replace(/[<>"'`&\\]/g,'').slice(0,80)||'file';
@@ -88,7 +89,7 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
-const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(!o.once&&(o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc||o.poll||o.gm)){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
+const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(o.once||o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc||o.poll||o.gm){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
 
 // polling online: suara & tutup dikirim sebagai pesan 'text' bermeta (tanpa ubah schema)
 const pev=(m,k,x)=>{const to=(O().ids||{})[cur];if(!to||!mine||!m||!m.poll)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind:'text',body:'🗳️',meta:{...x,[k]:m.id.replace(/^r/,''),o:m.me?1:0}}]});flush()};
@@ -171,7 +172,7 @@ window.olVerify=async()=>{const token=val('oc').replace(/\D/g,'');if(token.lengt
  if(error||!data||!data.session)return T((error&&error.message)||'Kode salah atau kedaluwarsa');await start(data.session.user.id);if(!mine)return T('Masuk berhasil, tapi profil tidak ditemukan');olPage()};
 window.olAdd=async()=>{const u=val('of').toLowerCase().replace(/^@/,'');const{data}=await sb.from('profiles').select('id,username').eq('username',u).maybeSingle();
  if(!data||data.id==mine.id)return T('Username tidak ditemukan');const n=contact(data.username,data.id);save();render();$('#sub').classList.remove('on');openChat(n)};
-window.olOut=async()=>{await sb.auth.signOut();sb.removeAllChannels();mine=null;put({ids:{},last:0});olPage()};
+window.olOut=async()=>{await sb.auth.signOut();sb.removeAllChannels();msgCh=null;mine=null;put({ids:{},last:0});olPage()};
 
 const hm=window.homeMenu;window.homeMenu=()=>{hm();$('#sheet h3').insertAdjacentHTML('afterend',sr('🌐','Akun online',mine?'@'+mine.u:'Chat antar HP','olPage()'))};
 setInterval(()=>{if((me&&!guest?uid:null)!==(owner&&sb?owner:null)&&cfg().url&&me&&!guest)connect();else{flush()}},3000);
