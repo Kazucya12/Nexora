@@ -14,7 +14,7 @@ async function start(id){const{data,error}=await sb.from('profiles').select('use
  if(error){err='Server menolak membaca profil: '+error.message;return}
  if(!data){err='PROFIL';return}
  err='';mine={id,u:data.username};
- sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe(s=>{if(s=='SUBSCRIBED'){pull();beat()}})}
+ sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe(s=>{if(s=='SUBSCRIBED'){pull();beat();blkSync()}})}
 
 window.NXO={sb:()=>sb,mine:()=>mine,err:()=>err,retry:()=>connect(),ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
 function contact(u,id){const n='@'+u;put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
@@ -34,8 +34,9 @@ async function media(r,o){const x=r.meta||{};
 async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=owner;
  try{for(;;){const{data,error}=await sb.from('messages').select('*').gt('id',O().last||0).order('id').limit(50);if(error||!data.length||who!=uid)break;
   const miss=[...new Set(data.map(r=>r.sender==mine.id?r.recipient:r.sender))];const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);if(!P)break;
-  for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username)||!ID.test(r.client_id))continue;const n=contact(p.username,p.id);
+  for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username)||!ID.test(r.client_id))continue;const n=contact(p.username,p.id);if(!out&&blk(n))continue;
    const pm=r.meta||{};
+   if(r.kind=='text'&&pm.bd&&window.bdRecv){bdRecv(n,pm,out);continue}
    if(r.kind=='text'&&(pm.pv||pm.pc||pm.gv)){const ref=String(pm.pv||pm.pc||pm.gv);if(!ID.test(ref))continue;const cm=pm.o?out:!out,m=M[n].find(m=>m.id==(cm?ref:'r'+ref));
     if(m&&m.poll){if(pm.pc){if(pm.o)m.poll.cl=1}
      else if(!m.poll.cl&&Array.isArray(pm.i)){const who=out?'me':n,ix=[...new Set(pm.i.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<m.poll.o.length))].slice(0,m.poll.mc?6:1);m.poll.o.forEach((o,j)=>{o.v=o.v.filter(y=>y!=who);if(ix.includes(j))o.v.push(who)})}}
@@ -93,7 +94,34 @@ const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&
 const pev=(m,k,x)=>{const to=(O().ids||{})[cur];if(!to||!mine||!m||!m.poll)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind:'text',body:'🗳️',meta:{...x,[k]:m.id.replace(/^r/,''),o:m.me?1:0}}]});flush()};
 const pv0=window.pv;window.pv=(id,i)=>{pv0(id,i);const m=fm(id);if(m&&m.poll&&!m.poll.cl)pev(m,'pv',{i:m.poll.o.map((o,j)=>o.v.includes('me')?j:-1).filter(j=>j>=0)})};
 window.gmSend=(m,x)=>pev(m,'gv',x);
+window.bdSend=op=>{const to=(O().ids||{})[cur];if(!to||!mine)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind:'text',body:'🧩',meta:op}]});flush()};
 const pc0=window.pClose;window.pClose=id=>{const m=fm(id);pc0(id);if(m&&m.poll&&m.me)pev(m,'pc',{})};
+
+// ---------- blokir & laporan online (butuh blokir-laporan.sql) ----------
+let blkOk=1,blkWarn=0;
+const idName=id=>{const m=O().ids||{};return Object.keys(m).find(n=>m[n]==id)};
+const noTbl=e=>/relation|schema cache|does not exist|blocks|reports/i.test((e&&e.message)||'');
+const bq=()=>O().bq||[];
+async function blkFlush(){if(!sb||!mine||!blkOk)return false;
+ for(const q of [...bq()]){const id=(O().ids||{})[q.n];
+  if(id){const{error}=q.on?await sb.from('blocks').upsert({blocker:mine.id,blocked:id}):await sb.from('blocks').delete().eq('blocker',mine.id).eq('blocked',id);
+   if(error){if(noTbl(error)){blkOk=0;if(!blkWarn){blkWarn=1;T('Blokir hanya di perangkat: jalankan blokir-laporan.sql di Supabase')}}return false}}
+  put({bq:bq().filter(x=>x.w!==q.w)})}
+ return true}
+async function blkSync(){if(await blkFlush()===false)return;
+ const{data,error}=await sb.from('blocks').select('blocked').eq('blocker',mine.id);if(error){if(noTbl(error))blkOk=0;return}
+ const rows=(data||[]).map(r=>r.blocked),miss=rows.filter(i=>!idName(i));
+ if(miss.length){const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);(P||[]).forEach(p=>/^[a-z0-9_]{3,20}$/.test(p.username)&&contact(p.username,p.id))}
+ const ids=O().ids||{},srv=rows.map(idName).filter(Boolean),loc=S().blk||[];
+ if(!O().bs){const up=loc.filter(n=>ids[n]&&!srv.includes(n));if(up.length){const{error:e2}=await sb.from('blocks').upsert(up.map(n=>({blocker:mine.id,blocked:ids[n]})));if(e2)return}put({bs:1});sS({blk:[...new Set([...loc,...srv])]})}
+ else sS({blk:[...new Set([...loc.filter(n=>!ids[n]),...srv])]});
+ save();list();if(cur&&M[cur]&&JSON.stringify(loc)!=JSON.stringify(S().blk||[]))openChat(cur)}
+const bt0=window.blockT;window.blockT=n=>{const was=blk(n);bt0(n);if(blk(n)!=was&&(O().ids||{})[n]){put({bq:[...bq().filter(x=>x.n!=n),{n,on:blk(n),w:Date.now()}]});blkFlush()}};
+const dr1=window.doRep;window.doRep=async r=>{const n=cur,id=(O().ids||{})[n];if(!id||!sb||!mine)return dr1(r);
+ const rb=$('#rb'),ctx=(M[n]||[]).filter(m=>!m.me&&m.x&&!m.del).slice(-5).map(m=>plain(m.x)).join('\n').slice(0,2000);
+ sS({rep:[{n,r,w:Date.now()},...(S().rep||[])].slice(0,50)});if((rb?rb.checked:true)&&!blk(n))blockT(n);
+ const{error}=await sb.from('reports').insert({reporter:mine.id,reported:id,reason:String(r).slice(0,40),ctx});
+ T(error?'Laporan tersimpan di perangkat, gagal dikirim: '+(noTbl(error)?'jalankan blokir-laporan.sql':error.message):'Laporan terkirim ke tim NEXORA. Terima kasih 🙏')};
 
 // reaksi & hapus untuk semua
 const ev=(kind,mid,body)=>{const to=(O().ids||{})[cur];if(!to||!mine)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind,body,meta:{ref:mid.replace(/^r/,'')}}]});flush()};
