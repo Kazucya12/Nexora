@@ -1,0 +1,204 @@
+// NEXORA fitur15: PANGGILAN SUNGGUHAN (WebRTC antar pengguna online).
+// Sinyal (invite/offer/answer/ice/...) lewat tabel Supabase `signals` (lihat schema_panggilan.sql).
+// Hanya untuk kontak online (@username) 1-lawan-1. Kontak lokal/grup tetap memakai demo bawaan fitur2.js.
+(()=>{
+if(!window.NX_SERVER||!NX_SERVER.url)return;
+const NX=()=>window.NXO||{},SB=()=>NX().sb&&NX().sb(),ME=()=>NX().mine&&NX().mine(),IDS=()=>(NX().ids&&NX().ids())||{};
+const ICE=()=>window.NX_ICE||[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+const OKK=['invite','offer','answer','ice','accept','reject','busy','end'],CID=/^[A-Za-z0-9_-]{6,64}$/,UU=/^[0-9a-f-]{36}$/i,UN=/^[a-z0-9_]{3,20}$/;
+const cid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const names={};
+let subSb=null,subFor=null,ch=null,lastSig=0,dr=0,chain=Promise.resolve();
+const seen=new Set();
+
+// ---------- kirim sinyal ----------
+async function snd(to,id,kind,type,payload){
+ const sb=SB(),m=ME();if(!sb||!m)return'Server belum tersambung';
+ try{const{error}=await sb.from('signals').insert({call_id:id,sender:m.id,recipient:to,kind,call_type:type?(type=='video'?'video':'voice'):null,payload:payload||{}});return error?(error.message||'error'):null}
+ catch(e){return e.message||'error'}}
+
+// ---------- media ----------
+async function getMedia(type){
+ const a={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ if(type=='video'){
+  try{return await navigator.mediaDevices.getUserMedia({audio:a,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}})}
+  catch(e){T('Kamera tidak bisa dipakai, lanjut sebagai panggilan suara');if(CL){CL.type='audio';CL.cam=false}}}
+ return navigator.mediaDevices.getUserMedia({audio:a,video:false})}
+
+// ---------- WebRTC ----------
+const vsender=pc=>pc.getSenders().find(s=>s.track&&s.track.kind=='video');
+function mkpc(){
+ const o=CL.on,pc=new RTCPeerConnection({iceServers:ICE()});o.pc=pc;o.rs=new MediaStream();
+ CL.s.getTracks().forEach(t=>pc.addTrack(t,CL.s));
+ pc.ontrack=e=>{if(e.streams&&e.streams[0])o.rs=e.streams[0];else o.rs.addTrack(e.track);attach()};
+ pc.onicecandidate=e=>{if(e.candidate)snd(o.to,o.id,'ice',null,{c:e.candidate.toJSON()})};
+ pc.onconnectionstatechange=()=>{
+  if(!CL||CL.on!==o)return;const s=pc.connectionState;clearTimeout(o.dc);
+  if(s=='connected')liveOn();
+  else if(s=='failed'){endCall();T('Koneksi gagal. Jaringan ini mungkin butuh TURN server')}
+  else if(s=='disconnected')o.dc=setTimeout(()=>{if(CL&&CL.on===o&&pc.connectionState!='connected'){endCall();T('Koneksi terputus')}},8000)};
+ return pc}
+async function makeOffer(){
+ const o=CL.on,pc=mkpc(),d=await pc.createOffer();await pc.setLocalDescription(d);
+ await snd(o.to,o.id,'offer',null,{d:{type:d.type,sdp:d.sdp}})}
+async function setRemote(o,d){
+ await o.pc.setRemoteDescription({type:d.type,sdp:d.sdp});
+ for(const c of o.pend.splice(0))await o.pc.addIceCandidate(c).catch(()=>{})}
+const okSdp=(d,t)=>d&&d.type==t&&typeof d.sdp=='string'&&d.sdp.length<19000;
+function liveOn(){
+ if(!CL||!CL.on||CL.st=='live')return;
+ tone.stop();clearTimeout(CL.cn);CL.st='live';CL.t0=Date.now();CL.j[0]=1;ui();CL.iv=setInterval(tickC,1000);tickC()}
+
+// ---------- tampilan audio/video lawan ----------
+(()=>{const s=document.createElement('style');s.textContent=
+ '#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0}'+
+ '#call.rvon .cht,#call.rvon .cg,#call.rvon .cc{position:relative;z-index:1}'+
+ '#call.rvon .cg{background:transparent}#call.rvon .ct{visibility:hidden}'+
+ '#call.rvon .cht,#call.rvon .cc{background:linear-gradient(#0009,#0000)}#call.rvon .cc{background:linear-gradient(#0000,#0009)}';
+ document.head.appendChild(s)})();
+function attach(){
+ const o=CL&&CL.on;if(!o||!o.rs)return;
+ let a=document.getElementById('rau');
+ if(!a){a=document.createElement('audio');a.id='rau';a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a)}
+ if(a.srcObject!==o.rs)a.srcObject=o.rs;
+ a.play&&a.play().catch(()=>{});
+ const c=document.getElementById('call');if(!c)return;
+ const hv=CL.type=='video'&&o.rs.getVideoTracks().length>0;let v=document.getElementById('rv');
+ if(hv){
+  if(!v){v=document.createElement('video');v.id='rv';v.autoplay=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');c.insertBefore(v,c.firstChild)}
+  if(v.srcObject!==o.rs)v.srcObject=o.rs;
+  v.play&&v.play().catch(()=>{});c.classList.add('rvon')}
+ else{v&&v.remove();c.classList.remove('rvon')}}
+const ui1=window.ui;
+window.ui=()=>{ui1();const o=CL&&CL.on;if(!o)return;
+ const l=document.querySelector('#call .cht>span.mu');if(l){l.textContent='Online';l.title='Tersambung langsung (WebRTC)'}
+ const c=document.getElementById('cs');if(c&&CL.st=='conn')c.textContent='Menghubungkan…';
+ attach()};
+
+// ---------- panggilan keluar ----------
+const sc0=window.startCall;
+async function outCall(o,n,to){
+ if(CL)return T('Sedang dalam panggilan');
+ if(!ME()||!SB())return T('Server belum tersambung. Coba lagi sebentar.');
+ try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}catch(e){}
+ const id=cid(),on={id,to,n,pend:[],pc:null};
+ CL={title:n,ps:[n],type:o.type,dir:'out',t0:0,mute:0,cam:o.type=='video',spk:0,st:'out',s:null,j:[],on};
+ ui();tone('out');
+ let s;
+ try{s=await getMedia(o.type)}
+ catch(e){if(CL&&CL.on===on){on.nosig=1;endCall();T('Mikrofon tidak bisa dipakai')}return}
+ if(!CL||CL.on!==on){s.getTracks().forEach(t=>t.stop());return}
+ CL.s=s;ui();
+ const er=await snd(to,id,'invite',CL.type);
+ if(er){if(CL&&CL.on===on){on.nosig=1;endCall()}T(/signals/i.test(er)?'Tabel signals belum ada. Jalankan schema_panggilan.sql di Supabase':'Gagal memanggil: '+er);return}
+ if(!CL||CL.on!==on)return;
+ CL.cn=setTimeout(()=>{if(CL&&CL.on===on&&CL.st=='out'){endCall();T('Tidak dijawab')}},45000)}
+window.startCall=o=>{
+ const n=o&&o.dir=='out'&&o.ps&&o.ps.length==1?o.ps[0]:null,to=n&&IDS()[n];
+ if(!to)return sc0(o);
+ return outCall({...o,type:o.type=='video'?'video':'audio'},n,to)};
+
+// ---------- panggilan masuk ----------
+async function onInvite(r){
+ const sb=SB(),m=ME();if(!sb||!m)return;
+ if(CL){if(CL.on&&CL.on.id==r.call_id)return;return snd(r.sender,r.call_id,'busy')}
+ const type=r.call_type=='video'?'video':'audio';
+ let u=names[r.sender];
+ if(!u){const{data}=await sb.from('profiles').select('username').eq('id',r.sender).maybeSingle();u=data&&data.username;if(!UN.test(u||''))return;names[r.sender]=u}
+ if(CL)return snd(r.sender,r.call_id,'busy');
+ const n='@'+u,P=S().ctl||{},known=K.includes(n);
+ if(blk(n)||P.call=='none'||(P.call=='contacts'&&!known))return snd(r.sender,r.call_id,'reject');
+ NXO.contact(u,r.sender);save();if(typeof list=='function')list();
+ sc0({title:n,ps:[n],type,dir:'in'});
+ if(!CL)return;
+ CL.on={id:r.call_id,to:r.sender,n,pend:[],pc:null};
+ try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
+ if(document.hidden&&window.Notification&&Notification.permission=='granted')try{new Notification('Panggilan '+(type=='video'?'video':'suara')+' masuk',{body:n,tag:'nxcall'})}catch(e){}}
+const acc0=window.acc;
+window.acc=async()=>{
+ const o=CL&&CL.on;if(!o)return acc0();if(o.acc)return;o.acc=1;
+ clearTimeout(CL.to);tone.stop();CL.st='conn';ui();
+ let s;
+ try{s=await getMedia(CL.type)}catch(e){T('Mikrofon tidak bisa dipakai');if(CL&&CL.on===o)endCall();return}
+ if(!CL||CL.on!==o){s.getTracks().forEach(t=>t.stop());return}
+ CL.s=s;mkpc();
+ const er=await snd(o.to,o.id,'accept',CL.type);
+ if(er){endCall();T('Gagal menjawab: '+er);return}
+ if(CL&&CL.on===o)ui()};
+
+// ---------- terima sinyal ----------
+async function onSig(r){
+ if(!OKK.includes(r.kind)||!CID.test(r.call_id||'')||!UU.test(r.sender||''))return;
+ if(r.kind=='invite')return onInvite(r);
+ const o=CL&&CL.on;if(!o||o.id!=r.call_id||o.to!=r.sender||o.fin)return;
+ const p=r.payload||{};
+ if(r.kind=='accept'){if(CL.dir!='out'||o.pc)return;clearTimeout(CL.cn);tone.stop();CL.st='conn';ui();return makeOffer()}
+ if(r.kind=='reject'||r.kind=='busy'||r.kind=='end'){
+  const msg=r.kind=='reject'?'Panggilan ditolak':r.kind=='busy'?'Sedang sibuk':'';
+  o.remote=1;endCall();if(msg)T(msg);return}
+ if(r.kind=='offer'){
+  if(!o.pc||CL.dir!='in'||!okSdp(p.d,'offer'))return;
+  await setRemote(o,p.d);const a=await o.pc.createAnswer();await o.pc.setLocalDescription(a);
+  return snd(o.to,o.id,'answer',null,{d:{type:a.type,sdp:a.sdp}})}
+ if(r.kind=='answer'){if(!o.pc||CL.dir!='out'||!okSdp(p.d,'answer'))return;return setRemote(o,p.d)}
+ if(r.kind=='ice'){
+  const c=p.c;if(!c||typeof c.candidate!='string'||c.candidate.length>1000)return;
+  const ci={candidate:c.candidate,sdpMid:c.sdpMid==null?null:String(c.sdpMid),sdpMLineIndex:c.sdpMLineIndex==null?null:+c.sdpMLineIndex};
+  if(o.pc&&o.pc.remoteDescription)await o.pc.addIceCandidate(ci).catch(()=>{});else o.pend.push(ci)}}
+function feed(r){
+ if(!r||r.id==null)return;r.id=+r.id;if(seen.has(r.id))return;seen.add(r.id);
+ if(seen.size>2000){const a=[...seen].slice(0,1000);a.forEach(x=>seen.delete(x))}
+ lastSig=Math.max(lastSig,r.id);
+ chain=chain.then(()=>onSig(r)).catch(e=>console.warn('sinyal',e))}
+async function drain(){
+ const sb=SB(),m=ME();if(!sb||!m||dr)return;dr=1;
+ try{
+  let q=sb.from('signals').select('*').eq('recipient',m.id).order('id').limit(100);
+  q=lastSig?q.gt('id',lastSig):q.gte('created_at',new Date(Date.now()-45000).toISOString());
+  const{data}=await q;(data||[]).forEach(feed)}
+ catch(e){}finally{dr=0}}
+
+// ---------- langganan realtime ----------
+function boot(){
+ const sb=SB(),m=ME();
+ if(!sb||!m){if(subFor){subFor=null;subSb=null;ch=null;lastSig=0}return}
+ if(subSb===sb&&subFor===m.id)return;
+ subSb=sb;subFor=m.id;lastSig=0;
+ try{
+  ch=sb.channel('sinyal-'+m.id)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'signals',filter:'recipient=eq.'+m.id},p=>feed(p.new))
+   .subscribe(s=>{if(s=='SUBSCRIBED')drain()})}
+ catch(e){console.warn('sinyal',e)}
+ sb.from('signals').delete().lt('created_at',new Date(Date.now()-36e5).toISOString()).then(()=>{},()=>{})}
+setInterval(boot,1500);
+setInterval(()=>{if(subFor&&!document.hidden)drain()},2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)drain()});
+
+// ---------- akhiri panggilan ----------
+const ec1=window.endCall;
+window.endCall=()=>{
+ const o=CL&&CL.on;
+ if(o&&!o.fin){
+  o.fin=1;clearTimeout(o.dc);
+  if(!o.remote&&!o.nosig)snd(o.to,o.id,CL.dir=='in'&&CL.st=='in'?'reject':'end');
+  try{o.pc&&o.pc.close()}catch(e){}
+  const au=document.getElementById('rau');if(au){au.srcObject=null;au.remove()}
+  const sb=SB();setTimeout(()=>{sb&&sb.from('signals').delete().eq('call_id',o.id).then(()=>{},()=>{})},15000)}
+ ec1()};
+
+// ---------- kontrol lain ----------
+const cadd0=window.cadd;
+window.cadd=()=>CL&&CL.on?T('Panggilan grup online belum tersedia'):cadd0();
+const cf0=window.cflip;
+if(cf0)window.cflip=async()=>{
+ await cf0();const o=CL&&CL.on,t=CL&&CL.s&&CL.s.getVideoTracks()[0],sd=o&&o.pc&&vsender(o.pc);
+ if(sd&&t&&!CL.sh)sd.replaceTrack(t).catch(()=>{})};
+const csh0=window.csh,csx0=window.csx;
+if(csh0)window.csh=async()=>{
+ if(CL&&CL.on&&!CL.sh&&CL.type!='video')return T('Berbagi layar hanya di panggilan video');
+ const had=!!(CL&&CL.sh);await csh0();
+ if(CL&&CL.on&&CL.on.pc&&!had&&CL.sh){const sd=vsender(CL.on.pc);if(sd)sd.replaceTrack(CL.sh.getVideoTracks()[0]).catch(()=>{})}};
+if(csx0)window.csx=()=>{
+ const was=CL&&CL.sh;csx0();
+ if(was&&CL&&CL.on&&CL.on.pc){const sd=vsender(CL.on.pc),v=CL.s&&CL.s.getVideoTracks()[0];if(sd&&v)sd.replaceTrack(v).catch(()=>{})}};
+})();
