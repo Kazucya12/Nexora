@@ -96,6 +96,7 @@ async function peer(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to||document.
  const e=$('#chat .top .who small')||$('#chat .top .who')?.lastElementChild;if(!e||cur!=n)return;const age=data?Date.now()+off-Date.parse(data.seen):1e12;
  e.textContent=!data?'Kontak NEXORA':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 document.addEventListener('input',e=>{const to=(O().ids||{})[cur];if(e.target.id=='mi'&&to&&Date.now()-lastType>3000){lastType=Date.now();beat(to)}});
+const sd0=window.snd;window.snd=(...a)=>{const to=(O().ids||{})[cur];const r=sd0(...a);if(to&&lastType){lastType=0;beat()}return r};
 setInterval(()=>{peer();seen();reads()},3000);setInterval(()=>{if(Date.now()-lastType>6000)beat()},20000);
 
 // ---------- halaman akun ----------
