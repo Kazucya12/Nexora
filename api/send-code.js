@@ -80,12 +80,12 @@ module.exports = async (req, res) => {
 
   try {
     await transporter.sendMail({
-      from: `"NEXORA" <${process.env.GMAIL_USER}>`,
+      from: `"ChatHub" <${process.env.GMAIL_USER}>`,
       to: email,
-      subject: `Kode verifikasi NEXORA: ${code}`,
+      subject: `Kode verifikasi ChatHub: ${code}`,
       text: `Kode verifikasi untuk ${LABEL[mode]}: ${code}\nBerlaku 10 menit. Jangan bagikan ke siapa pun.`,
       html: `<div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px">
-        <h2 style="margin:0 0 12px">NEXORA</h2>
+        <h2 style="margin:0 0 12px">ChatHub</h2>
         <p>Kode verifikasi untuk ${LABEL[mode]}:</p>
         <p style="font-size:32px;letter-spacing:8px;font-weight:700;margin:12px 0">${code}</p>
         <p style="color:#666;font-size:13px">Berlaku 10 menit. Jangan bagikan kode ini ke siapa pun.</p>
