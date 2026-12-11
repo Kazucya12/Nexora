@@ -18,7 +18,7 @@ window.p1=()=>{
   return head+`<div class="tl-item ${miss?'miss':''}"><i class="tl-dot"></i><div class="tl-card">${av(c.ps[0],54)}
   <div class="tl-info"><b>${E(nama(c))}</b><span>${c.dir=='out'?'↗ Keluar':miss?'↙ Tak terjawab':'↙ Masuk'} · ${c.type=='video'?'Video':'Suara'}</span><small>${hm(c.t)}${c.dur?' · '+fmtD(c.dur):''}</small></div>
   <button class="tl-btn" aria-label="Panggilan suara" onclick="tlCall('${c.id}','audio')">${PH}</button><button class="tl-btn" aria-label="Panggilan video" onclick="tlCall('${c.id}','video')">${VD}</button></div></div>`}).join('');
- $('#p1').innerHTML=`<div class="top"><h3>Panggilan</h3><button class="ib" aria-label="Panggilan baru" onclick="sub('cpick')">${PH}</button><button class="ib" aria-label="Simulasi panggilan masuk" onclick="simIn()">🧪</button></div>
+ $('#p1').innerHTML=`<div class="top"><h3>Panggilan</h3><button class="ib" aria-label="Panggilan baru" onclick="sub('cpick')">${PH}</button></div>
  <div class="chips tl-chips">${['Semua','Tak terjawab','Masuk','Keluar'].map((c,i)=>`<button class="chip ${i==cfl?'on':''}" onclick="cf(this,${i})">${c}</button>`).join('')}</div>
  <div class="body">${items?`<div class="tl">${items}</div>`:`<div class="empty" style="display:flex;padding:60px 24px;text-align:center">${PH.replace('<svg','<svg class="tl-empty"')}<b>Belum ada riwayat panggilan</b><span>Ketuk ikon telepon di atas untuk memulai panggilan.</span></div>`}</div>`};
 if(typeof tab!='undefined'&&tab==1)p1();
