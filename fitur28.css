@@ -1,0 +1,25 @@
+/* ===== Pop up pesan ala liquid glass ===== */
+#pop28{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));z-index:40;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px;pointer-events:none}
+.pc28{pointer-events:auto;width:100%;max-width:420px;padding:12px;border-radius:30px;color:#fff;border:1.5px solid transparent;
+ background:linear-gradient(#141c46d9,#0d1230e6) padding-box,linear-gradient(120deg,#8fd0ff,#ffffff30 30%,#ffffff18 65%,#c084fc) border-box;
+ -webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 16px 40px #0007,0 0 24px #5b7cff40,inset 0 1px 0 #ffffff26;
+ animation:in28 .5s cubic-bezier(.2,1.2,.35,1) both;transition:opacity .28s,translate .3s,scale .3s}
+.pc28.out{opacity:0;translate:0 -40px;scale:.94;pointer-events:none}
+@keyframes in28{from{opacity:0;transform:translateY(-110%) scale(.88)}}
+.ph28{display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left}
+.pi28{position:relative;flex:none}
+.pi28 img{display:block;width:62px;height:62px;border-radius:18px;border:1px solid #8fb4ff88;box-shadow:0 0 16px #6a5cff80}
+.pi28 sup{position:absolute;top:-6px;right:-7px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:700;background:linear-gradient(160deg,#6a7dff,#5b3df0);border:1px solid #ffffff55}
+.pm28{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.pa28{display:flex;align-items:center;gap:6px}.pa28 b{font-size:15px;letter-spacing:.02em}
+.pa28 i{font-style:normal;width:15px;height:15px;border-radius:50%;background:#2f9bff;font-size:9px;display:grid;place-items:center}
+.pa28 small{margin-left:auto;font-size:11.5px;color:#b9c0ee}
+.pm28 strong{font-size:15px}.pm28 strong,.pt28{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt28{font-size:14px;color:#d3d8f5}
+.pg28{font-size:24px;color:#cdd3ff;flex:none}
+.pb28,.pr28{display:flex;gap:8px;margin-top:10px}
+.pb28[hidden],.pr28[hidden]{display:none}
+.pc28 button{border:1px solid #ffffff24;background:#ffffff12;color:#fff;border-radius:99px;font:inherit;font-size:13px;min-height:40px;padding:0 12px;box-shadow:inset 0 1px 0 #ffffff1c}
+.pb28 button{flex:1;white-space:nowrap}.pb28 .rd28{flex:1.4}
+.pr28 input{flex:1;min-width:0;border:1px solid #ffffff30;background:#0006;color:#fff;border-radius:99px;padding:0 16px;font:inherit;font-size:14px;height:40px}
+.pr28 button{width:44px;flex:none;background:var(--ac)}
