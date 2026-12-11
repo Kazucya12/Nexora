@@ -1,0 +1,24 @@
+/* ===== Halaman Profil & Pengaturan ===== */
+#app #p3.vpro .body>:not(.card):not(#pro25){display:none!important}
+#app #p3.vset .body>.card,#app #p3.vset .body>#pro25{display:none!important}
+#app #main:has(.nav [data-t="3"].on) #fab{display:none}
+#app #p3 .body{padding-bottom:110px}
+#app #p3.vpro .card{border:0;box-shadow:none;background:none!important;margin-bottom:4px;text-align:center}
+#app #p3 .card .av{width:136px!important;height:136px!important;font-size:52px!important}
+#app #p3 .card h3{font-size:24px;letter-spacing:-.03em;margin-top:16px!important}
+.pbio{margin:8px auto 0;max-width:280px;font-size:14px;line-height:1.5}.pbio.kosong{color:var(--mu);font-size:12.5px}
+.paura,.pqr{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:0 12px;padding:14px;border-radius:20px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;text-align:left}
+.paura{background:linear-gradient(120deg,color-mix(in srgb,var(--mc) 28%,var(--card)),var(--card) 70%)}
+.paura>span:nth-child(2),.pqr>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.paura small,.pqr small{font-size:12px;color:var(--mu)}
+.paura i,.pqr i{font-style:normal;color:var(--mu)}
+.pae{font-size:28px}
+.pqr{margin-top:14px}
+.pqr svg{width:30px;height:30px;fill:none;stroke:var(--ac);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.phead{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px;font-size:13px;font-weight:700}
+.phead button{background:none;border:0;color:var(--ac);font:inherit;font-size:12.5px;font-weight:600}
+#phl .sec{padding-top:16px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px}
+.pm{aspect-ratio:1;border:0;border-radius:12px;overflow:hidden;background:var(--card);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;padding:0}
+.pm img{width:100%;height:100%;object-fit:cover}.pm small{font-size:10px;color:var(--mu)}
+.pnone{padding:0 16px;font-size:12.5px}
