@@ -53,8 +53,8 @@ const ph=m=>{const p=m.poll,tot=p.o.reduce((a,o)=>a+o.v.length,0),vt=new Set(p.o
  return`<div class="poll"><b>📊 ${esc(p.q)}</b><span class="mu">${p.cl?'🔒 Ditutup':p.mc?'Pilih lebih dari satu':'Pilih satu'}</span>${p.o.map((o,i)=>{const on=o.v.includes('me');return`<button class="po${on?' on':''}" onclick="pv('${m.id}',${i})"><i style="width:${den?Math.round(o.v.length/den*100):0}%"></i><span>${on?'✔ ':''}${esc(o.t)}</span><em>${o.v.length}</em></button>`}).join('')}<button class="pl" onclick="pwho('${m.id}')">${vt} pemilih · Lihat suara</button>${p.sim?'<span class="mu">Suara kontak: simulasi demo</span>':''}</div>`};
 function pollNew(){sheet(`<h3>📊 Buat polling</h3><div class="pad" style="gap:8px;flex:none"><input class="fld" id="pq" maxlength="120" placeholder="Pertanyaan"><textarea class="fld" id="po" placeholder="Satu pilihan per baris (2–6)"></textarea><div class="row" style="cursor:default;padding:4px 0"><span class="m"><b>Boleh pilih lebih dari satu</b></span><button class="tg" id="pmc" role="switch" aria-checked="false" aria-label="Pilihan ganda" onclick="this.classList.toggle('on');this.setAttribute('aria-checked',this.classList.contains('on'))"></button></div><button class="btn" onclick="pollOk()">Kirim polling</button></div>`)}
 function pollOk(){const q=bersih($('#pq').value).slice(0,120),o=[...new Set($('#po').value.split('\n').map(s=>bersih(s).slice(0,60)).filter(Boolean))].slice(0,6);if(!q)return T('Isi pertanyaan dulu');if(o.length<2)return T('Isi minimal 2 pilihan');
- const n=cur,id=rid();sheetX();const gOn=C.some(c=>c.gid&&c.n==n),onl=gOn||!!((window.NXO&&NXO.ids())||{})[n];if(!onl)return T('Polling hanya untuk chat online');tambah(n,{id,poll:{q,o:o.map(t=>({t,v:[]})),mc:$('#pmc').classList.contains('on')?1:0,sim:0}},'📊 '+esc(q));
- if(!onl)((C.find(c=>c.n==n)||{}).g||[n]).forEach(u=>setTimeout(()=>{const m=(M[n]||[]).find(x=>x.id==id);if(!m||!m.poll||m.poll.cl||m.del)return;m.poll.o.forEach(x=>x.v=x.v.filter(y=>y!=u));m.poll.o[Math.floor(Math.random()*m.poll.o.length)].v.push(u);save();if(cur==n)pUp(id)},3e3+Math.random()*7e3))}
+ const n=cur,id=rid();sheetX();if(C.some(c=>c.gid&&c.n==n))return T('Polling di grup online belum didukung');tambah(n,{id,poll:{q,o:o.map(t=>({t,v:[]})),mc:$('#pmc').classList.contains('on')?1:0,sim:(((window.NXO&&NXO.ids())||{})[n]?0:1)}},'📊 '+esc(q));
+ if(!((window.NXO&&NXO.ids())||{})[n])((C.find(c=>c.n==n)||{}).g||[n]).forEach(u=>setTimeout(()=>{const m=(M[n]||[]).find(x=>x.id==id);if(!m||!m.poll||m.poll.cl||m.del)return;m.poll.o.forEach(x=>x.v=x.v.filter(y=>y!=u));m.poll.o[Math.floor(Math.random()*m.poll.o.length)].v.push(u);save();if(cur==n)pUp(id)},3e3+Math.random()*7e3))}
 function pUp(id){const m=fm(id),e=document.querySelector('#m'+id+' .poll');if(m&&e)e.outerHTML=ph(m)}
 function pv(id,i){const m=fm(id);if(!m||!m.poll)return;const p=m.poll;if(p.cl)return T('Polling sudah ditutup');const o=p.o[i],k=o.v.indexOf('me');if(k>=0)o.v.splice(k,1);else{if(!p.mc)p.o.forEach(x=>x.v=x.v.filter(y=>y!='me'));o.v.push('me')}save();pUp(id)}
 function pwho(id){const m=fm(id);if(!m||!m.poll)return;sheet(`<h3>${esc(m.poll.q)}</h3>`+m.poll.o.map(o=>`<div class="row" style="cursor:default"><span class="m"><b>${esc(o.t)} · ${o.v.length}</b><span class="mu">${o.v.map(x=>x=='me'?'Kamu':esc(x)).join(', ')||'Belum ada suara'}</span></span></div>`).join('')+(m.me&&!m.poll.cl?`<div class="pad" style="flex:none"><button class="btn g" onclick="pClose('${id}')">🔒 Tutup polling</button></div>`:''))}
@@ -97,7 +97,7 @@ setInterval(()=>{if(!guest&&!uid)return;const t=Date.now();let ch=0;
 
 // ============ KAIT KE UI YANG ADA ============
 const bub0=window.bub;
-window.bub=m=>{if(!m||m.sys||m.del)return bub0(m);let h=m.poll?bub0({...m,poll:0,x:(m.gn||'')+PH}).replace(PH,()=>ph(m)):bub0(m);
+window.bub=m=>{if(!m||m.sys||m.del)return bub0(m);let h=m.poll?bub0({...m,poll:0,x:PH}).replace(PH,()=>ph(m)):bub0(m);
  if(m.tl&&m.tl.t&&!m.tl.h&&!cap(m))h=h.replace('<small>',()=>`<div class="tlb">🌐 ${m.tl.f&&m.tl.f!='auto'?nmL(m.tl.f)+' → ':''}${nmL(m.tl.to)}<br>${esc(m.tl.t)}</div><small>`);
  if(m.rm)h=h.replace('<small>','<small>🔔 ');if(m.sch&&m.rep)h=h.replace('<small>','<small>🔁 ');return h};
 const dr0=window.draw;window.draw=()=>{dr0();trRun()};
@@ -106,7 +106,7 @@ window.mact=(ev,id)=>{mact0(ev,id);const b=$('#sheet.on .sbox'),m=fm(id);if(!b||
  if(m.sch)r=sr('🛠️','Edit / ubah jadwal','',`schAct('${id}')`);
  else{if(m.x&&!cap(m))r+=sr('🌐',m.tl&&m.tl.t&&!m.tl.h?'Sembunyikan terjemahan':'Terjemahkan','',`trT('${id}')`);r+=m.rm?sr('🔕','Batalkan pengingat · '+fD(m.rm),'',`rmOff('${id}')`):sr('🔔','Ingatkan saya','',`rmSheet('${id}')`)}
  const x=b.querySelector('.rxr');x?x.insertAdjacentHTML('afterend',r):b.insertAdjacentHTML('afterbegin',r)};
-const att0=window.attSheet;window.attSheet=()=>{att0();const g=$('#sheet .ag2'),onl=!!((window.NXO&&NXO.ids())||{})[cur]||C.some(c=>c.gid&&c.n==cur);onl&&g&&g.insertAdjacentHTML('beforeend','<button onclick="sheetX();pollNew()"><span>📊</span>Polling</button>')};
+const att0=window.attSheet;window.attSheet=()=>{att0();const g=$('#sheet .ag2');g&&g.insertAdjacentHTML('beforeend','<button onclick="sheetX();pollNew()"><span>📊</span>Polling</button>')};
 const cm0=window.cmenu;window.cmenu=()=>{cm0();const r=$('#sheet .sbox .row');r&&r.insertAdjacentHTML('afterend',sr('🌐','Terjemahan otomatis',TR().a[cur]?'Aktif → '+nmL(TR().to):'Mati','trSheet()')+sr('⏰',PT,'Pesan terjadwal & pengingat',"sub('schp')"))};
 const sub0=window.sub;window.sub=k=>k=='schp'?schPage():sub0(k);
 const rd0=window.render;window.render=()=>{rd0();const c=$('#p3 .card');c&&c.insertAdjacentHTML('afterend',rw('⏰',PT,'Jadwal, pengulangan, pengingat',"sub('schp')"))};
