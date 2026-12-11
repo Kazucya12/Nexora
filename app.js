@@ -30,7 +30,7 @@ function selesai(){const A=baca(AK,{});const name=bersih($('#nm').value)||tmp.na
  guest=false;muat(tmp.id);sesi(uid,true);tmp={};enter()}
 function go(id){document.querySelectorAll('#app>.scr:not(#main):not(#chat):not(#sub):not(#story)').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on')}
 setTimeout(()=>me?enter():go('onb'),window.Capacitor&&location.hostname=='localhost'?1100:1800);
-const OB=[['💬','Terhubung dengan Semua Orang','Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.'],['🛡️','Privasi Terjamin','Pesanmu terlindungi dan hanya bisa dibaca oleh kamu dan lawan bicara.'],['✨','Dibantu NEXORA AI','Rangkum obrolan dan tulis balasan lebih cepat dengan asisten AI.']];let oi=0;
+const OB=[['💬','Terhubung dengan Semua Orang','Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.'],['🛡️','Privasi Dijaga','Kamu yang mengatur siapa yang bisa melihat story, status online, dan profilmu.'],['✨','Asisten Pintar','Rangkum obrolan dan periksa tulisan dengan asisten bawaan di perangkatmu.']];let oi=0;
 $('#nx').onclick=()=>{if(oi<2){oi++;$('#hero').textContent=OB[oi][0];$('#ot').textContent=OB[oi][1];$('#od').textContent=OB[oi][2];[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i==oi));if(oi==2)$('#nx').textContent='Mulai Sekarang'}else{mode('in');go('login')}};
 $('#ob').innerHTML=[...Array(6)].map(()=>'<input inputmode="numeric" maxlength="1" aria-label="Digit kode">').join('');
 const oi_=[...$('#ob').children];oi_.forEach((e,i)=>{e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value&&oi_[i+1])oi_[i+1].focus()};e.onkeydown=k=>{if(k.key=='Backspace'&&!e.value&&oi_[i-1])oi_[i-1].focus()}});
@@ -39,7 +39,7 @@ $('#vf').onclick=()=>{if(oi_.map(e=>e.value).join('')!==code)return T('Kode sala
 function enter(){save();document.querySelectorAll('#app>.scr.on').forEach(e=>e.classList.remove('on'));tab=0;$('#main').classList.add('on');render()}
 const NAV=[['💬','Chat'],['📞','Panggilan'],['👥','Komunitas'],['👤','Profil']];
 function sw(i){tab=i;render()}
-function tamu(){const d='NEXORA Demo';guest=true;me='Pengunjung';K=[d];C=[{n:d,m:'Coba kirim pesan 👋',t:now(),u:1,on:1}];M={[d]:[{x:'Halo! Ini obrolan demo. Balasannya otomatis, bukan orang sungguhan.',t:now()}]};enter()}
+function tamu(){const d='NEXORA Demo';guest=true;me='Pengunjung';K=[d];C=[{n:d,m:'Coba kirim pesan 👋',t:now(),u:1,on:1}];M={[d]:[{x:'Mode pengunjung: pesan di sini tidak dikirim ke siapa pun. Daftar atau masuk untuk mengobrol dengan pengguna sungguhan.',t:now()}]};enter()}
 function keluar(){const g=guest;sesi('');uid='';bio='';$('#em').value='';mode(g?'up':'in');guest=false;me='';C=[];K=[];M={};cur=null;tab=0;$('#p0').innerHTML='';$('#chat').classList.remove('has');document.querySelectorAll('#app>.scr.on').forEach(e=>e.classList.remove('on'));go('login')}
 const lock=()=>{if(guest)T('Daftar dulu untuk memakai fitur ini');return guest};
 function render(){
@@ -58,7 +58,7 @@ function openChat(n){cur=n;const c=C.find(x=>x.n==n)||{n,on:1};c.u=0;if(!M[n])M[
 function closeChat(){$('#chat').classList.remove('on','has');cur=null;list()}
 function draw(){const e=$('#ms');if(!e)return;e.innerHTML=!M[cur].length?'<p class="mu" style="margin:auto;text-align:center">Belum ada pesan.<br>Mulai obrolan sekarang 👋</p>':M[cur].map(m=>`<div class="b ${m.me?'me':''}">${m.vn?'<div class="vn">▶<i></i>0:32</div>':''}${m.img?'<div class="img"></div>':''}${m.x||''}<small>${m.t}</small></div>`).join('');e.scrollTop=e.scrollHeight}
 const now=()=>new Date().toTimeString().slice(0,5);
-function snd(){const i=$('#mi'),v=i.value.trim();if(!v)return;const n=cur;M[n].push({me:1,x:v.replace(/</g,'&lt;'),t:now()});i.value='';draw();const c=C.find(x=>x.n==n);if(c){c.m='Kamu: '+v.replace(/</g,'&lt;');c.t=now()}save();list();if(guest)setTimeout(()=>{if(!guest)return;M[n].push({x:'(Balasan otomatis) Pesanmu masuk 👍 Daftar untuk mulai memakai NEXORA.',t:now()});if(cur==n)draw()},800)}
+function snd(){const i=$('#mi'),v=i.value.trim();if(!v)return;const n=cur;M[n].push({me:1,x:v.replace(/</g,'&lt;'),t:now()});i.value='';draw();const c=C.find(x=>x.n==n);if(c){c.m='Kamu: '+v.replace(/</g,'&lt;');c.t=now()}save();list();}
 function story(n){if(lock())return;const s=$('#story');s.classList.add('on');s.innerHTML=`<div class="top" style="color:#fff">${av(me,40)}<div style="flex:1"><b>Story Kamu</b></div><button class="ib" onclick="$('#story').classList.remove('on')" aria-label="Tutup">✕</button></div><div class="center" style="color:#fff;font-size:60px">📸<p style="font-size:16px;font-weight:700">Belum ada story</p><p style="font-size:13px;opacity:.7">Unggah story butuh server. Segera hadir.</p></div>`}
 const tg=(l,d,on=1)=>`<div class="row" style="cursor:default"><span class="m"><b>${l}</b>${d?`<span class="mu">${d}</span>`:''}</span><button class="tg ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${l}" onclick="this.classList.toggle('on');this.setAttribute('aria-checked',this.classList.contains('on'))"></button></div>`;
 const WP=['#0d1328','#1b2a6b','#3a1b5c','#0f3b3a'];
