@@ -95,10 +95,11 @@ addEventListener('online',()=>{flush();pull()});
 
 // dibaca, online, sedang mengetik
 let off=0,lastType=0;
-async function seen(){const to=(O().ids||{})[cur];if(!mine||!to||document.hidden)return;await sb.from('messages').update({read_at:new Date().toISOString()}).eq('recipient',mine.id).eq('sender',to).is('read_at',null)}
+const TG=k=>((S().tg||{})[k])!==false; // sakelar privasi
+async function seen(){if(!TG('Tanda baca'))return;const to=(O().ids||{})[cur];if(!mine||!to||document.hidden)return;await sb.from('messages').update({read_at:new Date().toISOString()}).eq('recipient',mine.id).eq('sender',to).is('read_at',null)}
 async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;const{data}=await sb.from('messages').select('client_id').eq('sender',mine.id).eq('recipient',to).not('read_at','is',null).order('id',{ascending:false}).limit(60);
  let ch=0;for(const r of data||[]){const m=(M[n]||[]).find(m=>m.id==r.client_id);if(m&&m.net!=3){m.net=3;ch=1}}if(ch){save();if(cur==n)draw()}}
-async function beat(to){if(!mine||document.hidden)return;const{data}=await sb.from('status').upsert({id:mine.id,typing_to:to||null}).select('seen').single();if(data)off=Date.parse(data.seen)-Date.now()}
+async function beat(to){if(!TG('Status online & terakhir dilihat'))return;if(!TG('Indikator mengetik'))to=null;if(!mine||document.hidden)return;const{data}=await sb.from('status').upsert({id:mine.id,typing_to:to||null}).select('seen').single();if(data)off=Date.parse(data.seen)-Date.now()}
 async function peer(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to||document.hidden)return;const{data}=await sb.from('status').select('seen,typing_to').eq('id',to).maybeSingle();
  const e=$('#chat .top .who small')||$('#chat .top .who')?.lastElementChild;if(!e||cur!=n)return;const age=data?Date.now()+off-Date.parse(data.seen):1e12;
  e.textContent=!data?'Kontak NEXORA':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
