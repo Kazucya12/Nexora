@@ -47,3 +47,5 @@
 .p32empty span{font-size:13px;color:var(--mu)}
 #pro32 .p32empty button{color:var(--ac);font-weight:700;font-size:14px;padding:6px}
 .nav .p32nav{margin:0 auto}
+
+#pro32 .p32req{display:block;margin:10px 16px 0;width:calc(100% - 32px);padding:12px 14px;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;font-size:14px;text-align:left}
