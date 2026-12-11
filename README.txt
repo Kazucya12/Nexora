@@ -76,3 +76,13 @@ Login: email + OTP lewat /api (send-code, verify-code, login, check-username), k
 Masih lokal / simulasi (belum online): Polling, Papan Bersama, Mini game (disembunyikan di APK lewat fitur30 HIDE),
 Kapsul Waktu, paket stiker pribadi (belum ikut cadangan), enkripsi ujung-ke-ujung.
 Belum ada: dering panggilan saat aplikasi tertutup, berbagi layar di panggilan suara.
+
+
+=== PEMBARUAN ===
+Polling grup online aktif (butuh grup-online.sql). Paket stiker pribadi kini ikut Cadangan & pemulihan (fitur3.js).
+Mini game, Papan Bersama, Polling, Kapsul Waktu & foto sekali lihat sudah online untuk kontak online (fitur30 HIDE dikosongkan).
+Diagnostik: menu ⋮ > Diagnostik realtime (fitur33.js); realtime-fix.sql mengaktifkan publikasi Realtime.
+
+Panggilan grup online (fitur34.js): WebRTC mesh maks. 4 orang, lewat tabel signals. Mulai dari tombol telepon di grup online / pilih beberapa kontak online. Tambah peserta saat panggilan & berbagi layar di grup belum ada.
+
+Push telepon masuk: jalankan push-panggilan.sql (trigger tabel signals -> /api/push). api/push.js sekarang menangani messages & signals.
