@@ -1,4 +1,4 @@
-// NEXORA 2.0: akun online + chat realtime (Supabase)
+// ChatHub 2.0: akun online + chat realtime (Supabase)
 (()=>{
 let sb=null,mine=null,owner=null,busy=0,again=0;
 const cfg=()=>{if(NX_SERVER.url)return NX_SERVER;try{return JSON.parse(localStorage.getItem('nexora_server'))||NX_SERVER}catch(e){return NX_SERVER}};
@@ -102,7 +102,7 @@ async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;co
 async function beat(to){if(!TG('Status online & terakhir dilihat'))return;if(!TG('Indikator mengetik'))to=null;if(!mine||document.hidden)return;const{data}=await sb.from('status').upsert({id:mine.id,typing_to:to||null}).select('seen').single();if(data)off=Date.parse(data.seen)-Date.now()}
 async function peer(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to||document.hidden)return;const{data}=await sb.from('status').select('seen,typing_to').eq('id',to).maybeSingle();
  const e=$('#chat .top .who small')||$('#chat .top .who')?.lastElementChild;if(!e||cur!=n)return;const age=data?Date.now()+off-Date.parse(data.seen):1e12;
- e.textContent=!data?'Kontak NEXORA':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+ e.textContent=!data?'Kontak ChatHub':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 document.addEventListener('input',e=>{const to=(O().ids||{})[cur];if(e.target.id=='mi'&&to&&Date.now()-lastType>3000){lastType=Date.now();beat(to)}});
 const sd0=window.snd;window.snd=(...a)=>{const to=(O().ids||{})[cur];const r=sd0(...a);if(to&&lastType){lastType=0;beat()}return r};
 setInterval(()=>{peer();seen();reads()},3000);setInterval(()=>{if(Date.now()-lastType>6000)beat()},20000);
