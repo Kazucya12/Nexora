@@ -48,7 +48,7 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
    else if(r.kind=='once'){if(IMG.test(r.img||'')){o.img=r.img;o.once=1}}
    else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
    const k=r.meta||{};if(typeof k.qt=='string'){const qt=esc(k.qt.slice(0,150));
-    if(ID.test(k.rid||'')){const theirs=!!k.qm!=out;o.q=`<b>${theirs?esc(n):'Kamu'}</b><br>${qt}`;o.rid=(theirs?'r':'')+k.rid}else o.q=qt}
+    if(ID.test(k.rid||'')){const theirs=!!k.qm!=out;o.q=`<b>${theirs?esc(n):'Kamu'}</b><br>${qt}`;o.rid=(theirs?'r':'')+k.rid}else o.q=qt;if(typeof k.st=='string'&&k.st.length<30000&&IMG.test(k.st))o.q=`<img class="qst" src="${k.st}" alt="Story"><br>`+o.q}
    if(who!=uid)return;M[n].push(o);
    const c=C.find(x=>x.n==n);c.m=o.ct?'👤 '+o.ct.name:o.once?'👁️ Foto sekali lihat':o.x||(o.vn?'🎤 Pesan suara':o.vid?'🎬 Video':o.file?'📎 '+o.file.name:o.loc?'📍 Lokasi':'📷 Foto');c.t=o.t;if(!out&&cur!=n)c.u=1;C=[c,...C.filter(x=>x!=c)]}
   put({last:data[data.length-1].id});save();if(cur&&M[cur])draw();list();seen()}}finally{busy=0;if(again){again=0;pull()}}}
@@ -70,12 +70,12 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video')};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
   else{row.kind='text';row.body=plain(m.x||'')}
   if(m.q){const p=m.q.split('<br>'),h={qt:plain((p[1]!==undefined?p.slice(1).join(' '):p[0]).replace(/<[^>]*>/g,'')).slice(0,150)};
-   if(m.rid){h.rid=m.rid.replace(/^r/,'');h.qm=!m.rid.startsWith('r')}row.meta={...row.meta,...h}}
+   if(m.rid){h.rid=m.rid.replace(/^r/,'');h.qm=!m.rid.startsWith('r')}if(m.sth&&IMG.test(m.sth)&&m.sth.length<30000)h.st=m.sth;row.meta={...row.meta,...h}}
   if(blob){if(blob.size>20971520){m.net=2;save();T('Maksimal 20 MB per file');continue}
    const{error}=await sb.storage.from('media').upload(`${mine.id}/${id}/${m.id}`,blob,{contentType:blob.type||'application/octet-stream'});
    if(error&&!/exist|Duplicate/i.test(error.message)){if(temp(error))return;fail(m,error,n);continue}}
   const{error}=await sb.from('messages').insert(row);
-  if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(temp(error))return;else fail(m,error,n)}
+  if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(m.sth&&error.code=='23514'){delete m.sth;save();setTimeout(flush,60)}else if(temp(error))return;else fail(m,error,n)}
   for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
