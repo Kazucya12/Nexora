@@ -129,6 +129,7 @@ window.acc=async()=>{
 // ---------- terima sinyal ----------
 async function onSig(r){
  if(!OKK.includes(r.kind)||!CID.test(r.call_id||'')||!UU.test(r.sender||''))return;
+ if(r.call_id.charAt(0)=='g')return window.gcSig&&window.gcSig(r);
  if(r.kind=='invite')return onInvite(r);
  const o=CL&&CL.on;if(!o||o.id!=r.call_id||o.to!=r.sender||o.fin)return;
  const p=r.payload||{};
@@ -170,6 +171,7 @@ function boot(){
    .subscribe(s=>{if(s=='SUBSCRIBED')drain()})}
  catch(e){console.warn('sinyal',e)}
  sb.from('signals').delete().lt('created_at',new Date(Date.now()-36e5).toISOString()).then(()=>{},()=>{})}
+window.nxDrain=drain;
 setInterval(boot,1500);
 setInterval(()=>{if(subFor&&!document.hidden)drain()},2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)drain()});
