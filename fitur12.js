@@ -42,11 +42,15 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
     continue}
    const id=out?r.client_id:'r'+r.client_id;if(M[n].some(m=>m.id==id))continue;
    const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:1}
-   if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
+   const k0=r.meta||{};
+   if(r.kind=='cap'){o.x='⏳ Kapsul Waktu';o.cap={o:+k0.o||0,k:+k0.k||0,x:esc(String(k0.x||'').slice(0,2000))};if(IMG.test(k0.i||''))o.cap.i=k0.i}
+   else if(r.kind=='ct')o.ct={name:String(k0.name||'').replace(/[<>"'`&\\]/g,'').slice(0,60),phone:String(k0.phone||'').replace(/[^\d+]/g,'').slice(0,20)};
+   else if(r.kind=='once'){if(IMG.test(r.img||'')){o.img=r.img;o.once=1}}
+   else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
    const k=r.meta||{};if(typeof k.qt=='string'){const qt=esc(k.qt.slice(0,150));
     if(ID.test(k.rid||'')){const theirs=!!k.qm!=out;o.q=`<b>${theirs?esc(n):'Kamu'}</b><br>${qt}`;o.rid=(theirs?'r':'')+k.rid}else o.q=qt}
    if(who!=uid)return;M[n].push(o);
-   const c=C.find(x=>x.n==n);c.m=o.x||(o.vn?'🎤 Pesan suara':o.vid?'🎬 Video':o.file?'📎 '+o.file.name:o.loc?'📍 Lokasi':'📷 Foto');c.t=o.t;if(!out&&cur!=n)c.u=1;C=[c,...C.filter(x=>x!=c)]}
+   const c=C.find(x=>x.n==n);c.m=o.ct?'👤 '+o.ct.name:o.once?'👁️ Foto sekali lihat':o.x||(o.vn?'🎤 Pesan suara':o.vid?'🎬 Video':o.file?'📎 '+o.file.name:o.loc?'📍 Lokasi':'📷 Foto');c.t=o.t;if(!out&&cur!=n)c.u=1;C=[c,...C.filter(x=>x!=c)]}
   put({last:data[data.length-1].id});save();if(cur&&M[cur])draw();list();seen()}}finally{busy=0;if(again){again=0;pull()}}}
 
 let sending=0;
@@ -54,10 +58,13 @@ let sending=0;
 const temp=e=>!navigator.onLine||/fetch|network|load failed|timeout|jwt/i.test(e.message||'');
 const fail=(m,e,n)=>{m.tries=(m.tries||0)+1;if(m.tries>=3||['23514','42501'].includes(e.code)){m.net=2;T('Pesan gagal terkirim: '+e.message)}save();if(cur==n)draw()};
 async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
- try{for(const[n,id]of Object.entries(O().ids||{}))for(const m of M[n]||[]){if(!m.me||m.sch||m.sys||m.del||m.once||(m.net!==0&&m.net!==undefined))continue;
-  if(!(m.x||m.img||m.stk||m.vn||m.vid||m.file||m.loc)||m.cap||m.gm||m.poll||m.ct)continue;
+ try{for(const[n,id]of Object.entries(O().ids||{}))for(const m of M[n]||[]){if(!m.me||m.sch||m.sys||m.del||(m.net!==0&&m.net!==undefined))continue;
+  if(!(m.x||m.img||m.stk||m.vn||m.vid||m.file||m.loc||m.cap||m.ct)||m.gm||m.poll)continue;
   const row={sender:mine.id,recipient:id,client_id:m.id};let blob=null;
-  if(m.img||m.stk){row.kind=m.img?'img':'stk';row.img=m.img||m.stk}
+  if(m.cap){const c=m.cap;row.kind='cap';row.meta={o:+c.o||0,k:+c.k||0,x:plain(c.x||'')};if(IMG.test(c.i||''))row.meta.i=c.i}
+  else if(m.ct){row.kind='ct';row.meta={name:String(m.ct.name||''),phone:String(m.ct.phone||'')}}
+  else if(m.once){if(!IMG.test(m.img||'')){m.net=2;continue}row.kind='once';row.img=m.img}
+  else if(m.img||m.stk){row.kind=m.img?'img':'stk';row.img=m.img||m.stk}
   else if(m.loc){row.kind='loc';row.meta=m.loc}
   else if(m.vn){row.kind='vn';blob=await(await fetch(m.vn)).blob()}
   else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video')};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
