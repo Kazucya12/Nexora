@@ -1,4 +1,4 @@
-// NEXORA fitur9 — Info grup, mention @, cari global, centang baca & info pesan, format teks, draf, PWA, pratinjau pesan suara.
+// ChatHub fitur9 — Info grup, mention @, cari global, centang baca & info pesan, format teks, draf, PWA, pratinjau pesan suara.
 // Dimuat setelah fitur8.js. Data lokal.
 (()=>{
 'use strict';
@@ -84,6 +84,6 @@ const sn0=window.snd;window.snd=()=>{const n=cur,i=$('#mi'),had=i&&i.value.trim(
 const li0=window.list;window.list=()=>{li0();document.querySelectorAll('#cl .row').forEach(r=>{const b=r.querySelector('b'),d=b&&dr()[b.textContent],s=r.querySelector('.mu');if(d&&s&&cur!=b.textContent&&!lk(b.textContent))s.innerHTML='<span class="dft">Draf:</span> '+esc(d.slice(0,40))});pasFoto()};
 const ma0=window.mact;window.mact=(ev,id)=>{ma0(ev,id);const m=fm(id),b=$('#sheet.on .sbox');if(!b||!m||!m.me||m.del||m.sch||m.sys)return;const r=sr('ℹ️','Info pesan','',`minfo('${id}')`),x=b.querySelector('.rxr');x?x.insertAdjacentHTML('afterend',r):b.insertAdjacentHTML('afterbegin',r)};
 const cm0=window.cmenu;window.cmenu=()=>{cm0();const r=$('#sheet .sbox .row');r&&grp()&&r.insertAdjacentHTML('afterend',sr('👥','Info grup','Anggota, admin, tautan','ginfo()'))};
-const rd0=window.render;window.render=()=>{rd0();const t=$('#p0 .top .ib');t&&!$('#p0 [aria-label="Cari pesan"]')&&t.insertAdjacentHTML('beforebegin','<button class="ib" aria-label="Cari pesan" onclick="gsOpen()">🔎</button>');const c=$('#p3 .card');IP&&c&&c.insertAdjacentHTML('afterend',rw('📲','Pasang aplikasi','Tambahkan NEXORA ke layar utama','pwaGo()'))};
+const rd0=window.render;window.render=()=>{rd0();const t=$('#p0 .top .ib');t&&!$('#p0 [aria-label="Cari pesan"]')&&t.insertAdjacentHTML('beforebegin','<button class="ib" aria-label="Cari pesan" onclick="gsOpen()">🔎</button>');const c=$('#p3 .card');IP&&c&&c.insertAdjacentHTML('afterend',rw('📲','Pasang aplikasi','Tambahkan ChatHub ke layar utama','pwaGo()'))};
 Object.assign(window,{ginfo,gRen,gRenOk,gDesc,gDescOk,gPh,gAdd,gAddOk,gMem,gAdm,gKick,gLink,gCopy,gReset,gLeave,gLeaveOk,mnPick,gsOpen,gsF,gsRun,gsGo,minfo,pvOk,pvNo,pwaGo});
 })();
