@@ -36,9 +36,10 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
   const miss=[...new Set(data.map(r=>r.sender==mine.id?r.recipient:r.sender))];const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);if(!P)break;
   for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username)||!ID.test(r.client_id))continue;const n=contact(p.username,p.id);
    const pm=r.meta||{};
-   if(r.kind=='text'&&(pm.pv||pm.pc)){const ref=String(pm.pv||pm.pc);if(!ID.test(ref))continue;const cm=pm.o?out:!out,m=M[n].find(m=>m.id==(cm?ref:'r'+ref));
+   if(r.kind=='text'&&(pm.pv||pm.pc||pm.gv)){const ref=String(pm.pv||pm.pc||pm.gv);if(!ID.test(ref))continue;const cm=pm.o?out:!out,m=M[n].find(m=>m.id==(cm?ref:'r'+ref));
     if(m&&m.poll){if(pm.pc){if(pm.o)m.poll.cl=1}
      else if(!m.poll.cl&&Array.isArray(pm.i)){const who=out?'me':n,ix=[...new Set(pm.i.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<m.poll.o.length))].slice(0,m.poll.mc?6:1);m.poll.o.forEach((o,j)=>{o.v=o.v.filter(y=>y!=who);if(ix.includes(j))o.v.push(who)})}}
+    if(m&&m.gm&&pm.gv&&window.gmRecv)gmRecv(m,pm,out);
     continue}
    if(r.kind=='re'||r.kind=='del'||r.kind=='edit'){const ref=(r.meta||{}).ref;if(!ID.test(ref))continue;
     if(r.kind=='re'){const m=M[n].find(m=>m.id==ref||m.id=='r'+ref);if(m)m.re=[...(r.body||'')].slice(0,2).join('').replace(/[<>&"']/g,'')}
@@ -51,7 +52,7 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
    if(r.kind=='cap'){o.x='⏳ Kapsul Waktu';o.cap={o:+k0.o||0,k:+k0.k||0,x:esc(String(k0.x||'').slice(0,2000))};if(IMG.test(k0.i||''))o.cap.i=k0.i}
    else if(r.kind=='ct')o.ct={name:String(k0.name||'').replace(/[<>"'`&\\]/g,'').slice(0,60),phone:String(k0.phone||'').replace(/[^\d+]/g,'').slice(0,20)};
    else if(r.kind=='once'){if(IMG.test(r.img||'')){o.img=r.img;o.once=1}}
-   else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text'&&pm.poll&&typeof pm.poll.q=='string'&&Array.isArray(pm.poll.o)){const P=pm.poll,t=P.o.filter(s=>typeof s=='string').map(s=>s.slice(0,60)).filter(Boolean).slice(0,6);if(t.length<2||!P.q)continue;o.poll={q:P.q.slice(0,120),o:t.map(x=>({t:x,v:[]})),mc:P.mc?1:0}}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
+   else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text'&&pm.gm&&window.gmIn){const G=gmIn(pm.gm,out);if(!G)continue;o.gm=G;o.x=esc(String(r.body||'🎮').slice(0,40))}else if(r.kind=='text'&&pm.poll&&typeof pm.poll.q=='string'&&Array.isArray(pm.poll.o)){const P=pm.poll,t=P.o.filter(s=>typeof s=='string').map(s=>s.slice(0,60)).filter(Boolean).slice(0,6);if(t.length<2||!P.q)continue;o.poll={q:P.q.slice(0,120),o:t.map(x=>({t:x,v:[]})),mc:P.mc?1:0}}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
    const k=r.meta||{};if(typeof k.qt=='string'){const qt=esc(k.qt.slice(0,150));
     if(ID.test(k.rid||'')){const theirs=!!k.qm!=out;o.q=`<b>${theirs?esc(n):'Kamu'}</b><br>${qt}`;o.rid=(theirs?'r':'')+k.rid}else o.q=qt;if(typeof k.st=='string'&&k.st.length<30000&&IMG.test(k.st))o.q=`<img class="qst" src="${k.st}" alt="Story"><br>`+o.q}
    if(who!=uid)return;M[n].push(o);
@@ -64,9 +65,10 @@ const temp=e=>!navigator.onLine||/fetch|network|load failed|timeout|jwt/i.test(e
 const fail=(m,e,n)=>{m.tries=(m.tries||0)+1;if(m.tries>=3||['23514','42501'].includes(e.code)){m.net=2;T('Pesan gagal terkirim: '+e.message)}save();if(cur==n)draw()};
 async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
  try{for(const[n,id]of Object.entries(O().ids||{}))for(const m of M[n]||[]){if(!m.me||m.sch||m.sys||m.del||(m.net!==0&&m.net!==undefined))continue;
-  if(!(m.x||m.img||m.stk||m.vn||m.vid||m.file||m.loc||m.cap||m.ct||m.poll)||m.gm)continue;
+  if(!(m.x||m.img||m.stk||m.vn||m.vid||m.file||m.loc||m.cap||m.ct||m.poll||m.gm)||m.gm&&!m.gm.on&&m.gm.k!='tod')continue;
   const row={sender:mine.id,recipient:id,client_id:m.id};let blob=null;
-  if(m.poll){row.kind='text';row.body='📊 '+String(m.poll.q).slice(0,120);row.meta={poll:{q:m.poll.q,o:m.poll.o.map(x=>x.t),mc:m.poll.mc?1:0}}}
+  if(m.gm){row.kind='text';row.body=String(m.x||'🎮').slice(0,40);row.meta={gm:{k:m.gm.k,t:m.gm.t,q:m.gm.q}}}
+  else if(m.poll){row.kind='text';row.body='📊 '+String(m.poll.q).slice(0,120);row.meta={poll:{q:m.poll.q,o:m.poll.o.map(x=>x.t),mc:m.poll.mc?1:0}}}
   else if(m.cap){const c=m.cap;row.kind='cap';row.meta={o:+c.o||0,k:+c.k||0,x:plain(c.x||'')};if(IMG.test(c.i||''))row.meta.i=c.i}
   else if(m.ct){row.kind='ct';row.meta={name:String(m.ct.name||''),phone:String(m.ct.phone||'')}}
   else if(m.once){if(!IMG.test(m.img||'')){m.net=2;continue}row.kind='once';row.img=m.img}
@@ -85,11 +87,12 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
-const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(!o.once&&(o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc||o.poll)){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
+const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(!o.once&&(o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc||o.poll||o.gm)){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
 
 // polling online: suara & tutup dikirim sebagai pesan 'text' bermeta (tanpa ubah schema)
 const pev=(m,k,x)=>{const to=(O().ids||{})[cur];if(!to||!mine||!m||!m.poll)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind:'text',body:'🗳️',meta:{...x,[k]:m.id.replace(/^r/,''),o:m.me?1:0}}]});flush()};
 const pv0=window.pv;window.pv=(id,i)=>{pv0(id,i);const m=fm(id);if(m&&m.poll&&!m.poll.cl)pev(m,'pv',{i:m.poll.o.map((o,j)=>o.v.includes('me')?j:-1).filter(j=>j>=0)})};
+window.gmSend=(m,x)=>pev(m,'gv',x);
 const pc0=window.pClose;window.pClose=id=>{const m=fm(id);pc0(id);if(m&&m.poll&&m.me)pev(m,'pc',{})};
 
 // reaksi & hapus untuk semua
