@@ -5,8 +5,8 @@
 const OK='<span class="vb" title="Terverifikasi">✔</span>',ID=/^[a-z0-9]{1,16}$/i,RE=['👍','❤️','🔥'],
  D=()=>{const d=S().cm||{};return{c:d.c||[],f:d.f||{},p:d.p||{},r:d.r||{},v:d.v||'',a:d.a!==0,s:d.s?1:0}},sv=o=>sS({cm:{...D(),...o}}),
  // data bawaan (demo)
- SEED_C=[{id:'nexora',n:'Komunitas NEXORA',cat:[['Info',['pengumuman']],['Obrolan',['umum','tanya-jawab']]]},{id:'kreator',n:'Kreator Indonesia',cat:[['Ruang',['berbagi-karya','kolaborasi']]]}],
- SEED_S=[{id:'official',n:'ChatHub Official',v:1,d:'Kabar & pembaruan resmi ChatHub',own:0,p:['Selamat datang di ChatHub! 🎉','Fitur baru: polling, terjemahan otomatis & pengingat pesan.']},{id:'tips',n:'Tips ChatHub',v:1,d:'Trik memakai ChatHub',own:0,p:['Ketuk lama pesan untuk menerjemahkan atau memasang pengingat.']}],
+  SEED_C=[],
+  SEED_S=[],
  allC=()=>[...SEED_C,...D().c.filter(c=>c.own)],allS=()=>[...SEED_S,...D().c.filter(c=>c.sal)],
  hal=(t,b)=>hal2(t,b);
 // ---------- umpan pesan (dipakai channel komunitas & saluran) ----------
@@ -38,7 +38,7 @@ function vSet(t){sv({v:t});T(t?'Pengajuan dikirim (menunggu tinjauan)':'Pengajua
 // ---------- status aktivitas, anti-spam, layar privasi ----------
 let TS=[];
 const sn0=window.snd;window.snd=()=>{const t=Date.now();TS=TS.filter(x=>t-x<8e3);if(TS.length>=6)return T('Terlalu cepat, tunggu sebentar ⏳');const i=$('#mi'),n=cur,had=i&&i.value.trim();sn0();if(had)TS.push(t);
- if(had&&D().a&&n&&!blk(n)&&n!='Catatan Saya'&&!((window.NXO&&NXO.ids())||{})[n]){const st=$('#st'),old=st&&st.textContent;if(st){setTimeout(()=>{if(cur==n&&$('#st'))$('#st').textContent=Math.random()<.3?'sedang merekam suara…':'sedang mengetik…'},700);setTimeout(()=>{if(cur==n&&$('#st'))$('#st').textContent=old||'online'},2800)}}};
+};
 function actSheet(){const d=D();sheet('<h3>Status & keamanan</h3>'+tg2('Status aktivitas','Tampilkan "sedang mengetik/merekam"',d.a,"actT('a',this)")+tg2('Layar privasi','Kabur saat aplikasi ditinggal/dicapture',d.s,"actT('s',this)")+sr('✔','Verifikasi akun',D().v||'Belum diajukan','vSheet()'))}
 const tg2=(l,s,on,f)=>`<div class="row" style="cursor:default"><span class="m"><b>${l}</b><span class="mu">${s}</span></span><button class="tg ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${l}" onclick="${f}"></button></div>`;
 function actT(k,b){b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on'));sv({[k]:k=='a'?(b.classList.contains('on')?1:0):(b.classList.contains('on')?1:0)});if(k=='s')ps()}
