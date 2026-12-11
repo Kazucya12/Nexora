@@ -1,6 +1,6 @@
-// NEXORA fitur22 — logo, ilustrasi onboarding, tombol mode terang/gelap
+// ChatHub fitur22 — logo, ilustrasi onboarding, tombol mode terang/gelap
 (()=>{
-const N='<svg viewBox="0 0 100 100" aria-label="NEXORA"><path d="M22 80V20L78 80V20"/></svg>';
+const N='<svg viewBox="0 0 100 100" aria-label="ChatHub"><path d="M16 22h68v46H46L28 82V68H16ZM34 45h.1M50 45h.1M66 45h.1"/></svg>';
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute"><linearGradient id="nxs" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#fff"/><stop offset=".55" stop-color="#b9c8e8"/><stop offset="1" stop-color="#4d8bff"/></linearGradient></svg>');
 document.querySelectorAll('.logo').forEach(l=>l.innerHTML=N);
 const I={'💬':'M-30-20h60v38h-34l-16 14v-14h-10z','🛡️':'M0-34l30 12v18c0 20-14 30-30 38-16-8-30-18-30-38v-18zM-12 0l9 9 17-18','✨':'M0-34l9 25 25 9-25 9-9 25-9-25-25-9 25-9z'};
