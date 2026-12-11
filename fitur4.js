@@ -17,7 +17,7 @@ window.bub=m=>{if(!m||m.sys||m.del||!(m.cap||m.gm||m.stk))return bub1(m);
  else if(m.gm&&IDOK.test(String(m.id))){const g=gClean(m.gm);if(!g)return bub1({...m,gm:undefined});c=gHtml(m,g);cls='gmb'}
  else if(typeof m.stk=='string'&&IMGR.test(m.stk)){c=`<img class="stk" alt="Stiker" src="${m.stk}">`;cls='stkb'}
  else return bub1({...m,cap:undefined,gm:undefined,stk:undefined});
- return bub1({...m,x:(m.gn||'')+PH}).replace(PH,()=>c).replace('class="b ','class="b '+cls+' ')};
+ return bub1({...m,x:PH}).replace(PH,()=>c).replace('class="b ','class="b '+cls+' ')};
 
 const mact1=window.mact;
 window.mact=(ev,id)=>{const m=fm(id);if(!m||m.sys||m.del||!(m.cap||m.gm||m.stk)||selmode())return mact1(ev,id);
@@ -71,19 +71,34 @@ function tBot(b){const e=[];b.forEach((c,i)=>c==' '&&e.push(i));if(Math.random()
  const f=p=>{for(const i of e){const t=b.slice();t[i]=p;if(tw(t))return i}return -1};
  let m=f('O');if(m<0)m=f('X');if(m<0&&b[4]==' ')m=4;if(m<0){const k=[0,2,6,8].filter(i=>b[i]==' ');if(k.length)m=pick(k)}return m<0?pick(e):m}
 const rpsSc=r=>{let a=0,b=0;r.forEach(x=>{if(x[0]==x[1])return;(x[0]-x[1]+3)%3==1?a++:b++});return[a,b]};
+const gOn=()=>!!((window.NXO&&NXO.ids&&NXO.ids())||{})[cur];
+const tTurn=g=>([...g.b].filter(c=>c!=' ').length%2?'O':'X')==g.p;
+function ttApply(g,mk,i,theirs){const b=[...g.b];b[i]=mk;g.l=i;g.at=theirs?Date.now():0;const w=tw(b);g.s=w?(mk==g.p?1:2):b.includes(' ')?0:3;g.b=b.join('')}
+function rpsRes(g){if(g.pm<0||g.po<0)return;g.r.push([g.pm,g.po]);g.pm=g.po=-1;const sc=rpsSc(g.r);if(sc[0]>=2)g.s=1;else if(sc[1]>=2)g.s=2;else if(g.r.length>=7)g.s=sc[0]>sc[1]?1:sc[1]>sc[0]?2:3;g.at=Date.now()}
+// dipanggil fitur12.js: game baru dari lawan, dan langkah lawan (atau pemutaran ulang langkah sendiri)
+window.gmIn=(g,out)=>{const k=g&&g.k;if(k=='ttt')return{k:'ttt',b:'         ',s:0,l:-1,at:0,on:1,p:out?'X':'O'};if(k=='rps')return{k:'rps',r:[],s:0,at:0,on:1,pm:-1,po:-1};if(k=='tod')return gClean({k:'tod',t:g.t,q:g.q});return null};
+window.gmRecv=(m,pm,out)=>{const g=gClean(m.gm);if(!g||!g.on||g.s)return;const n=pm.n|0,i=+pm.i;
+ if(g.k=='ttt'){const cnt=[...g.b].filter(c=>c!=' ').length,mk=cnt%2?'O':'X';if(n!==cnt||!(i>=0&&i<9)||g.b[i]!=' '||(pm.o?'X':'O')!=mk)return;ttApply(g,mk,i,!out)}
+ else if(g.k=='rps'){if(n!==g.r.length||!(i>=0&&i<3))return;if(out){if(g.pm>=0)return;g.pm=i}else{if(g.po>=0)return;g.po=i}rpsRes(g)}
+ else return;m.gm=g};
 function gClean(g){if(!g||typeof g!='object')return null;const s=num(g.s,0,3,0)|0,at=num(g.at,0,9e15,0);
- if(g.k=='ttt'){const b=String(g.b||'').slice(0,9).padEnd(9,' ').replace(/[^XO ]/g,' ');return{k:'ttt',b,s,l:num(g.l,-1,8,-1)|0,at}}
- if(g.k=='rps'){const r=(Array.isArray(g.r)?g.r:[]).slice(0,7).map(x=>Array.isArray(x)?[num(x[0],0,2,0)|0,num(x[1],0,2,0)|0]:[0,0]);return{k:'rps',r,s,at}}
+ if(g.k=='ttt'){const b=String(g.b||'').slice(0,9).padEnd(9,' ').replace(/[^XO ]/g,' ');return{k:'ttt',b,s,l:num(g.l,-1,8,-1)|0,at,on:g.on?1:0,p:g.p=='O'?'O':'X'}}
+ if(g.k=='rps'){const r=(Array.isArray(g.r)?g.r:[]).slice(0,7).map(x=>Array.isArray(x)?[num(x[0],0,2,0)|0,num(x[1],0,2,0)|0]:[0,0]);return{k:'rps',r,s,at,on:g.on?1:0,pm:num(g.pm,-1,2,-1)|0,po:num(g.po,-1,2,-1)|0}}
  if(g.k=='tod'&&(g.t=='j'||g.t=='b'))return{k:'tod',t:g.t,q:String(g.q||'').slice(0,200)};return null}
 function gHtml(m,g){const id=m.id,again=g.s?`<button class="tcb" onclick="gmAgain('${id}')">🔁 Main lagi</button>`:'';
- if(g.k=='ttt'){const b=[...g.b],w=g.s==1||g.s==2?tw(b):null;return `<div class="gm"><b>❌⭕ Tic-Tac-Toe</b><div class="tt">${b.map((c,i)=>`<button class="tc${w&&w.includes(i)?' w':''}${g.l===i&&Date.now()-g.at<1500?' lm':''}" ${g.s||c!=' '?'disabled':''} aria-label="Kotak ${i+1}${c!=' '?' '+c:''}" onclick="gmTap('${id}',${i})">${c=='X'?'❌':c=='O'?'⭕':''}</button>`).join('')}</div><span class="mu">${g.s?GS[g.s]:'Giliranmu (❌)'} · lawan: bot lokal</span>${again}</div>`}
- if(g.k=='rps'){const sc=rpsSc(g.r);return `<div class="gm"><b>✊✋✌️ Suit · duluan 2 poin</b><div class="rps">${[0,1,2].map(i=>`<button ${g.s?'disabled':''} aria-label="${RN[i]}" onclick="gmTap('${id}',${i})">${RE[i]}</button>`).join('')}</div><div class="rr">${g.r.map(r=>`<span>${RE[r[0]]} vs ${RE[r[1]]} · ${r[0]==r[1]?'seri':(r[0]-r[1]+3)%3==1?'menang':'kalah'}</span>`).join('')}</div><span class="mu">Kamu ${sc[0]} : ${sc[1]} bot${g.s?' · '+GS[g.s]:''}</span>${again}</div>`}
+ if(g.k=='ttt'){const b=[...g.b],w=g.s==1||g.s==2?tw(b):null;return `<div class="gm"><b>❌⭕ Tic-Tac-Toe</b><div class="tt">${b.map((c,i)=>`<button class="tc${w&&w.includes(i)?' w':''}${g.l===i&&Date.now()-g.at<1500?' lm':''}" ${g.s||c!=' '?'disabled':''} aria-label="Kotak ${i+1}${c!=' '?' '+c:''}" onclick="gmTap('${id}',${i})">${c=='X'?'❌':c=='O'?'⭕':''}</button>`).join('')}</div><span class="mu">${g.s?GS[g.s]:g.on?(tTurn(g)?'Giliranmu ('+(g.p=='O'?'⭕':'❌')+')':'Giliran lawan'):'Giliranmu (❌)'} · lawan: ${g.on?'online':'bot lokal'}</span>${again}</div>`}
+ if(g.k=='rps'){const sc=rpsSc(g.r);return `<div class="gm"><b>✊✋✌️ Suit · duluan 2 poin</b><div class="rps">${[0,1,2].map(i=>`<button ${g.s||(g.on&&g.pm>=0)?'disabled':''} aria-label="${RN[i]}" onclick="gmTap('${id}',${i})">${RE[i]}</button>`).join('')}</div><div class="rr">${g.r.map(r=>`<span>${RE[r[0]]} vs ${RE[r[1]]} · ${r[0]==r[1]?'seri':(r[0]-r[1]+3)%3==1?'menang':'kalah'}</span>`).join('')}</div><span class="mu">Kamu ${sc[0]} : ${sc[1]} ${g.on?'lawan':'bot'}${g.s?' · '+GS[g.s]:g.on&&g.pm>=0?' · menunggu lawan…':''}</span>${again}</div>`}
  return `<div class="gm tod t${g.t}"><b>${g.t=='j'?'🫣 JUJUR':'🔥 BERANI'}</b><p>${sx(g.q)}</p><button class="tcb" onclick="gmAgain('${id}')">🎲 Acak lagi</button></div>`}
-function gameSheet(){if(blk(cur))return;sheet('<h3>🎮 Main bareng</h3><p class="mu">Lawan mainnya bot lokal sampai server tersambung.</p>'+sr('❌','Tic-Tac-Toe','Kamu ❌ jalan duluan',"gmNew('ttt')")+sr('✊','Suit (batu-gunting-kertas)','Duluan 2 poin',"gmNew('rps')")+sr('🫣','Jujur','Pertanyaan untuk dijawab jujur',"gmNew('j')")+sr('🔥','Berani','Tantangan untuk dilakukan',"gmNew('b')")+sr('🎲','Acak jujur atau berani','',"gmNew(Math.random()<.5?'j':'b')"))}
+function gameSheet(){if(blk(cur))return;sheet('<h3>🎮 Main bareng</h3><p class="mu">'+(gOn()?'Main langsung melawan kontak chat ini (online).':'Lawan mainnya bot lokal sampai server tersambung.')+'</p>'+sr('❌','Tic-Tac-Toe','Kamu ❌ jalan duluan',"gmNew('ttt')")+sr('✊','Suit (batu-gunting-kertas)','Duluan 2 poin',"gmNew('rps')")+sr('🫣','Jujur','Pertanyaan untuk dijawab jujur',"gmNew('j')")+sr('🔥','Berani','Tantangan untuk dilakukan',"gmNew('b')")+sr('🎲','Acak jujur atau berani','',"gmNew(Math.random()<.5?'j':'b')"))}
 function gmNew(k){if(blk(cur))return;const L={ttt:'🎮 Tic-Tac-Toe',rps:'✊ Suit',j:'🫣 Jujur',b:'🔥 Berani'};
- const g=k=='ttt'?{k:'ttt',b:'         ',s:0,l:-1,at:0}:k=='rps'?{k:'rps',r:[],s:0,at:0}:{k:'tod',t:k,q:pick(TOD[k])};tambah(cur,{x:L[k],gm:g},L[k])}
+ const on=gOn()?1:0,g=k=='ttt'?{k:'ttt',b:'         ',s:0,l:-1,at:0,on,p:'X'}:k=='rps'?{k:'rps',r:[],s:0,at:0,on,pm:-1,po:-1}:{k:'tod',t:k,q:pick(TOD[k])};tambah(cur,{x:L[k],gm:g},L[k])}
 function gmAgain(id){const m=fm(id);if(!m||!m.gm)return;gmNew(m.gm.k=='tod'?m.gm.t:m.gm.k)}
 function gmTap(id,i){if(selmode()||blk(cur))return;const m=fm(id);if(!m||m.del)return;const g=gClean(m.gm);if(!g||g.s)return;i=+i;
+ if(g.on){let n;
+  if(g.k=='ttt'){if(!(i>=0&&i<9)||g.b[i]!=' ')return;if(!tTurn(g))return T('Bukan giliranmu');n=[...g.b].filter(c=>c!=' ').length;ttApply(g,g.p,i,0)}
+  else if(g.k=='rps'){if(!(i>=0&&i<3))return;if(g.pm>=0)return T('Menunggu lawan…');n=g.r.length;g.pm=i;rpsRes(g)}
+  else return;
+  m.gm=g;save();keep(draw);if(window.gmSend)gmSend(m,{n,i});return}
  if(g.k=='ttt'){if(!(i>=0&&i<9)||g.b[i]!=' ')return;const b=[...g.b];b[i]='X';g.l=-1;
   if(tw(b))g.s=1;else if(!b.includes(' '))g.s=3;else{const j=tBot(b);b[j]='O';g.l=j;g.at=Date.now();if(tw(b))g.s=2;else if(!b.includes(' '))g.s=3}g.b=b.join('')}
  else if(g.k=='rps'){if(!(i>=0&&i<3))return;g.r.push([i,Math.floor(Math.random()*3)]);const sc=rpsSc(g.r);if(sc[0]>=2)g.s=1;else if(sc[1]>=2)g.s=2;else if(g.r.length>=7)g.s=sc[0]>sc[1]?1:sc[1]>sc[0]?2:3;g.at=Date.now()}
