@@ -28,16 +28,23 @@ const client=()=>supabase.createClient(NX_SERVER.url,NX_SERVER.key,{auth:{storag
 const stop=()=>{if(tm){clearInterval(tm);tm=null}};
 const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const tabs=a=>`<div class="tb13"><button id="tl13" class="${a=='login'?'on':''}">Masuk</button><button id="tr13" class="${a=='register'?'on':''}">Daftar</button></div>`;
-const pw=(id,ph,ac)=>`<div class="pw13"><input class="fld" id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}"><button type="button" class="eye13" data-f="${id}" aria-label="Lihat password">👁</button></div>`;
+const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC={user:sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),mail:sv('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>'),lock:sv('<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),eye:sv('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'),del:sv('<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-7-7Z"/><path d="m12 9 6 6m0-6-6 6"/>')};
+const fld=(id,label,icon,attr,eye)=>`<div class="f13"><label for="${id}">${label}</label><div class="in13">${IC[icon]}<input class="fld" id="${id}" ${attr}>${eye?`<button type="button" class="eye13" data-f="${id}" aria-label="Lihat password">${IC.eye}</button>`:''}</div></div>`;
+const pw=(id,label,ph,ac)=>fld(id,label,'lock',`type="password" placeholder="${ph}" autocomplete="${ac}"`,1);
+const guestBtn=`<button type="button" class="guest13" id="t13">Lihat-lihat dulu sebagai pengunjung</button>`;
+// arah animasi: 1 = maju (dari kanan), -1 = mundur (dari kiri)
+const slide=d=>{box.classList.remove('nx13','bk13');void box.offsetWidth;box.classList.add(d>0?'nx13':'bk13');$('#login .pad').classList.remove('otp13')};
 const wire=()=>{box.querySelectorAll('.eye13').forEach(e=>e.onclick=()=>{const i=$('#'+e.dataset.f);i.type=i.type=='password'?'text':'password'});
  const a=$('#tl13'),r=$('#tr13');if(a){a.onclick=login;r.onclick=register}};
 
 // ---------- Masuk ----------
-function login(){stop();pend=null;
+function login(){stop();pend=null;slide(-1);
  box.innerHTML=tabs('login')+`<h2>Masuk ke NEXORA</h2><p class="mu">Masuk dengan username atau email.</p>
-<input class="fld" id="i13" placeholder="Username atau email" autocapitalize="none" autocomplete="username">
-${pw('p13','Password','current-password')}
-<button class="btn" id="s13">Masuk</button><button class="btn g" id="f13">Lupa password?</button><button class="btn g" id="t13">👀 Masuk sebagai Pengunjung</button>`;
+${fld('i13','Username atau email','user','placeholder="nama_kamu" autocapitalize="none" autocomplete="username"')}
+${pw('p13','Password','Masukkan password','current-password')}
+<button type="button" class="link13" id="f13">Lupa password?</button>
+<button class="btn" id="s13">Masuk</button>${guestBtn}`;
  wire();$('#i13').value=lastId;
  $('#s13').onclick=doLogin;$('#f13').onclick=reset;$('#t13').onclick=()=>tamu();
  $('#p13').onkeydown=e=>{if(e.key=='Enter')doLogin()}}
@@ -51,20 +58,20 @@ async function doLogin(){const id=val('i13').toLowerCase(),pass=$('#p13').value,
  }catch(e){T('Tidak bisa menghubungi server')}finally{b.disabled=false}}
 
 // ---------- Daftar ----------
-function register(){stop();pend=null;
+function register(){stop();pend=null;slide(1);
  box.innerHTML=tabs('register')+`<h2>Buat akun NEXORA</h2><p class="mu">Kode verifikasi akan dikirim ke emailmu.</p>
-<input class="fld" id="m13" type="email" placeholder="Email" autocomplete="email" autocapitalize="none">
-<input class="fld" id="u13" placeholder="Username (huruf kecil, angka, _)" autocapitalize="none" maxlength="20" autocomplete="off">
+${fld('m13','Email','mail','type="email" placeholder="kamu@email.com" autocomplete="email" autocapitalize="none"')}
+${fld('u13','Username','user','placeholder="huruf kecil, angka, _" autocapitalize="none" maxlength="20" autocomplete="off"')}
 <p class="us13" id="us13"></p>
-${pw('p13','Password (min. 6 karakter)','new-password')}
-<button class="btn" id="s13">Kirim kode</button>`;
- wire();$('#u13').oninput=cekUser;$('#s13').onclick=()=>ask('register');$('#p13').onkeydown=e=>{if(e.key=='Enter')ask('register')}}
+${pw('p13','Password','Minimal 6 karakter','new-password')}
+<button class="btn" id="s13">Kirim kode</button>${guestBtn}`;
+ wire();$('#u13').oninput=cekUser;$('#s13').onclick=()=>ask('register');$('#t13').onclick=()=>tamu();$('#p13').onkeydown=e=>{if(e.key=='Enter')ask('register')}}
 
 // ---------- Lupa password (juga untuk akun lama yang belum punya password) ----------
-function reset(){stop();pend=null;
+function reset(){stop();pend=null;slide(1);
  box.innerHTML=`<h2>Atur ulang password</h2><p class="mu">Kode dikirim ke emailmu. Akun lama yang belum punya password juga bisa memakai ini.</p>
-<input class="fld" id="m13" type="email" placeholder="Email" autocomplete="email" autocapitalize="none">
-${pw('p13','Password baru (min. 6 karakter)','new-password')}
+${fld('m13','Email','mail','type="email" placeholder="kamu@email.com" autocomplete="email" autocapitalize="none"')}
+${pw('p13','Password baru','Minimal 6 karakter','new-password')}
 <button class="btn" id="s13">Kirim kode</button><button class="btn g" id="b13">Kembali</button>`;
  wire();if(lastId.includes('@'))$('#m13').value=lastId;
  $('#s13').onclick=()=>ask('reset');$('#b13').onclick=login;$('#p13').onkeydown=e=>{if(e.key=='Enter')ask('reset')}}
@@ -94,11 +101,19 @@ function saran(a){const old=$('#sg13');if(old)old.remove();
  ($('#us13')||$('#u13')).after(d)}
 
 // ---------- Masukkan kode (countdown + kirim ulang) ----------
-function code(){stop();
- box.innerHTML=`<h2>Cek emailmu</h2><p class="mu">Kode dikirim ke <b id="e13"></b>. Cek juga folder spam.</p>
-<input class="fld" id="c13" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Kode 6 digit">
+function code(){stop();slide(1);$('#login .pad').classList.add('otp13');
+ box.innerHTML=`<h2>Verifikasi</h2><p class="mu">Masukkan kode 6 digit yang dikirim ke<br><b id="e13"></b><br>Cek juga folder spam.</p>
+<div class="ob13">${'<i></i>'.repeat(6)}<input id="c13" inputmode="none" autocomplete="one-time-code" aria-label="Kode 6 digit"></div>
 <p class="cd13" id="cd13"></p>
-<button class="btn" id="v13">Verifikasi</button><button class="btn g" id="r13">Kirim ulang kode</button><button class="btn g" id="b13">Kembali</button>`;
+<button class="btn" id="v13" disabled>Verifikasi</button>
+<div class="row13"><button type="button" class="link13" id="b13">Kembali</button><button type="button" class="link13" id="r13">Kirim ulang kode</button></div>
+<div class="kp13">${[1,2,3,4,5,6,7,8,9,'',0,'x'].map(k=>k===''?'<span></span>':`<button type="button" data-k="${k}" aria-label="${k=='x'?'Hapus':k}">${k=='x'?IC.del:k}</button>`).join('')}</div>`;
+ const c=$('#c13'),paint=()=>{c.value=c.value.replace(/\D/g,'').slice(0,6);const v=c.value;
+  box.querySelectorAll('.ob13 i').forEach((e,i)=>{e.textContent=v[i]||'';e.className=v[i]?'on':i==v.length?'cur':''});
+  $('#v13').disabled=v.length<6;if(v.length==6)verify()};
+ c.oninput=paint;
+ box.querySelectorAll('.kp13 button').forEach(k=>k.onclick=()=>{const d=k.dataset.k;if(d=='x')c.value=c.value.slice(0,-1);else if(c.value.length<6)c.value+=d;else return;paint()});
+ paint();
  $('#e13').textContent=pend.email;
  const tick=()=>{const c=$('#cd13');if(!c){stop();return}
   const left=Math.max(0,Math.ceil((NXOTP.endAt-Date.now())/1000));
@@ -109,16 +124,17 @@ function code(){stop();
  tick();tm=setInterval(tick,1000);
  $('#v13').onclick=verify;$('#c13').onkeydown=e=>{if(e.key=='Enter')verify()};
  $('#r13').onclick=async()=>{const r=$('#r13');r.disabled=true;
-  try{await NXOTP.request(pend.email,pend.mode,pend.username);$('#c13').value='';T('Kode baru dikirim')}
+  try{await NXOTP.request(pend.email,pend.mode,pend.username);$('#c13').value='';$('#c13').dispatchEvent(new Event('input'));T('Kode baru dikirim')}
   catch(e){T(e.message)}
   tick()};
  $('#b13').onclick=()=>{const m=pend&&pend.mode;stop();m=='reset'?reset():register()}}
 
-async function verify(){const token=val('c13').replace(/\D/g,''),b=$('#v13');if(token.length<6)return T('Kode belum lengkap');b.disabled=true;
+let vb=false;
+async function verify(){if(vb)return;const token=val('c13').replace(/\D/g,''),b=$('#v13');if(token.length<6)return T('Kode belum lengkap');vb=true;b.disabled=true;
  try{const r=await NXOTP.finish(pend.email,token,pend);
   if(r.error)return T(r.error);
   await done(r)
- }catch(e){T('Tidak bisa menghubungi server')}finally{b.disabled=false}}
+ }catch(e){T('Tidak bisa menghubungi server')}finally{vb=false;b.disabled=false}}
 
 // ---------- Sesi berhasil -> masuk ke aplikasi ----------
 async function done(r){mail=r.email;cl=client();
