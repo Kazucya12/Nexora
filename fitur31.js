@@ -10,6 +10,9 @@ async function simpan(token){
 let tok='';
 P.addListener('registration',async t=>{tok=t.value;done=await simpan(tok)?1:0});
 P.addListener('registrationError',()=>{});
+// notifikasi telepon diketuk / diterima saat aplikasi terbuka: langsung cek panggilan masuk (berlaku 45 dtk)
+const cekCall=()=>{try{window.nxDrain&&window.nxDrain()}catch(e){}};
+P.addListener('pushNotificationActionPerformed',cekCall);P.addListener('pushNotificationReceived',cekCall);
 async function mulai(){
  const X=window.NXO,me=X&&X.mine&&X.mine();
  if(!me||!me.id)return;
