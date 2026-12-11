@@ -1,4 +1,4 @@
-// NEXORA fitur25: Profil dan Pengaturan jadi dua halaman terpisah.
+// ChatHub fitur25: Profil dan Pengaturan jadi dua halaman terpisah.
 (()=>{
 const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ME=sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>');
@@ -15,8 +15,8 @@ function media(){const kunci=(S().f8||{}).cl||[],A=[];
  return A.reverse()}
 const tile=a=>`<button class="pm" onclick="sub('berkas')" aria-label="${a.k}">${a.k=='foto'&&/^(data:image|https:)/.test(a.d)?`<img src="${a.d}" alt="">`:a.k=='video'?'<span>▶</span>':`<span>📄</span><small>${esc(String(a.nm||'').slice(0,14))}</small>`}</button>`;
 
-window.nxShare=async()=>{if(lock())return;const t=`Cari aku di NEXORA: @${uname()}`;
- try{if(navigator.share)return await navigator.share({title:'NEXORA',text:t});await navigator.clipboard.writeText(t);T('Username disalin')}catch(e){if(!e||e.name!='AbortError')T('Tidak bisa membagikan')}};
+window.nxShare=async()=>{if(lock())return;const t=`Cari aku di ChatHub: @${uname()}`;
+ try{if(navigator.share)return await navigator.share({title:'ChatHub',text:t});await navigator.clipboard.writeText(t);T('Username disalin')}catch(e){if(!e||e.name!='AbortError')T('Tidak bisa membagikan')}};
 
 function susun(){
  const p=$('#p3'),card=$('#p3 .card'),body=$('#p3 .body'),top=$('#p3 .top');if(!p||!card||!body||!top)return;
