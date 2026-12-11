@@ -86,3 +86,5 @@ Diagnostik: menu ⋮ > Diagnostik realtime (fitur33.js); realtime-fix.sql mengak
 Panggilan grup online (fitur34.js): WebRTC mesh maks. 4 orang, lewat tabel signals. Mulai dari tombol telepon di grup online / pilih beberapa kontak online. Tambah peserta saat panggilan & berbagi layar di grup belum ada.
 
 Push telepon masuk: jalankan push-panggilan.sql (trigger tabel signals -> /api/push). api/push.js sekarang menangani messages & signals.
+
+Grup online (fitur19.js): reaksi, edit, dan hapus-untuk-semua sekarang tersinkron (hanya untuk pesan yang diterima setelah update ini).
