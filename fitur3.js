@@ -1,4 +1,4 @@
-// NEXORA fitur3 — Chat: balas (swipe), teruskan, sematkan, pilih beberapa pesan.
+// ChatHub fitur3 — Chat: balas (swipe), teruskan, sematkan, pilih beberapa pesan.
 // Akun: sinkronisasi antar tab, perangkat aktif, cadangan terenkripsi + pulihkan, kode pemulihan akun.
 // Dimuat paling akhir (setelah fitur2.js). Semua data tetap lokal; antar-perangkat sungguhan butuh server.
 (()=>{
@@ -97,7 +97,7 @@ function devPage(){const d=S().dev||[],id=devId();let cu=d.find(x=>x.id==id);if(
  (ot.length?'<div class="sec">Perangkat lain</div>'+ot.map(x=>`<div class="row" style="cursor:default"><span class="ico">💻</span><span class="m"><b>${esc(x.name)}</b><span class="mu">Terakhir aktif ${new Date(x.w).toLocaleString('id-ID')}</span></span><button class="chip" onclick="devDel('${x.id}')">Keluarkan</button></div>`).join('')+'<div style="padding:12px 16px"><button class="btn g" onclick="devOut()">Keluarkan semua perangkat lain</button></div>':'<p class="mu" style="padding:8px 16px">Tidak ada perangkat lain yang tercatat.</p>')+
  `<div class="sec">Sinkronisasi chat</div><div class="row" style="cursor:default"><span class="ico">🔄</span><span class="m"><b>Antar tab & jendela</b><span class="mu" id="syl">${LSY?'Terakhir '+hm(LSY):'Aktif otomatis'}</span></span><button class="chip on" onclick="syncNow()">Sinkronkan</button></div>`+
  rw('☁️','Cadangan & pemulihan','Pindahkan chat ke perangkat lain',"sub('bak')")+
- `<div class="dif">Masuk di perangkat baru: buat cadangan di sini, buka NEXORA di perangkat baru, daftar/masuk, lalu pilih Pulihkan dari file. Sinkronisasi otomatis antar perangkat & keluar jarak jauh butuh server.</div>`,'acc')}
+ `<div class="dif">Masuk di perangkat baru: buat cadangan di sini, buka ChatHub di perangkat baru, daftar/masuk, lalu pilih Pulihkan dari file. Sinkronisasi otomatis antar perangkat & keluar jarak jauh butuh server.</div>`,'acc')}
 function devDel(id){sS({dev:(S().dev||[]).filter(x=>x.id!=id)});sub('dev');T('Perangkat dikeluarkan dari daftar')}
 
 // ================= CADANGAN TERENKRIPSI =================
@@ -112,7 +112,7 @@ async function bkBuild(withFiles){for(const n in M)M[n].forEach(m=>m.id||(m.id=r
  const files={};let tot=0,skip=0,cnt=0;if(withFiles)for(const f of fids){const b=await bGet(f);if(!b)continue;if(tot+b.size>LIM){skip++;continue}tot+=b.size;files[f]={t:b.type,d:b64(await b.arrayBuffer())};cnt++}
  return{o:{app:'nexora',v:2,at:Date.now(),data:{C,M,K},x,pers:PR(),tema:baca('nexora_tema',{}),files},skip,n:cnt}}
 function bakPage(){const last=S().bkLast;hal2('Cadangan & pemulihan',`<div class="dif">🔒 Cadangan dienkripsi di perangkatmu (AES-256) memakai kata sandi cadangan. Tidak ada data yang dikirim ke server.</div>`+
- rw('☁️','Cadangkan sekarang','Chat, kontak, story, file & pengaturan','bkStart()')+rw('♻️','Pulihkan dari file','Pilih file cadangan NEXORA','bkPick()')+tgp('Ingatkan tiap 7 hari','Pengingat muncul saat NEXORA dibuka','bkRem')+
+ rw('☁️','Cadangkan sekarang','Chat, kontak, story, file & pengaturan','bkStart()')+rw('♻️','Pulihkan dari file','Pilih file cadangan ChatHub','bkPick()')+tgp('Ingatkan tiap 7 hari','Pengingat muncul saat ChatHub dibuka','bkRem')+
  `<p class="mu" style="padding:8px 16px">${last?'Cadangan terakhir: '+new Date(last).toLocaleString('id-ID'):'Belum pernah dicadangkan.'}</p><p class="mu" style="padding:0 16px 16px">Cadangan cloud otomatis butuh server (Firebase/Supabase). Sementara itu, simpan file cadangan ke Google Drive/iCloud lewat tombol Bagikan.</p>`,'obr')}
 const needCrypto=()=>!(window.crypto&&crypto.subtle)&&(T('Enkripsi butuh HTTPS. Buka lewat alamat https://'),1);
 function bkStart(){if(lock()||needCrypto())return;sheet(`<h3>Buat cadangan</h3><p class="mu">Kata sandi ini dibutuhkan saat memulihkan. Jika lupa, cadangan tidak bisa dibuka.</p><div class="pad" style="gap:8px"><input class="fld" id="bk1" type="password" placeholder="Kata sandi cadangan (min. 6)" autocomplete="new-password"><input class="fld" id="bk2" type="password" placeholder="Ulangi kata sandi" autocomplete="new-password"><label class="chk" style="padding:4px 0"><input type="checkbox" id="bkf" checked> Sertakan file, foto & video (maks. 40 MB)</label><button class="btn" id="bkg" onclick="bkRun()">Buat cadangan</button></div>`)}
@@ -122,7 +122,7 @@ async function bkRun(){const p=$('#bk1').value;if(p.length<6)return T('Kata sand
  catch(e){sheetX();T('Gagal membuat cadangan'+(e&&e.name=='QuotaExceededError'?': memori penuh':''))}}
 const bkDone=()=>{sS({bkLast:Date.now()});T('Cadangan disimpan')};
 function bkDl(){if(!BKB)return;const a=document.createElement('a');a.href=URL.createObjectURL(BKB.blob);a.download=BKB.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);bkDone()}
-function bkShare(){if(!BKB)return;const f=new File([BKB.blob],BKB.name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Cadangan NEXORA'}).then(bkDone).catch(()=>{});else{T('Berbagi tidak didukung, file diunduh');bkDl()}}
+function bkShare(){if(!BKB)return;const f=new File([BKB.blob],BKB.name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Cadangan ChatHub'}).then(bkDone).catch(()=>{});else{T('Berbagi tidak didukung, file diunduh');bkDl()}}
 function bkPick(){if(lock()||needCrypto())return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>150e6)return T('File terlalu besar');BKT=await f.text();
  sheet(`<h3>Pulihkan cadangan</h3><p class="mu">${esc(f.name.replace(/[&"']/g,''))}</p><div class="pad" style="gap:8px"><input class="fld" id="bkp" type="password" placeholder="Kata sandi cadangan" autocomplete="off"><select class="fld" id="bkm" aria-label="Mode pemulihan"><option value="gabung">Gabungkan (tambah yang belum ada)</option><option value="ganti">Ganti semua data di akun ini</option></select><button class="btn" id="bkg" onclick="bkRestore()">Pulihkan</button></div>`)};i.click()}
 
@@ -149,7 +149,7 @@ function cleanX(x,map,have){x=x&&typeof x=='object'?x:{};const o={};
  o.stories=(Array.isArray(x.stories)?x.stories:[]).map(s=>cleanStory(s,map,have)).filter(Boolean);return o}
 async function putRaw(id,b){BC.set(id,b);const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(b,id);t.oncomplete=ok;t.onerror=no})}
 async function bkRestore(){const pw=$('#bkp').value,mode=$('#bkm').value;if(!pw)return T('Isi kata sandi cadangan');const g=$('#bkg');g.disabled=true;g.textContent='Memulihkan…';
- try{let d;try{d=await bkDec(BKT,pw)}catch(e){return T(e.message=='pw'?'Kata sandi salah atau file rusak':'Itu bukan file cadangan NEXORA')}
+ try{let d;try{d=await bkDec(BKT,pw)}catch(e){return T(e.message=='pw'?'Kata sandi salah atau file rusak':'Itu bukan file cadangan ChatHub')}
   if(!d||d.app!='nexora'||!d.data||!Array.isArray(d.data.C)||!d.data.M||typeof d.data.M!='object'||!Array.isArray(d.data.K))return T('Isi cadangan tidak valid');
   // peta id file lama -> id file baru milik akun ini
   const map={},addF=f=>{if(typeof f!='string')return;const s=f.slice(f.lastIndexOf(':')+1);if(/^[a-z0-9]{1,24}$/i.test(s))map[f]=uid+':'+s};
