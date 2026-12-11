@@ -1,0 +1,153 @@
+name: Build NEXORA APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  # GANTI dengan URL Vercel kamu (tempat folder /api ter-deploy), tanpa slash di akhir
+  API_BASE: https://nexora-khaki-six-56.vercel.app
+  APP_ID: com.nexora.app
+  APP_NAME: NEXORA
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Cek API_BASE
+        run: |
+          if echo "$API_BASE" | grep -q "GANTI"; then
+            echo "::error::Isi dulu API_BASE di build-apk.yml dengan URL Vercel kamu"; exit 1
+          fi
+
+      - name: Siapkan folder web (www)
+        env:
+          TURN_URL: ${{ secrets.TURN_URL }}
+          TURN_USER: ${{ secrets.TURN_USER }}
+          TURN_PASS: ${{ secrets.TURN_PASS }}
+        run: |
+          mkdir -p cap/www
+          cp index.html manifest.webmanifest *.js *.css icon-*.png cap/www/
+          rm -f cap/www/sw.js
+          # panggilan /api diarahkan ke server Vercel (APK tidak punya server sendiri)
+          sed -i "s#fetch(path,#fetch((window.NX_API_BASE||'')+path,#" cap/www/nxotp.js
+          echo "window.NX_API_BASE='${API_BASE}';" >> cap/www/config.js
+          grep -c "NX_API_BASE" cap/www/nxotp.js cap/www/config.js
+          # ringankan: buang Google Fonts (memblokir tampilan saat sinyal lemah)
+          sed -i '/fonts.googleapis.com/d' cap/www/index.html
+          # server TURN (opsional) supaya panggilan tersambung di jaringan seluler
+          if [ -n "$TURN_URL" ]; then
+            echo "window.NX_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'${TURN_URL}',username:'${TURN_USER}',credential:'${TURN_PASS}'}];" >> cap/www/config.js
+          fi
+
+      - name: Install Capacitor + buat project Android
+        working-directory: cap
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
+          # notifikasi hanya dipasang kalau secret GOOGLE_SERVICES_JSON ada (tanpa itu aplikasi bisa crash)
+          if [ -n "$GSJ" ]; then npm i @capacitor/push-notifications@6; fi
+          cat > capacitor.config.json <<JSON
+          {
+            "appId": "${APP_ID}",
+            "appName": "${APP_NAME}",
+            "webDir": "www",
+            "backgroundColor": "#070b1a",
+            "server": { "androidScheme": "https" },
+            "plugins": { "CapacitorHttp": { "enabled": true } }
+          }
+          JSON
+          npx cap add android
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android/app/google-services.json; fi
+          npx cap sync android
+
+      - name: Pasang ikon NEXORA
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          src = Image.open('icon-512.png').convert('RGBA')
+          res = 'cap/android/app/src/main/res'
+          for d, legacy, fg in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
+              folder = f'{res}/mipmap-{d}'
+              im = src.resize((legacy, legacy), Image.LANCZOS)
+              im.save(f'{folder}/ic_launcher.png')
+              mask = Image.new('L', (legacy, legacy), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, legacy-1, legacy-1), fill=255)
+              rnd = im.copy(); rnd.putalpha(mask)
+              rnd.save(f'{folder}/ic_launcher_round.png')
+              src.resize((fg, fg), Image.LANCZOS).save(f'{folder}/ic_launcher_foreground.png')
+          PY
+
+      - name: Splash & tema (hilangkan logo Capacitor)
+        run: |
+          python3 - <<'PY'
+          import glob
+          from PIL import Image, ImageDraw
+          icon = Image.open('icon-512.png').convert('RGBA')
+          res = 'cap/android/app/src/main/res'
+          for f in glob.glob(res + '/drawable*/splash.png'):
+              w, h = Image.open(f).size
+              s = int(min(w, h) * 0.30)
+              ic = icon.resize((s, s), Image.LANCZOS)
+              m = Image.new('L', (s, s), 0)
+              ImageDraw.Draw(m).rounded_rectangle((0, 0, s - 1, s - 1), radius=int(s * 0.22), fill=255)
+              bg = Image.new('RGBA', (w, h), (7, 11, 26, 255))
+              bg.paste(ic, ((w - s) // 2, (h - s) // 2), m)
+              bg.convert('RGB').save(f)
+          p = res + '/values/styles.xml'
+          x = open(p).read()
+          a = '<item name="android:background">@drawable/splash</item>'
+          b = '<item name="android:background">@null</item>'
+          assert a in x and b in x
+          x = x.replace(a, a + '\n        <item name="windowSplashScreenBackground">#070B1A</item>\n        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>')
+          x = x.replace(b, b + '\n        <item name="android:windowBackground">#070B1A</item>')
+          open(p, 'w').write(x)
+          PY
+
+      - name: Tambah izin (kamera, mic, panggilan)
+        working-directory: cap/android/app/src/main
+        run: |
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' AndroidManifest.xml
+          tail -12 AndroidManifest.xml
+
+      - name: Build APK + AAB (release)
+        working-directory: cap/android
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          # versi naik otomatis tiap build
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
+          SIGN=debug
+          if [ -n "$KS_PASS" ] && [ -f ../../signing/nexora.jks.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in ../../signing/nexora.jks.enc -out app/nexora.jks -pass env:KS_PASS
+            sed -i 's#^    buildTypes {#    signingConfigs {\n        release {\n            storeFile file("nexora.jks")\n            storePassword System.getenv("KS_PASS")\n            keyAlias "nexora"\n            keyPassword System.getenv("KS_PASS")\n        }\n    }\n    buildTypes {#' app/build.gradle
+            SIGN=release
+          else
+            echo "::warning::Keystore belum ada, memakai kunci debug (update bisa gagal menimpa APK lama)"
+          fi
+          sed -i "s#minifyEnabled false#minifyEnabled false\n            signingConfig signingConfigs.$SIGN#" app/build.gradle
+          grep -n "signingConfig\|versionCode\|versionName" app/build.gradle
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-apk
+          path: |
+            cap/android/app/build/outputs/apk/release/app-release.apk
+            cap/android/app/build/outputs/bundle/release/app-release.aab
