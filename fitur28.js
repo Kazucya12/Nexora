@@ -1,4 +1,4 @@
-// ChatHub fitur28: pop up pesan ala liquid glass + notifikasi sistem dengan tombol Balas / Tandai Sudah Dibaca.
+// NEXORA fitur28: pop up pesan ala liquid glass + notifikasi sistem dengan tombol Balas / Tandai Sudah Dibaca.
 (()=>{
 const O=()=>({pop:1,isi:1,...(S().nf28||{})}),set=o=>sS({nf28:{...O(),...o}});
 const teks=h=>{const t=document.createElement('template');t.innerHTML=String(h||'');return t.content.textContent};
@@ -27,7 +27,7 @@ function popup(n,isi){if(!wadah){wadah=document.createElement('div');wadah.id='p
  [...wadah.children].filter(e=>e.dataset.n==n).forEach(e=>{clearTimeout(e._t);e.remove()});
  while(wadah.children.length>1)wadah.lastChild.remove();
  const e=document.createElement('div');e.className='pc28';e.dataset.n=n;
- e.innerHTML=`<div class="ph28" role="button" tabindex="0"><span class="pi28"><img src="icon-192.png" alt=""><sup></sup></span><span class="pm28"><span class="pa28"><b>ChatHub</b><i aria-label="Terverifikasi">✔</i><small>sekarang</small></span><strong></strong><span class="pt28"></span></span><span class="pg28">›</span></div>
+ e.innerHTML=`<div class="ph28" role="button" tabindex="0"><span class="pi28"><img src="icon-192.png" alt=""><sup></sup></span><span class="pm28"><span class="pa28"><b>NEXORA</b><i aria-label="Terverifikasi">✔</i><small>sekarang</small></span><strong></strong><span class="pt28"></span></span><span class="pg28">›</span></div>
  <div class="pb28"><button class="br28">💬 Balas</button><button class="rd28">🔕 Tandai Sudah Dibaca</button></div>
  <div class="pr28" hidden><input placeholder="Ketik balasan…" maxlength="1000" aria-label="Balasan"><button aria-label="Kirim">➤</button></div>`;
  const q=s=>e.querySelector(s);q('strong').textContent=n;q('.pt28').textContent=isi;q('sup').textContent=hitung[n]||1;
