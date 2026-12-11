@@ -1,4 +1,4 @@
-// NEXORA: Masuk (username/email + password), Daftar & Lupa password (kode verifikasi lewat email)
+// ChatHub: Masuk (username/email + password), Daftar & Lupa password (kode verifikasi lewat email)
 (()=>{
 if(!window.NX_SERVER||!NX_SERVER.url)return;
 let cl=null,mail='',tm=null,pend=null,lastId='';
@@ -40,7 +40,7 @@ const wire=()=>{box.querySelectorAll('.eye13').forEach(e=>e.onclick=()=>{const i
 
 // ---------- Masuk ----------
 function login(){stop();pend=null;slide(-1);
- box.innerHTML=tabs('login')+`<h2>Masuk ke NEXORA</h2><p class="mu">Masuk dengan username atau email.</p>
+ box.innerHTML=tabs('login')+`<h2>Masuk ke ChatHub</h2><p class="mu">Masuk dengan username atau email.</p>
 ${fld('i13','Username atau email','user','placeholder="nama_kamu" autocapitalize="none" autocomplete="username"')}
 ${pw('p13','Password','Masukkan password','current-password')}
 <button type="button" class="link13" id="f13">Lupa password?</button>
@@ -59,7 +59,7 @@ async function doLogin(){const id=val('i13').toLowerCase(),pass=$('#p13').value,
 
 // ---------- Daftar ----------
 function register(){stop();pend=null;slide(1);
- box.innerHTML=tabs('register')+`<h2>Buat akun NEXORA</h2><p class="mu">Kode verifikasi akan dikirim ke emailmu.</p>
+ box.innerHTML=tabs('register')+`<h2>Buat akun ChatHub</h2><p class="mu">Kode verifikasi akan dikirim ke emailmu.</p>
 ${fld('m13','Email','mail','type="email" placeholder="kamu@email.com" autocomplete="email" autocapitalize="none"')}
 ${fld('u13','Username','user','placeholder="huruf kecil, angka, _" autocapitalize="none" maxlength="20" autocomplete="off"')}
 <p class="us13" id="us13"></p>
