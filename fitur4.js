@@ -131,20 +131,44 @@ setInterval(()=>{if(document.documentElement.classList.contains('aura-ring')&&!a
 
 // ================= 4. PAPAN BERSAMA =================
 const BCOL=['i','#ff5c7a','#ffb02e','#37d67a','#4da3ff','#a06bff'],BWD=[5,10,22],NCOL=['#ffe27a','#ffb3c7','#b5f0c2','#b3d9ff'],GW=1000,GH=1250,HEX=/^#[0-9a-f]{6}$/i;
-let BD=null,BT='p',BCI=0,BSI=1,BDR=null,NEDC=0;
+let BD=null,BP=null,BT='p',BCI=0,BSI=1,BDR=null,NEDC=0;
 const dark=()=>document.documentElement.dataset.theme!='light',ink=()=>dark()?'#eef1ff':'#111936',bgc=()=>dark()?'#0d1328':'#f6f8ff';
-function bdClean(b){b=b&&typeof b=='object'?b:{};const s=(Array.isArray(b.s)?b.s:[]).slice(0,500).map(t=>{if(!t||!Array.isArray(t.p))return null;const c=t.c=='i'||t.c=='e'||HEX.test(t.c)?t.c:'i',p=t.p.slice(0,4000).map(v=>Math.round(num(v,0,GH,0)));if(p.length<2)return null;if(p.length%2)p.pop();return{c,w:num(t.w,2,60,10),p}}).filter(Boolean);
+function bdClean(b){b=b&&typeof b=='object'?b:{};const s=(Array.isArray(b.s)?b.s:[]).slice(0,500).map(t=>{if(!t||!Array.isArray(t.p))return null;const c=t.c=='i'||t.c=='e'||HEX.test(t.c)?t.c:'i',p=t.p.slice(0,4000).map(v=>Math.round(num(v,0,GH,0)));if(p.length<2)return null;if(p.length%2)p.pop();return{i:IDOK.test(String(t.i))?String(t.i):rid(),c,w:num(t.w,2,60,10),p}}).filter(Boolean);
  const n=(Array.isArray(b.n)?b.n:[]).slice(0,30).map(t=>t&&typeof t=='object'?{id:IDOK.test(String(t.id))?String(t.id):rid(),x:Math.round(num(t.x,0,720,100)),y:Math.round(num(t.y,0,1100,100)),c:NCOL.includes(t.c)?t.c:NCOL[0],t:String(t.t||'').slice(0,140)}:null).filter(Boolean);return{s,n}}
 const bdGet=n=>bdClean((S().bd||{})['c:'+n]);
-function bdSave(){sS({bd:{...(S().bd||{}),['c:'+cur]:BD}});boardBar()}
-function boardOpen(){if(!cur||blk(cur))return;BD=bdGet(cur);BT='p';const e=ov('bd');e.classList.add('on');
+function bdSave(){sS({bd:{...(S().bd||{}),['c:'+cur]:BD}});bdDiff();boardBar()}
+// ---- sinkron online: selisih papan dikirim sebagai event kecil, event lawan diterapkan ke papan
+const cl=o=>JSON.parse(JSON.stringify(o));
+function bdDiff(){const A=BP;if(A&&BD&&gOn()&&window.bdSend){const B=BD;
+  if((A.s.length||A.n.length)&&!B.s.length&&!B.n.length)bdSend({bd:'c'});
+  else{const ids=new Set(B.s.map(t=>t.i)),pid=new Set(A.s.map(t=>t.i)),nid=new Set(B.n.map(t=>t.id));
+   A.s.forEach(t=>{if(!ids.has(t.i))bdSend({bd:'u',i:t.i})});
+   B.s.forEach(t=>{if(!pid.has(t.i))bdSend({bd:'s',s:t})});
+   A.n.forEach(t=>{if(!nid.has(t.id))bdSend({bd:'d',i:t.id})});
+   B.n.forEach(t=>{const o=A.n.find(q=>q.id==t.id);if(!o||JSON.stringify(o)!=JSON.stringify(t))bdSend({bd:'n',n:t})})}}
+ if(BD)BP=cl(BD)}
+function bdApply(b,m,x){
+ if(m=='s'){if(b.s.length>=500||b.s.some(t=>t.i==x.i))return;b.s.push(x)}
+ else if(m=='u')b.s=b.s.filter(t=>t.i!=x)
+ else if(m=='c'){b.s=[];b.n=[]}
+ else if(m=='n'){const k=b.n.findIndex(t=>t.id==x.id);if(k>=0)b.n[k]=x;else if(b.n.length<30)b.n.push(x)}
+ else if(m=='d')b.n=b.n.filter(t=>t.id!=x)}
+window.bdRecv=(n,pm,out)=>{const m=pm.bd,live=!!(BD&&BP&&cur==n&&$('#bd.on'));if(out&&live)return;let x=null;
+ if(m=='s'){if(!pm.s||!IDOK.test(String(pm.s.i)))return;x=bdClean({s:[pm.s]}).s[0];if(!x)return}
+ else if(m=='n'){if(!pm.n||!IDOK.test(String(pm.n.id)))return;x=bdClean({n:[pm.n]}).n[0];if(!x)return}
+ else if(m=='u'||m=='d'){if(!IDOK.test(String(pm.i)))return;x=String(pm.i)}
+ else if(m!='c')return;
+ if(live){bdApply(BD,m,x);bdApply(BP,m,x&&typeof x=='object'?cl(x):x);bdPaint();bdNotes()}
+ else{const b=bdGet(n);bdApply(b,m,x);sS({bd:{...(S().bd||{}),['c:'+n]:b}})}
+ if(cur==n)boardBar()};
+function boardOpen(){if(!cur||blk(cur))return;BD=bdGet(cur);BP=cl(BD);BT='p';const e=ov('bd');e.classList.add('on');
  e.innerHTML=`<div class="top"><button class="ib" aria-label="Tutup papan" onclick="boardClose()">←</button><h3 style="min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">🧩 Papan · ${esc(cur)}</h3><button class="ib" aria-label="Kirim papan ke chat" onclick="boardSend()">📤</button></div>
  <div class="bdw" id="bdw"><div id="bds"><canvas id="bdc" aria-label="Kanvas gambar"></canvas></div></div>
- <div class="mu" style="text-align:center;font-size:11px;padding:4px 10px;background:var(--bg2)">Tersimpan di perangkat ini · kolaborasi langsung butuh server</div>
+ <div class="mu" style="text-align:center;font-size:11px;padding:4px 10px;background:var(--bg2)">${gOn()?'Papan tersinkron langsung dengan lawan chat ini':'Tersimpan di perangkat ini · kolaborasi langsung butuh server'}</div>
  <div class="bdt" id="bdt"></div>`;
  const c=$('#bdc');c.onpointerdown=bdDown;c.onpointermove=bdMove;c.onpointerup=c.onpointercancel=bdUp;
  bdTools();bdFit();bdNotes()}
-function boardClose(){const e=$('#bd');if(e){e.classList.remove('on');e.innerHTML=''}BD=null;BDR=null;boardBar()}
+function boardClose(){const e=$('#bd');if(e){e.classList.remove('on');e.innerHTML=''}BD=null;BP=null;BDR=null;boardBar()}
 function bdTools(){const t=$('#bdt');if(!t)return;
  t.innerHTML=`<button class="ib${BT=='p'?' on':''}" aria-label="Pensil" onclick="bdTool('p')">✏️</button><button class="ib${BT=='e'?' on':''}" aria-label="Penghapus" onclick="bdTool('e')">🧽</button><span class="sep"></span>`+
  BCOL.map((c,i)=>`<button class="cl${i==BCI&&BT=='p'?' on':''}" aria-label="Warna ${i+1}" style="background:${c=='i'?ink():c}" onclick="bdCol(${i})"></button>`).join('')+'<span class="sep"></span>'+
@@ -163,7 +187,7 @@ function bdDown(e){if(!BD||e.button>0)return;e.preventDefault();try{e.currentTar
  const p=bdPt(e);BDR={c:BT=='e'?'e':BCOL[BCI],w:BWD[BSI]*(BT=='e'?2.4:1),p:[p[0],p[1]]};const c=e.currentTarget;bdStroke(c.getContext('2d'),BDR,c.width/GW)}
 function bdMove(e){if(!BDR)return;e.preventDefault();const p=bdPt(e),a=BDR.p,n=a.length;if(Math.hypot(p[0]-a[n-2],p[1]-a[n-1])<3||n>=4000)return;a.push(p[0],p[1]);const c=e.currentTarget;bdStroke(c.getContext('2d'),BDR,c.width/GW,n-2)}
 function bdUp(){if(!BDR)return;const s=BDR;BDR=null;if(!BD)return;const pts=BD.s.reduce((t,x)=>t+x.p.length,0)+s.p.length;
- if(BD.s.length>=500||pts>40000){T('Papan penuh, hapus sebagian coretan dulu');bdPaint();return}BD.s.push(s);bdSave()}
+ if(BD.s.length>=500||pts>40000){T('Papan penuh, hapus sebagian coretan dulu');bdPaint();return}s.i=rid();BD.s.push(s);bdSave()}
 function bdUndo(){if(!BD||!BD.s.length)return T('Tidak ada coretan');BD.s.pop();bdPaint();bdSave()}
 function bdClear(b){if(!BD)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='❓';T('Ketuk lagi untuk membersihkan papan');setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='🗑️'}},3000);return}BD.s=[];BD.n=[];bdPaint();bdNotes();bdSave();bdTools()}
 function bdNotes(){const s=$('#bds');if(!s||!BD)return;s.querySelectorAll('.nt').forEach(e=>e.remove());BD.n.forEach(n=>{const el=document.createElement('div');el.className='nt';el.textContent=n.t||'…';el.style.cssText=`left:${n.x/10}%;top:${n.y/12.5}%;background:${n.c}`;el.setAttribute('role','button');el.setAttribute('aria-label','Catatan');el.onpointerdown=e=>ntDown(e,n,el);s.appendChild(el)})}
