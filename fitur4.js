@@ -17,7 +17,7 @@ window.bub=m=>{if(!m||m.sys||m.del||!(m.cap||m.gm||m.stk))return bub1(m);
  else if(m.gm&&IDOK.test(String(m.id))){const g=gClean(m.gm);if(!g)return bub1({...m,gm:undefined});c=gHtml(m,g);cls='gmb'}
  else if(typeof m.stk=='string'&&IMGR.test(m.stk)){c=`<img class="stk" alt="Stiker" src="${m.stk}">`;cls='stkb'}
  else return bub1({...m,cap:undefined,gm:undefined,stk:undefined});
- return bub1({...m,x:PH}).replace(PH,()=>c).replace('class="b ','class="b '+cls+' ')};
+ return bub1({...m,x:(m.gn||'')+PH}).replace(PH,()=>c).replace('class="b ','class="b '+cls+' ')};
 
 const mact1=window.mact;
 window.mact=(ev,id)=>{const m=fm(id);if(!m||m.sys||m.del||!(m.cap||m.gm||m.stk)||selmode())return mact1(ev,id);
