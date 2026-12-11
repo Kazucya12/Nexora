@@ -1,0 +1,68 @@
+/* ===== Beranda: hanya chat ===== */
+#app #p0 .hs,#app #p0 .top [aria-label="Kamera"],#app #nxcari{display:none!important}
+#app #p0 .srch{width:calc(100% - 28px);margin:2px 14px 10px;height:46px;border-radius:99px;padding:0 20px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--bd);box-shadow:0 8px 24px #0004,inset 0 1px 0 #ffffff14;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html[data-theme="light"] #app #p0 .srch{box-shadow:0 6px 20px #1b2a5a1c}
+#app #fab{width:58px;height:58px;border-radius:21px;display:grid;place-items:center;border:1px solid #ffffff3d}
+#app #fab[hidden]{display:none}
+#fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Ruang obrolan ===== */
+#app #ms .b{border-radius:20px;padding:9px 14px;line-height:1.42;box-shadow:none}
+#app #ms .b:not(.me){border-bottom-left-radius:6px}
+#app #ms .b.me{border-bottom-right-radius:6px;background:linear-gradient(165deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac));color:#fff;border-color:transparent}
+#app #ms .b.baru{animation:msg-in .32s cubic-bezier(.2,.9,.3,1.25) both;transform-origin:left bottom}
+#app #ms .b.me.baru{animation-name:msg-out;transform-origin:right bottom}
+@keyframes msg-in{from{opacity:0;transform:translate(-14px,10px) scale(.86)}}
+@keyframes msg-out{from{opacity:0;transform:translateY(26px) scale(.86)}}
+.typing{align-self:flex-start;flex:none;display:flex;gap:4px;padding:13px 15px;border-radius:20px;border-bottom-left-radius:6px;background:var(--card);margin:2px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mu);animation:ty26 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes ty26{30%{transform:translateY(-4px);opacity:.45}}
+
+/* kolom ketik */
+#app #chat .inp{align-items:center;gap:4px;padding:6px 8px}
+#app #chat .inp [aria-label="Lampiran"]{width:40px;height:40px;flex:none;border-radius:50%;background:var(--in);font-size:0;display:grid;place-items:center}
+#app #chat .inp [aria-label="Lampiran"] svg{display:none}
+#app #chat .inp [aria-label="Lampiran"]::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--plus);mask:var(--plus)}
+#app #chat .inp{--plus:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M8 1h2v7h7v2h-7v7H8v-7H1V8h7z"/></svg>')}
+#app #chat #mi{min-width:0;flex:1;height:42px;border-radius:99px;box-shadow:none}
+
+/* menu pesan ala iOS */
+#app #sheet.ctx .sbk{background:#0008;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#app #sheet.ctx .sbox{top:0;bottom:0;max-height:none;height:100%;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:20px 16px;pointer-events:none;overflow-y:auto}
+#sheet.ctx .sbox::before,#sheet.ctx .sbox::after{display:none}
+#sheet.ctx .sbox>*{pointer-events:auto;flex:none;animation:pop26 .25s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop26{from{opacity:0;transform:scale(.85)}}
+#app #sheet.ctx .rxr{background:var(--card);border-radius:99px;padding:6px 10px;border:1px solid var(--bd);width:auto}
+#app #sheet.ctx .cprev{max-width:82%;max-height:28vh;overflow:hidden;margin:0;padding:10px 14px;border-radius:20px;background:var(--card);pointer-events:none}
+#app #sheet.ctx .cprev.me{background:var(--ac);color:#fff}
+.cprev img,.cprev video{max-width:100%;max-height:22vh;border-radius:12px}
+.cmenu26{width:min(264px,100%);border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--bd);box-shadow:0 20px 50px #0006}
+#app #sheet.ctx .cmenu26 .row{flex-direction:row-reverse;width:100%;min-height:46px;padding:10px 16px;gap:12px;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:none;margin:0}
+#app #sheet.ctx .cmenu26 .row:last-child{border-bottom:0}
+#app #sheet.ctx .cmenu26 .row:active{background:var(--in)}
+#app #sheet.ctx .cmenu26 .row .ico{width:22px;height:22px;background:none;font-size:17px}
+#app #sheet.ctx .cmenu26 .row b{font-weight:500;font-size:15px}
+#app #sheet.ctx .cmenu26 .row .m{text-align:left}
+
+/* media layar penuh */
+#app #lbx{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:#000;z-index:30;animation:pop26 .2s both}
+#app #lbx img,#app #lbx video{width:100%;height:100%;object-fit:contain;max-height:100dvh}
+
+html.kb #app{height:var(--vvh)!important;max-height:var(--vvh)!important}
+
+/* ===== Pengaturan: kelompok ala iOS ===== */
+#app #p3.vset .body>.row{width:calc(100% - 24px);margin:0 12px;background:var(--card);border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:11px 14px}
+#app #p3.vset .body>.sec+.row{border-radius:16px 16px 0 0}
+#app #p3.vset .body>.row:has(+.sec),#app #p3.vset .body>.row:has(+[data-hide]),#app #p3.vset .body>.row:has(+#out26){border-bottom:0;border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+#app #p3.vset .body>.sec+.row:has(+.sec),#app #p3.vset .body>.sec+.row:has(+[data-hide]),#app #p3.vset .body>.sec+.row:has(+#out26){border-radius:16px}
+#temaq{margin:12px 12px 0;padding:12px;border-radius:16px;background:var(--card)}
+#temaq[hidden]{display:none}
+.seg26{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--in)}
+.seg26 button{flex:1;border:0;border-radius:10px;background:none;color:var(--tx);font:inherit;font-size:13px;font-weight:600;padding:8px}
+.seg26 button.on{background:var(--ac);color:#fff}
+.ac26{display:flex;justify-content:space-between;padding:12px 6px 0}
+.ac26 button{width:30px;height:30px;border-radius:50%;border:0}
+.ac26 button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tx)}
+.out26{display:block;width:calc(100% - 24px);margin:18px 12px 0;padding:14px;border:0;border-radius:16px;background:var(--card);color:#ff4d6a;font:inherit;font-weight:700}
+#app #p3.vpro .body>.out26{display:none!important}
