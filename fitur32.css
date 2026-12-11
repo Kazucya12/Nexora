@@ -1,5 +1,7 @@
 /* ===== Profil bergaya Instagram ===== */
 #app #main #p3.vpro .body>#pro32{display:block!important}
+/* profil lama (kartu avatar, Aura, Media) digantikan #pro32 — jangan tampil dobel */
+#app #p3.vpro .body>.card,#app #p3.vpro .body>#pro25{display:none!important}
 #app #p3.vset .body>#pro32{display:none!important}
 #pro32 button,#p3.vpro .top button{font:inherit;color:var(--tx);background:none;border:0}
 #pro32 svg,#p3.vpro .top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
