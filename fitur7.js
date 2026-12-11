@@ -1,11 +1,11 @@
-// ChatHub fitur7 — Komunitas, Saluran, Verifikasi akun, Status aktivitas, Anti-spam, Layar privasi.
+// NEXORA fitur7 — Komunitas, Saluran, Verifikasi akun, Status aktivitas, Anti-spam, Layar privasi.
 // Dimuat setelah fitur6.js. Data lokal; komunitas/saluran bersama antar pengguna butuh server.
 (()=>{
 'use strict';
 const OK='<span class="vb" title="Terverifikasi">✔</span>',ID=/^[a-z0-9]{1,16}$/i,RE=['👍','❤️','🔥'],
  D=()=>{const d=S().cm||{};return{c:d.c||[],f:d.f||{},p:d.p||{},r:d.r||{},v:d.v||'',a:d.a!==0,s:d.s?1:0}},sv=o=>sS({cm:{...D(),...o}}),
  // data bawaan (demo)
- SEED_C=[{id:'nexora',n:'Komunitas ChatHub',cat:[['Info',['pengumuman']],['Obrolan',['umum','tanya-jawab']]]},{id:'kreator',n:'Kreator Indonesia',cat:[['Ruang',['berbagi-karya','kolaborasi']]]}],
+ SEED_C=[{id:'nexora',n:'Komunitas NEXORA',cat:[['Info',['pengumuman']],['Obrolan',['umum','tanya-jawab']]]},{id:'kreator',n:'Kreator Indonesia',cat:[['Ruang',['berbagi-karya','kolaborasi']]]}],
  SEED_S=[{id:'official',n:'ChatHub Official',v:1,d:'Kabar & pembaruan resmi ChatHub',own:0,p:['Selamat datang di ChatHub! 🎉','Fitur baru: polling, terjemahan otomatis & pengingat pesan.']},{id:'tips',n:'Tips ChatHub',v:1,d:'Trik memakai ChatHub',own:0,p:['Ketuk lama pesan untuk menerjemahkan atau memasang pengingat.']}],
  allC=()=>[...SEED_C,...D().c.filter(c=>c.own)],allS=()=>[...SEED_S,...D().c.filter(c=>c.sal)],
  hal=(t,b)=>hal2(t,b);
