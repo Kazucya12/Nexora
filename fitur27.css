@@ -1,0 +1,64 @@
+/* ===== Animasi halus ===== */
+:root{--e27:cubic-bezier(.22,.9,.3,1)}
+
+/* pindah tab */
+.tin-r{animation:tr27 .34s var(--e27) backwards}
+.tin-l{animation:tl27 .34s var(--e27) backwards}
+@keyframes tr27{from{opacity:0;transform:translateX(34px)}}
+@keyframes tl27{from{opacity:0;transform:translateX(-34px)}}
+.tin .body>*,.tin #cl>*,.tin .tl>*,.tin #klist>*{animation:up27 .36s var(--e27) backwards}
+.tin :is(.body,#cl,.tl,#klist)>:nth-child(2){animation-delay:.035s}
+.tin :is(.body,#cl,.tl,#klist)>:nth-child(3){animation-delay:.07s}
+.tin :is(.body,#cl,.tl,#klist)>:nth-child(4){animation-delay:.105s}
+.tin :is(.body,#cl,.tl,#klist)>:nth-child(5){animation-delay:.14s}
+.tin :is(.body,#cl,.tl,#klist)>:nth-child(6){animation-delay:.175s}
+.tin :is(.body,#cl,.tl,#klist)>:nth-child(n+7){animation-delay:.21s}
+@keyframes up27{from{opacity:0;translate:0 14px}}
+#nav .pop27 span{animation:pop27 .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop27{40%{scale:1.25}}
+
+/* tombol terasa ditekan */
+:where(#app button){transition:scale .16s var(--e27),background-color .2s,color .2s,border-color .2s,box-shadow .2s,opacity .2s}
+#app button:active:not(:disabled){scale:.95}
+#app .row:active,#app .kcard:active{scale:.985}
+
+/* halaman detail: geser masuk & keluar */
+#app #sub{animation:none;opacity:0;transform:translateX(100%);transition:transform .34s var(--e27),opacity .28s,display .34s allow-discrete}
+#app #sub.on{opacity:1;transform:none}
+@starting-style{#app #sub.on{opacity:0;transform:translateX(100%)}}
+@media(max-width:759px){
+ #app #chat{animation:none;opacity:0;transform:translateX(100%);transition:transform .34s var(--e27),opacity .28s,display .34s allow-discrete}
+ #app #chat.on{opacity:1;transform:none}
+ @starting-style{#app #chat.on{opacity:0;transform:translateX(100%)}}
+}
+
+/* lembar bawah */
+#app #sheet{transition:display .3s allow-discrete}
+#app #sheet .sbk{opacity:0;transition:opacity .28s}
+#app #sheet.on .sbk{opacity:1}
+@starting-style{#app #sheet.on .sbk{opacity:0}}
+#app #sheet:not(.ctx):not(.dock) .sbox{animation:none;translate:0 105%;transition:translate .34s var(--e27)}
+#app #sheet.on:not(.ctx):not(.dock) .sbox{translate:0 0}
+@starting-style{#app #sheet.on:not(.ctx):not(.dock) .sbox{translate:0 105%}}
+
+/* story, panggilan, kunci */
+#app #story{opacity:0;scale:.92;transition:opacity .24s,scale .3s var(--e27),display .3s allow-discrete}
+#app #story.on{animation:none;opacity:1;scale:1}
+@starting-style{#app #story.on{opacity:0;scale:.92}}
+#app #call{opacity:0;translate:0 60px;transition:opacity .26s,translate .34s var(--e27),display .34s allow-discrete}
+#app #call.on{animation:none;opacity:1;translate:0 0}
+@starting-style{#app #call.on{opacity:0;translate:0 60px}}
+
+/* sakelar, chip, kartu, notifikasi */
+#app .tg,#app .tg::after,#app .tg::before{transition:all .26s cubic-bezier(.3,1.4,.5,1)}
+#app .chip{transition:background-color .22s,color .22s,border-color .22s,scale .16s}
+#app .chip.on{animation:chip27 .28s var(--e27)}
+@keyframes chip27{from{scale:.9}}
+#toast{transition:opacity .25s,translate .35s cubic-bezier(.3,1.4,.5,1)!important;translate:0 14px}
+#toast.on,#toast.show{translate:0 0}
+.pm,.kfab,#fab,.cmenu26 .row{transition:scale .16s,translate .25s var(--e27),opacity .2s}
+.kfab{animation:zoom27 .35s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes zoom27{from{scale:.5;opacity:0}}
+.pm{animation:zoom27 .3s var(--e27) backwards}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important;transition-delay:0s!important}}
