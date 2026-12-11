@@ -37,9 +37,9 @@ paket stiker pribadi belum ikut dicadangkan.
 5. Pengingat pesan - ketuk pesan > Ingatkan saya (10 mnt / 1 jam / 3 jam / besok 08:00 / pilih waktu). Muncul kartu + notifikasi browser selama aplikasi terbuka.
 
 
-=== FITUR 15 (fitur15.js) + schema.sql: PANGGILAN SUNGGUHAN ===
+=== FITUR 15 (fitur15.js) + schema_panggilan.sql: PANGGILAN SUNGGUHAN ===
 Panggilan suara/video/grup sekarang memakai WebRTC antar pengguna online (bukan simulasi).
-Setup (sekali): jalankan schema.sql di Supabase > SQL Editor (membuat tabel `signals` + RLS + realtime).
+Setup (sekali): jalankan schema_panggilan.sql di Supabase > SQL Editor (membuat tabel `signals` + RLS + realtime).
 Lawan bicara harus kontak online (punya akun) dan sedang membuka aplikasi. Tanpa itu: "Kontak ini belum terhubung online".
 TURN (opsional tapi disarankan, ~sebagian jaringan seluler/kantor tidak bisa tersambung dengan STUN saja):
   tambahkan di config.js:  window.NX_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'turn:HOST:3478',username:'U',credential:'P'}];
@@ -49,3 +49,30 @@ Masih simulasi (belum dikerjakan): Story (penonton), Polling, Mini game, Kapsul 
 === FITUR 16 (fitur16.js): KONTAK = PENGGUNA ONLINE ===
 Setelah login email, tombol "Cari pengguna" (✏️ / Buat baru) menampilkan semua pengguna terdaftar + pencarian username. Ketuk untuk langsung chat.
 Menu "Akun online" dan "Tambah teman online" tidak dipakai lagi (login sudah satu pintu lewat fitur13).
+
+
+=== FITUR 17-31 (ringkasan) ===
+fitur17  Story online (Supabase: stories, story_views, bucket `stories`).
+fitur18  Penyempurnaan sinkron online.
+fitur19  Grup chat online (groups, group_members, group_messages).
+fitur20  Komunitas, Saluran & verifikasi online (spaces, space_members, space_posts, verify_requests).
+fitur21-28 Penyempurnaan UI/UX (gaya iOS, animasi tab, notifikasi, pengaturan).
+fitur29  Balasan story membawa thumbnail story ke pesan.
+fitur30  Mode APK: tombol kembali, banner offline, mode ringan, menyembunyikan fitur yang belum online (daftar HIDE).
+fitur31  Notifikasi saat aplikasi tertutup (FCM) - aktif hanya di APK yang dibuild dengan google-services.json.
+Login: email + OTP lewat /api (send-code, verify-code, login, check-username), kode dikirim via Gmail (nodemailer).
+
+=== SETUP DEPLOY ===
+1. Supabase: jalankan semua file SQL (schema, panggilan, story, grup, komunitas, otp_log, push_tokens) + buat bucket `media` & `stories`.
+2. Vercel: deploy folder ini; isi env var sesuai .env.example. Folder /api otomatis jadi serverless function.
+3. config.js: isi window.NX_SERVER (url + publishable key). Opsional: window.NX_ICE (TURN) untuk panggilan di jaringan seluler.
+4. Push (opsional): endpoint push.js harus berada di /api/push.js, lalu buat Supabase Database Webhook (tabel messages, INSERT)
+   dengan header x-push-secret = PUSH_SECRET.
+5. APK: .github/workflows/build-apk.yml (isi API_BASE dengan URL Vercel). Jalankan make-keystore.yml SEKALI (butuh secret KEYSTORE_PASS)
+   supaya update APK bisa menimpa versi lama. Secret opsional: GOOGLE_SERVICES_JSON, TURN_URL, TURN_USER, TURN_PASS.
+6. Setiap menambah file JS/CSS baru: daftarkan di sw.js (daftar F) dan naikkan versi cache V.
+
+=== STATUS FITUR ===
+Masih lokal / simulasi (belum online): Polling, Papan Bersama, Mini game (disembunyikan di APK lewat fitur30 HIDE),
+Kapsul Waktu, paket stiker pribadi (belum ikut cadangan), enkripsi ujung-ke-ujung.
+Belum ada: dering panggilan saat aplikasi tertutup, berbagi layar di panggilan suara.
