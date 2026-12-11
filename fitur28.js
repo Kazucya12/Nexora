@@ -63,7 +63,12 @@ setInterval(()=>{const a=guest?'tamu':uid;if(!a){akun=null;wadah&&(wadah.innerHT
   if(!tenang&&baru.length&&baru.length<6){if(baru.length>1)hitung[n]=(hitung[n]||0)+baru.length-1;masuk(n,baru[baru.length-1])}}},700);
 
 // ---------- pengaturan ----------
-const izin=async()=>{if(!('Notification'in window))return T('Perangkat ini tidak mendukung notifikasi');const p=await Notification.requestPermission();T(p=='granted'?'Notifikasi diizinkan':'Izin ditolak. Ubah di pengaturan browser.');sub('not')};
+const NP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
+const izin=async()=>{const P=NP();
+ if(P){try{const c=await P.checkPermissions(),r=c.receive==='granted'?c:await P.requestPermissions();
+  if(r.receive==='granted'){await P.register();try{localStorage.nxPushOk=1}catch(e){}T('Notifikasi diizinkan')}
+  else T('Izin ditolak. Buka Pengaturan HP > Aplikasi > NEXORA > Notifikasi')}catch(e){T('Gagal meminta izin notifikasi')}return sub('not')}
+ if(!('Notification'in window))return T(window.Capacitor?'APK ini dibuild tanpa Firebase (google-services.json), notifikasi belum tersedia':'Perangkat ini tidak mendukung notifikasi');const p=await Notification.requestPermission();T(p=='granted'?'Notifikasi diizinkan':'Izin ditolak. Ubah di pengaturan browser.');sub('not')};
 window.nfIzin=izin;
 window.nfTog=k=>{set({[k]:O()[k]?0:1});sub('not')};
 window.nfCoba=()=>{const n=Object.keys(M).find(x=>x!='Catatan Saya')||'ChatHub';hitung[n]=1;popup(n,'Kita ketemu nanti ya? 😊');
@@ -71,5 +76,5 @@ window.nfCoba=()=>{const n=Object.keys(M).find(x=>x!='Catatan Saya')||'ChatHub';
 const su=window.sub;window.sub=k=>{su(k);const b=$('#sub.on .body');if(k!='not'||!b)return;const o=O();
  const sak=(t,d,k)=>`<div class="row" style="cursor:default"><span class="m"><b>${t}</b><span class="mu">${d}</span></span><button class="tg ${o[k]?'on':''}" role="switch" aria-checked="${!!o[k]}" aria-label="${t}" onclick="nfTog('${k}')"></button></div>`;
  b.innerHTML='<div class="sec">Pesan masuk</div>'+sak('Pop up di aplikasi','Kartu di atas layar dengan tombol balas','pop')+sak('Tampilkan isi pesan','Matikan agar hanya tertulis “Pesan baru”','isi')
-  +'<div class="sec">Notifikasi HP</div>'+rw('🔔','Izin notifikasi',bolehNotif()?'Sudah diizinkan':'Ketuk untuk mengizinkan','nfIzin()')+rw('🧪','Coba pop up & notifikasi','Lihat contohnya','nfCoba()')};
+  +'<div class="sec">Notifikasi HP</div>'+rw('🔔','Izin notifikasi',(bolehNotif()||(()=>{try{return NP()&&localStorage.nxPushOk}catch(e){}})())?'Sudah diizinkan':'Ketuk untuk mengizinkan','nfIzin()')+rw('🧪','Coba pop up & notifikasi','Lihat contohnya','nfCoba()')};
 })();
