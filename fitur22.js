@@ -12,3 +12,14 @@ const r=document.documentElement,sync=()=>{const l=r.dataset.theme=='light';b.te
 b.onclick=()=>tema({t:r.dataset.theme=='light'?'dark':'light'});
 new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']});sync();
 })();
+// beranda: tombol cari, story horizontal (cermin tab Status), indikator online
+(()=>{
+const main=$('#main'),chat=$('#chat');
+function home(){const t=$('#p0 .top'),body=$('#p0 .body'),cam=$('#p0 [aria-label="Kamera"]');
+ if(t&&cam&&!$('#nxcari'))cam.insertAdjacentHTML('beforebegin','<button class="ib n11" id="nxcari" aria-label="Cari obrolan"><svg class="li" viewBox="0 0 24 24"><path d="M4 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0M15 15l6 6"/></svg></button>'),$('#nxcari').onclick=()=>$('#q').focus();
+ const src=$('#p4 .stories');if(!body||!src)return;let h=$('#p0 .hs');
+ if(!h){h=document.createElement('div');h.className='stories hs';h.setAttribute('data-noswipe','');body.prepend(h)}
+ if(h.dataset.src!==src.innerHTML){h.dataset.src=src.innerHTML;h.innerHTML=src.innerHTML}}
+new MutationObserver(home).observe(main,{childList:true,subtree:true});home();
+new MutationObserver(()=>{const w=chat.querySelector('.who');if(!w)return;const on=/online|mengetik/i.test(w.lastElementChild.textContent);if(w.hasAttribute('data-on')!=on)w.toggleAttribute('data-on',on)}).observe(chat,{childList:true,subtree:true,characterData:true});
+})();
