@@ -8,7 +8,13 @@ window.sub=k=>{su1(k);if(k!='kon')return;const s=$('#sub.on');if(!s)return;
  s.querySelector('.body').innerHTML='<div class="pad"><input class="fld" id="kq" placeholder="🔍 Cari username" autocapitalize="none" maxlength="20"><div id="kl"></div></div>';
  $('#kq').oninput=()=>{clearTimeout(tm);tm=setTimeout(load,300)};load()};
 async function load(){const l=$('#kl');if(!l)return;const O=window.NXO,m=O&&O.sb()&&O.mine();
- if(!m){l.innerHTML='<p class="mu">Menyambungkan ke server…</p>';clearTimeout(rt);rt=setTimeout(load,1500);return}
+ if(!m){clearTimeout(rt);const e=guest?'TAMU':(O&&O.err&&O.err())||'';
+  const msg=e=='TAMU'?'Mode pengunjung tidak terhubung ke server. Keluar lalu masuk dengan akun.':
+   e=='SESI'?'Sesi server sudah habis. Keluar lalu masuk lagi.':
+   e=='PROFIL'?'Akunmu belum punya profil di server (tabel profiles), jadi belum bisa mencari pengguna.':
+   e?esc(e):'Menyambungkan ke server…';
+  l.innerHTML='<p class="mu">'+msg+'</p>'+(e?'<button class="btn g" onclick="NXO.retry()">Coba lagi</button>':'');
+  rt=setTimeout(load,e?5000:1500);return}
  const q=($('#kq').value||'').trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');
  let r=O.sb().from('profiles').select('id,username').neq('id',m.id).order('username').limit(30);if(q)r=r.ilike('username','%'+q+'%');
  const{data,error}=await r;if(!$('#kl'))return;
