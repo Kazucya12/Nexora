@@ -2,7 +2,7 @@
 (()=>{
 const NATIVE=!!window.Capacitor&&location.hostname==='localhost';
 // Fitur yang BELUM online (masih lokal/simulasi). Kosongkan array ini kalau sudah dibuat online.
-const HIDE=['boardOpen','gameSheet'];
+const HIDE=[];
 // Mode ringan di APK: matikan blur (backdrop-filter) yang berat di HP kelas menengah.
 const LIGHT=true;
 
