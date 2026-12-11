@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
   try { sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { return res.status(500).json({ ok: false, error: 'FIREBASE_SERVICE_ACCOUNT kosong/salah' }); }
 
   const b = req.body || {}, rec = b.record || {};
-  if (b.type !== 'INSERT' || !rec.recipient || !rec.sender || ['re', 'del', 'edit'].includes(rec.kind) || (rec.meta && (rec.meta.pv || rec.meta.pc))) return res.status(200).json({ ok: true, skip: 1 });
+  if (b.type !== 'INSERT' || !rec.recipient || !rec.sender || ['re', 'del', 'edit'].includes(rec.kind) || (rec.meta && (rec.meta.pv || rec.meta.pc || rec.meta.gv))) return res.status(200).json({ ok: true, skip: 1 });
 
   const db = admin();
   const [t, p] = await Promise.all([
