@@ -1,4 +1,5 @@
-// Dipanggil oleh Supabase Database Webhook (tabel messages, INSERT). Mengirim notifikasi FCM ke penerima.
+// Dipanggil oleh Supabase Database Webhook (tabel messages DAN signals, INSERT). Mengirim notifikasi FCM ke penerima.
+// signals: hanya kind 'invite' (telepon masuk) yang dikirim, dengan masa berlaku 45 detik supaya tidak berdering terlambat.
 // Env Vercel: FIREBASE_SERVICE_ACCOUNT (isi JSON service account), PUSH_SECRET (bebas, sama dengan header webhook)
 const crypto = require('crypto');
 const { admin } = require('./_otp');
@@ -34,7 +35,9 @@ module.exports = async (req, res) => {
   try { sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { return res.status(500).json({ ok: false, error: 'FIREBASE_SERVICE_ACCOUNT kosong/salah' }); }
 
   const b = req.body || {}, rec = b.record || {};
-  if (b.type !== 'INSERT' || !rec.recipient || !rec.sender || ['re', 'del', 'edit'].includes(rec.kind) || (rec.meta && (rec.meta.pv || rec.meta.pc || rec.meta.gv || rec.meta.bd))) return res.status(200).json({ ok: true, skip: 1 });
+  const isCall = b.table === 'signals';
+  if (b.type !== 'INSERT' || !rec.recipient || !rec.sender) return res.status(200).json({ ok: true, skip: 1 });
+  if (isCall ? rec.kind !== 'invite' : (['re', 'del', 'edit'].includes(rec.kind) || (rec.meta && (rec.meta.pv || rec.meta.pc || rec.meta.gv || rec.meta.bd)))) return res.status(200).json({ ok: true, skip: 1 });
 
   const db = admin();
   const [t, p] = await Promise.all([
@@ -45,7 +48,10 @@ module.exports = async (req, res) => {
   if (!tokens.length) return res.status(200).json({ ok: true, sent: 0 });
 
   const from = (p.data && p.data.username) || 'Pesan baru';
-  const body = rec.kind === 'text' ? String(rec.body || '').slice(0, 100) : (LABEL[rec.kind] || 'Pesan baru');
+  const grp = String(rec.call_id || '').charAt(0) === 'g';
+  const body = isCall
+    ? (rec.call_type === 'video' ? '📹 ' : '📞 ') + (grp ? 'Panggilan grup ' : 'Panggilan ') + (rec.call_type === 'video' ? 'video' : 'suara') + ' masuk'
+    : rec.kind === 'text' ? String(rec.body || '').slice(0, 100) : (LABEL[rec.kind] || 'Pesan baru');
   try {
     const at = await accessToken(sa);
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
@@ -53,7 +59,7 @@ module.exports = async (req, res) => {
     await Promise.all(tokens.map(async (token) => {
       const r = await fetch(url, {
         method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: { token, notification: { title: from, body }, data: { from }, android: { priority: 'HIGH' } } }),
+        body: JSON.stringify({ message: { token, notification: { title: from, body }, data: isCall ? { from, type: 'call' } : { from }, android: isCall ? { priority: 'HIGH', ttl: '45s' } : { priority: 'HIGH' } } }),
       });
       if (r.ok) sent++;
       else if (r.status === 404 || r.status === 400) await db.from('push_tokens').delete().eq('token', token);
