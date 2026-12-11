@@ -1,0 +1,46 @@
+/* NEXORA fitur22 — gaya iOS + Liquid Glass, terang & gelap */
+:root{--bg:#050914;--bg2:#0a1122;--card:#121b30;--tx:#eef2fa;--mu:#98a6c4;--bd:#ffffff17;--in:#141e35;--ac:#3d7bff;--gl:#16213ab3;--hi:#ffffff24;--sh:0 10px 30px #0008;--glow:#2f6bff55}
+:root[data-theme=light]{--bg:#fff;--bg2:#f2f3f7;--card:#f2f3f7;--tx:#0d1526;--mu:#6a7285;--bd:#0d152614;--in:#eef0f5;--gl:#ffffffb8;--hi:#fff;--sh:0 8px 28px #1b2a5522;--glow:#3d7bff33}
+body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.01em;background:var(--bg2)}
+#app .scr{background:radial-gradient(120% 55% at 50% -8%,var(--glow),transparent 70%),var(--bg)}
+#app #story{background:#000}
+#app .nav,#app .inp,#app #chat .top,#app #sub .top,#sheet .sbox,#toast,#app #l13 .tb13,#app #sbar{background:var(--gl);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
+#app .nav{margin:6px 12px 10px;border-radius:32px;padding:6px}
+#app .nav button{border-radius:26px;padding:6px 0;transition:background .25s,color .25s}
+#app .nav button.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+#app .nav button.on span{background:none}
+#app #fab{bottom:104px;border-radius:50%;background:linear-gradient(160deg,#6ea2ff,var(--ac));box-shadow:inset 0 1px 0 #fff6,0 10px 26px var(--glow)}
+#app #main .top h3{font-size:30px;font-weight:800;letter-spacing:-.035em}
+#app .top .ib{width:40px;height:40px;background:var(--gl);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi)}
+#app .srch{border-radius:14px;background:var(--in)}
+#app .chip{border:1px solid var(--bd)}#app .chip.on{background:var(--ac);color:#fff}
+#app #cl .row{padding:11px 16px;position:relative}
+#app #cl .row::after{content:"";position:absolute;left:76px;right:0;bottom:0;border-bottom:1px solid var(--bd)}
+#app .card{border-radius:22px;border:1px solid var(--bd)}
+#app .b{border-radius:20px 20px 20px 6px}
+#app .b:not(.me){border:1px solid var(--bd)}
+#app .b.me{border-radius:20px 20px 6px 20px}
+#app #chat .inp{margin:0 8px 8px;border-radius:30px;padding:6px 8px;gap:4px}
+#app #chat .inp input{background:var(--in);min-width:0}
+#sheet .sbox{border-radius:30px 30px 0 0}
+#app .btn{border-radius:18px;background:linear-gradient(160deg,#5c95ff,var(--ac) 55%,#2a55d8);box-shadow:inset 0 1px 0 #fff6,0 10px 26px var(--glow);transition:transform .15s}
+#app .btn:active{transform:scale(.97)}
+#app .btn.g{background:var(--gl);color:var(--tx);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi)}
+#app .fld{border-radius:16px;background:var(--in)}
+#app #l13 .tb13 button.on{background:var(--ac)}
+/* logo, splash, onboarding */
+#app .logo{background:linear-gradient(155deg,#2b4a9e,#0a1230 70%);border:1px solid #ffffff40;box-shadow:inset 0 1px 0 #fff5,0 14px 44px var(--glow);font-style:normal}
+#app .logo svg{width:62%;height:62%;fill:none;stroke:url(#nxs);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+#app .logo path{stroke-dasharray:220;animation:nxdraw 1.2s ease both}
+@keyframes nxdraw{from{stroke-dashoffset:220}}
+#app #onb .center{justify-content:flex-end;gap:14px}
+#app #hero{width:100%;height:min(330px,42vh);background:none;box-shadow:none;margin-bottom:auto}
+#app #hero svg{width:100%;height:100%}
+#app #ot{font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1.15;max-width:300px}
+#app .dots i{height:6px;width:6px;transition:width .3s}#app .dots i.on{width:22px}
+#nxmode{position:absolute;top:14px;right:14px;z-index:6;width:42px;height:42px;border-radius:50%;background:var(--gl);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi);color:var(--tx);display:none;place-items:center;font-size:19px}
+#app:has(#onb.on,#login.on) #nxmode{display:grid}
+#app #chat .top{gap:6px;padding-left:8px;padding-right:8px}
+#app #chat .top .ib{width:36px;height:36px;flex:none}
+#app #chat .top>div{min-width:0}
+#app #chat .top>div>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
