@@ -41,7 +41,7 @@ function profil(){
  if(nb){nb.innerHTML=av(me,26);nb.firstElementChild.classList.add('p32nav');pasang(nb.firstElementChild,foto())}
  if(!p.classList.contains('vpro'))return;
  const body=$('#p3 .body'),top=$('#p3 .top');if(!body||!top)return;
- const teman=K.filter(k=>!blk(k)),st=myS(),a=(S().aura&&(!+S().aura.u||+S().aura.u>Date.now()))?MOOD[S().aura.i]:null;
+ const teman=K.filter(k=>!blk(k)&&(!window.NXFR||NXFR.isF(k))),st=myS(),a=(S().aura&&(!+S().aura.u||+S().aura.u>Date.now()))?MOOD[S().aura.i]:null;
 
  top.innerHTML=`<button class="ib" data-x="story" aria-label="Buat story">${I.plus}</button>
   <button class="p32user" data-x="akun">${I.lock}<span>${uname()}</span>${I.down}</button>
@@ -56,6 +56,7 @@ function profil(){
   </div>
   ${bio?`<p class="p32bio">${esc(bio)}</p>`:''}
   <div class="p32act"><button data-x="edit">Edit profil</button><button data-x="bagi">Bagikan profil</button><button data-x="teman" aria-label="Tambah teman">${I.add}</button></div>
+  ${window.NXFR&&NXFR.n()?`<button class="p32req" data-x="req">👋 ${NXFR.n()} permintaan teman · Ketuk untuk menjawab</button>`:''}
   <div id="p32hl"></div>
   <div class="p32sec"><b>Daftar teman</b><button data-x="semua">Lihat semua</button></div>
   <div class="p32friends" data-noswipe>${teman.map((k,i)=>{const c=C.find(x=>x.n==k);return`<div class="p32card">${av(k.replace(/^@/,'')||k,84)}<b>${esc(k)}</b><span>${c&&c.on?'Online':'Teman NEXORA'}</span><button data-f="${i}">Kirim pesan</button></div>`}).join('')}
@@ -68,7 +69,7 @@ function profil(){
 
  const act={story:()=>snew(),akun:akunSheet,qr:()=>qrOpen(),set:()=>nxSet(),aura:()=>auraSheet(),
   foto:()=>lock()||pilihFoto(d=>{setX({foto:d});render()}),edit:()=>lock()||sub('edit'),bagi:()=>nxShare(),
-  teman:()=>sub('kon'),post:()=>$('#p32grid').scrollIntoView({behavior:'smooth'}),
+  teman:()=>sub('kon'),req:()=>frSheet(),post:()=>$('#p32grid').scrollIntoView({behavior:'smooth'}),
   sorot:()=>hlPick(),
   semua:()=>{if(!teman.length)return sub('kon');sheet('<h3>Daftar teman</h3>'+teman.map((k,i)=>sr('👤',esc(k),'',`p32chat(${i})`)).join(''))}};
  p.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>act[b.dataset.x]());
