@@ -1,0 +1,82 @@
+/* ===== Masuk & Daftar ===== */
+#app #login .pad{padding:20px 24px calc(20px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+#app #l13{max-width:360px;margin:0 auto auto}
+#app #l13 h2{margin:2px 0 0;letter-spacing:-.03em}
+#app #l13>p{margin:0}
+#app #l13.nx13>*{animation:nx13 .35s cubic-bezier(.2,.8,.2,1) both}
+#app #l13.bk13>*{animation:bk13 .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nx13{from{opacity:0;transform:translateX(36px)}}
+@keyframes bk13{from{opacity:0;transform:translateX(-36px)}}
+#app #l13>.tb13{position:relative;gap:0;animation:none}
+#app #l13 .tb13::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:var(--ac);box-shadow:0 4px 14px var(--glow)}
+#app #l13 .tb13:has(#tr13.on)::before{transform:translateX(100%);animation:pillR .35s cubic-bezier(.3,1.2,.4,1)}
+#app #l13 .tb13:has(#tl13.on)::before{animation:pillL .35s cubic-bezier(.3,1.2,.4,1)}
+@keyframes pillR{from{transform:translateX(0)}}
+@keyframes pillL{from{transform:translateX(100%)}}
+#app #l13 .tb13 button{position:relative;background:transparent;box-shadow:none}
+#app #l13 .tb13 button.on{background:transparent;color:#fff}
+.f13{text-align:left;display:flex;flex-direction:column;gap:6px}
+.f13 label{font-size:12.5px;font-weight:600;color:var(--mu);padding-left:4px}
+.in13{position:relative}
+.in13>svg,.eye13 svg,.kp13 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.in13>svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none;z-index:1}
+.in13:focus-within>svg{color:var(--ac)}
+#app .in13 .fld{box-sizing:border-box;width:100%;height:52px;padding:0 48px 0 46px;margin:0;transition:border-color .2s,box-shadow .2s}
+#app .in13 .fld:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow);outline:0}
+#app .eye13{color:var(--mu);display:grid;place-items:center}
+#app #l13 .btn{min-height:52px;border-radius:999px;letter-spacing:.01em}
+.link13{align-self:flex-end;background:none;border:0;color:var(--ac);font:inherit;font-size:13px;font-weight:600;padding:2px 4px}
+.link13:disabled{color:var(--mu)}
+.guest13{align-self:center;background:none;border:0;color:var(--mu);font:inherit;font-size:12.5px;padding:6px;text-decoration:underline;text-underline-offset:3px}
+
+/* ===== OTP ala iOS ===== */
+#app #login .pad.otp13>.logo{display:none}
+#app #login .pad.otp13 #l13{margin:auto}
+.ob13{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0}
+.ob13 i{height:52px;border-radius:14px;background:var(--in);border:1px solid var(--bd);display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:700}
+.ob13 i.on{border-color:var(--ac);animation:pop13 .18s}
+.ob13 i.cur{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}
+.ob13 i.cur::after{content:"";width:2px;height:24px;background:var(--ac);animation:blink13 1s steps(2) infinite}
+.ob13 input{position:absolute;inset:0;width:100%;opacity:0;font-size:16px}
+@keyframes pop13{50%{transform:scale(1.08)}}
+@keyframes blink13{50%{opacity:0}}
+.row13{display:flex;justify-content:space-between}
+.kp13{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kp13 button{height:48px;border:0;border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:23px;display:grid;place-items:center;box-shadow:0 1px 0 var(--bd)}
+.kp13 button:active{background:var(--ac);color:#fff}
+
+/* ===== Riwayat panggilan: timeline ===== */
+#app #p1 .tl-chips{gap:6px;padding:4px 16px 8px;flex:none}
+#app #p1 .tl-chips .chip{padding:4px 11px;font-size:11.5px}
+.tl{padding:0 12px 120px 10px}
+.tl-day{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);padding:14px 0 6px 28px}
+.tl-item{position:relative;padding:4px 0 4px 28px}
+.tl-item::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--bd)}
+.tl-dot{position:absolute;left:5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px var(--bg)}
+.tl-item.miss .tl-dot{background:#ff5470}
+.tl-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:20px;background:var(--card);border:1px solid var(--bd)}
+.tl-card .av{flex:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ac)}
+.tl-item.miss .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #ff5470}
+.tl-info{flex:1;min-width:0;display:flex;flex-direction:column;margin-left:4px}
+.tl-info>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-info b{font-size:15px}.tl-info span,.tl-info small{font-size:11.5px;color:var(--mu)}
+.tl-item.miss .tl-info b,.tl-item.miss .tl-info span{color:#ff5470}
+.tl-btn{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);display:grid;place-items:center}
+.tl-btn:active{transform:scale(.9)}
+.tl-btn svg,.tl-empty{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tl-empty{width:44px;height:44px}
+
+/* ===== Panggilan berlangsung: layar penuh ===== */
+#app #call{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;color:#fff;background:radial-gradient(120% 70% at 50% 15%,#22398f,#070b1a 70%)}
+#app #call .cc{margin:0 auto calc(14px + env(safe-area-inset-bottom,0px));padding:14px 16px;max-width:360px;border-radius:32px;background:#0006;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);gap:14px}
+#app #call .cc .cb{width:58px;height:58px}
+#app #call .cc .cb.off{background:#fff;color:#111}
+#app #call .cc .cb.red{background:#ff3b5c}
+#app #call .cc .cb.grn{background:#22c55e}
+#app #call.solo .ct{background:none;border:0;box-shadow:none;gap:14px}
+#app #call.solo .ct .av{width:148px!important;height:148px!important;font-size:58px!important;box-shadow:0 0 0 10px #ffffff14,0 0 0 22px #ffffff0a}
+#app #call.solo.ringing .ct .av{animation:ring23 1.8s ease-out infinite}
+#app #call.solo .ct b{font-size:26px;margin-top:20px}
+@keyframes ring23{from{box-shadow:0 0 0 0 #ffffff40,0 0 0 0 #ffffff26}to{box-shadow:0 0 0 22px #fff0,0 0 0 44px #fff0}}
+#app #call .cself{width:110px;height:154px;right:14px;bottom:calc(190px + env(safe-area-inset-bottom,0px));border-radius:20px;box-shadow:0 10px 30px #0008}
+#app #call.rvon .cc{background:#0007}
