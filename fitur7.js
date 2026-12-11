@@ -37,7 +37,7 @@ function vSet(t){sv({v:t});T(t?'Pengajuan dikirim (menunggu tinjauan)':'Pengajua
 // ---------- status aktivitas, anti-spam, layar privasi ----------
 let TS=[];
 const sn0=window.snd;window.snd=()=>{const t=Date.now();TS=TS.filter(x=>t-x<8e3);if(TS.length>=6)return T('Terlalu cepat, tunggu sebentar ⏳');const i=$('#mi'),n=cur,had=i&&i.value.trim();sn0();if(had)TS.push(t);
- if(had&&D().a&&n&&!blk(n)&&n!='Catatan Saya'){const st=$('#st'),old=st&&st.textContent;if(st){setTimeout(()=>{if(cur==n&&$('#st'))$('#st').textContent=Math.random()<.3?'sedang merekam suara…':'sedang mengetik…'},700);setTimeout(()=>{if(cur==n&&$('#st'))$('#st').textContent=old||'online'},2800)}}};
+ if(had&&D().a&&n&&!blk(n)&&n!='Catatan Saya'&&!((window.NXO&&NXO.ids())||{})[n]){const st=$('#st'),old=st&&st.textContent;if(st){setTimeout(()=>{if(cur==n&&$('#st'))$('#st').textContent=Math.random()<.3?'sedang merekam suara…':'sedang mengetik…'},700);setTimeout(()=>{if(cur==n&&$('#st'))$('#st').textContent=old||'online'},2800)}}};
 function actSheet(){const d=D();sheet('<h3>Status & keamanan</h3>'+tg2('Status aktivitas','Tampilkan "sedang mengetik/merekam"',d.a,"actT('a',this)")+tg2('Layar privasi','Kabur saat aplikasi ditinggal/dicapture',d.s,"actT('s',this)")+sr('✔','Verifikasi akun',D().v||'Belum diajukan','vSheet()'))}
 const tg2=(l,s,on,f)=>`<div class="row" style="cursor:default"><span class="m"><b>${l}</b><span class="mu">${s}</span></span><button class="tg ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${l}" onclick="${f}"></button></div>`;
 function actT(k,b){b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on'));sv({[k]:k=='a'?(b.classList.contains('on')?1:0):(b.classList.contains('on')?1:0)});if(k=='s')ps()}
