@@ -6,13 +6,17 @@ const O=()=>S().ol||{},put=o=>sS({ol:{...O(),...o}});
 const plain=h=>{const t=document.createElement('textarea');t.innerHTML=h;return t.value};
 const IMG=/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
 
-async function connect(){const c=cfg();owner=uid;mine=null;if(sb){sb.removeAllChannels();sb=null}if(!c.url||!me||guest)return;
- try{sb=supabase.createClient(c.url,c.key,{auth:{storageKey:'nx-sb-'+uid}})}catch(e){return T('Alamat server tidak valid')}
- const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id)}
-async function start(id){const{data}=await sb.from('profiles').select('username').eq('id',id).single();if(!data)return;mine={id,u:data.username};
+let err='';
+async function connect(){const c=cfg();owner=uid;mine=null;err='';if(sb){sb.removeAllChannels();sb=null}if(!c.url||!me||guest)return;
+ try{sb=supabase.createClient(c.url,c.key,{auth:{storageKey:'nx-sb-'+uid}})}catch(e){err='Alamat server tidak valid';return T(err)}
+ const{data,error}=await sb.auth.getSession();if(data&&data.session)await start(data.session.user.id);else err=error?'Sesi gagal: '+error.message:'SESI'}
+async function start(id){const{data,error}=await sb.from('profiles').select('username').eq('id',id).maybeSingle();
+ if(error){err='Server menolak membaca profil: '+error.message;return}
+ if(!data){err='PROFIL';return}
+ err='';mine={id,u:data.username};
  sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe(s=>{if(s=='SUBSCRIBED'){pull();beat()}})}
 
-window.NXO={sb:()=>sb,mine:()=>mine,ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
+window.NXO={sb:()=>sb,mine:()=>mine,err:()=>err,retry:()=>connect(),ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
 function contact(u,id){const n='@'+u;put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
 
 const ID=/^[a-z0-9]{1,40}$/i, safe=v=>String(v||'file').replace(/[<>"'`&\\]/g,'').slice(0,80)||'file';
@@ -131,6 +135,6 @@ const dr0=window.draw;window.draw=()=>{const on=(O().ids||{})[cur];if(on)for(con
  const s=$('#ms .sysm');if(s)s.textContent='Pesan dikirim lewat server. Belum terenkripsi ujung-ke-ujung.';
  for(const m of M[cur])if(m.me&&(m.net===0||m.net===2||m.net===3)){const e=$(`#ms [onclick*="'${m.id}'"] small`);if(e)e.innerHTML=e.innerHTML.replace('✓',m.net==2?'⚠️ gagal':m.net?'<span class="tk rd">✓✓</span>':'🕓')}};
 const op0=window.openChat;window.openChat=n=>{op0(n);if((O().ids||{})[n])draw()};
-let starting=0;setInterval(async()=>{if(!sb||mine||starting||owner!=uid)return;starting=1;try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id)}catch(e){}starting=0},8000);
+let starting=0;setInterval(async()=>{if(!sb||mine||starting||owner!=uid)return;starting=1;try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id);else err='SESI'}catch(e){err='Jaringan: '+e.message}starting=0},8000);
 })();
                           
