@@ -5,5 +5,12 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
     "nodemailer": "^6.9.16"
+  },
+  "description": "NEXORA - Connect Beyond Limits",
+  "scripts": {
+    "check": "for f in *.js api/*.js; do node --check \"$f\" || exit 1; done"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
