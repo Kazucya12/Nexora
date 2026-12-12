@@ -111,3 +111,14 @@ Nama tampilan diganti NEXORA -> ChatHub (judul, manifest, logo, teks UI, email O
 IndexedDB 'nexora_f', format cadangan (app:'nexora'), APP_ID com.nexora.app, keystore, URL Vercel - agar data & update APK lama tetap cocok.
 Story: hilang otomatis 24 jam (kecuali Sorotan) - dibersihkan berkala di perangkat dan server (fitur17.js); story-24jam.sql menegakkan di sisi server.
 Ikon aplikasi (icon-192/512.png, badge-96.png) masih gambar lama, ganti manual bila perlu.
+
+=== FITUR 35 (fitur35.js + fitur35.css): AUDIO ala WhatsApp ===
+Pesan suara: tahan 🎤 untuk merekam, lepas = kirim, geser kiri = batal, geser atas = kunci (bebas tangan, maks. 3 menit).
+Story foto/video/teks: chip "🎙️ Rekam suara" (maks. 30 dtk) di samping "Dari perangkat"; lama story mengikuti lama audio (5-30 dtk).
+Status suara: Buat story > Suara. Disimpan sebagai story teks bertanda "🎙️ m:dd" + audio_path (tanpa perubahan server/SQL).
+
+=== FITUR 36 (fitur36.js + fitur36.css): MUSIK STORY ala Instagram ===
+Buat story > chip "🎵 Pilih lagu": pencarian lagu/artis, tab Disarankan / Suasana hati / Genre / Favorit, ketuk cover = putar cuplikan, ☆ = favorit, ➜ = pakai lagu.
+Durasi lagu di story 10/15/30 dtk. Penonton melihat label lagu (cover + judul + artis) dan lagunya ikut diputar.
+Sumber: iTunes Search API (tanpa API key, cuplikan 30 dtk, storefront ID). Id lagu + durasi disisipkan sebagai karakter tak terlihat di keterangan/teks story (tanpa SQL baru);
+penonton mengambil data lagu lewat iTunes lookup. Perlu internet. Ganti sumber lagu: ubah search()/recs()/getSong()/norm() di fitur36.js.
