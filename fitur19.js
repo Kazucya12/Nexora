@@ -11,7 +11,7 @@ const plain=h=>{const t=document.createElement('textarea');t.innerHTML=h;return 
 // buat grup: kalau ada anggota online, grup dibuat juga di server
 const bg0=window.buatGrup;window.buatGrup=async()=>{
  const sel=[...document.querySelectorAll('.ag:checked')].map(e=>e.value),n=bersih($('#gn').value),ids=IDS(),on=sel.filter(k=>ids[k]);
- bg0();const c=C.find(x=>x.n==n);if(!c||!on.length||!SB()||!ME())return;
+ if(!on.length)return T('Pilih minimal 1 kontak online untuk membuat grup');bg0();const c=C.find(x=>x.n==n);if(!c||!on.length||!SB()||!ME())return;
  if(on.length<sel.length)T('Hanya kontak online yang ikut grup online');
  const{data,error}=await SB().from('groups').insert({name:n,owner:ME().id}).select('id').single();
  if(error)return T('Grup online gagal dibuat: '+error.message);
