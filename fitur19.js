@@ -7,6 +7,7 @@ let busy=0,sending=0,ch=null,chFor='';
 const last=()=>+(localStorage.getItem(LK())||0);
 const toData=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
 const plain=h=>{const t=document.createElement('textarea');t.innerHTML=h;return t.value};
+let wt=0;const warn=m=>{if(Date.now()-wt<60000)return;wt=Date.now();T('Grup: '+m)};
 
 // buat grup: kalau ada anggota online, grup dibuat juga di server
 const bg0=window.buatGrup;window.buatGrup=async()=>{
@@ -37,12 +38,12 @@ async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending
  finally{sending=0}}
 
 async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;const who=uid;
- try{const{data:G}=await sb.from('groups').select('id,name');if(!G||who!=uid)return;
+ try{const{data:G,error:ge}=await sb.from('groups').select('id,name');if(ge){warn('gagal baca daftar grup — '+ge.message);return}if(!G||who!=uid)return;
   for(const g of G)if(!C.some(c=>c.gid==g.id)){let n=bersih(g.name)||'Grup';if(C.some(c=>c.n==n))n+=' '+g.id.slice(0,4);C.unshift({n,gid:g.id,g:[],m:'Kamu ditambahkan ke grup',t:now()});M[n]=M[n]||[]}
   const gids=G.map(g=>g.id);if(!gids.length){save();list();return}
-  const{data:R}=await sb.from('group_messages').select('*').in('group_id',gids).gt('id',last()).order('id').limit(100);if(!R||!R.length||who!=uid)return;
+  const{data:R,error:re}=await sb.from('group_messages').select('*').in('group_id',gids).gt('id',last()).order('id').limit(100);if(re){warn('gagal baca pesan grup — '+re.message);return}if(!R||!R.length||who!=uid)return;
   const{data:P}=await sb.from('profiles').select('id,username').in('id',[...new Set(R.map(r=>r.sender))]);
-  for(const r of R){if(r.sender==me.id)continue;const c=C.find(x=>x.gid==r.group_id);if(!c)continue;
+  for(const r of R){try{if(r.sender==me.id)continue;const c=C.find(x=>x.gid==r.group_id);if(!c)continue;
    if(r.kind=='text'&&(r.meta||{}).gx){const q=r.meta,ref=String(q.ref||'');
     if(/^[a-z0-9]{1,40}$/i.test(ref)){const mine=q.gx=='re'&&q.au==me.id,m=M[c.n].find(x=>x.id==(mine?ref:'g'+ref));
      if(m&&q.gx=='re'&&(mine||m.gs==q.au))m.re=[...String(q.v||'')].slice(0,2).join('').replace(/[<>&"']/g,'');
@@ -64,9 +65,9 @@ async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;cons
     else{const name=String((r.meta||{}).name||'file').replace(/[<>"'`&\\]/g,'').slice(0,80)||'file',fid=await bPut(b);if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size}}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}}
    else if(r.kind=='loc'&&r.meta&&isFinite(+r.meta.lat)){o.loc={lat:+r.meta.lat,lng:+r.meta.lng};o.x=nm}else continue;
    if(!c.g.includes('@'+u))c.g.push('@'+u);
-   M[c.n].push(o);c.m='@'+u+': '+(r.kind=='text'?esc(r.body||'').slice(0,60):{vn:'🎤 Pesan suara',video:'🎬 Video',file:'📎 File',loc:'📍 Lokasi'}[r.kind]||'📷 Foto');c.t=o.t;if(cur!=c.n)c.u=1;C=[c,...C.filter(x=>x!=c)]}
+   M[c.n].push(o);c.m='@'+u+': '+(r.kind=='text'?esc(r.body||'').slice(0,60):{vn:'🎤 Pesan suara',video:'🎬 Video',file:'📎 File',loc:'📍 Lokasi'}[r.kind]||'📷 Foto');c.t=o.t;if(cur!=c.n)c.u=1;C=[c,...C.filter(x=>x!=c)]}catch(e){}}
   localStorage.setItem(LK(),R[R.length-1].id);save();list();if(cur&&M[cur])draw()}
- catch(e){}finally{busy=0}}
+ catch(e){warn(e&&e.message||'error')}finally{busy=0}}
 
 const gev=(m,k,x)=>{const c=C.find(c=>c.n==cur),me=ME();if(!c||!c.gid||!me||!m||!m.poll)return;evs([...evq(),{group_id:c.gid,sender:me.id,client_id:rid(),kind:'text',body:'🗳️',meta:{...x,[k]:m.me?m.id:m.id.slice(1)}}]);flush()};
 const pv0=window.pv;window.pv=(id,i)=>{const m=fm(id),was=m&&m.poll&&m.poll.cl;pv0(id,i);if(m&&m.poll&&!was)gev(m,'pv',{i:m.poll.o.map((o,j)=>o.v.includes('me')?j:-1).filter(j=>j>=0)})};
