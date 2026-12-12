@@ -88,3 +88,20 @@ Panggilan grup online (fitur34.js): WebRTC mesh maks. 4 orang, lewat tabel signa
 Push telepon masuk: jalankan push-panggilan.sql (trigger tabel signals -> /api/push). api/push.js sekarang menangani messages & signals.
 
 Grup online (fitur19.js): reaksi, edit, dan hapus-untuk-semua sekarang tersinkron (hanya untuk pesan yang diterima setelah update ini).
+
+
+=== PEMBERSIHAN SIMULASI ===
+Dihapus: tombol 🧪 simulasi panggilan masuk, story demo kontak lokal, komunitas/saluran seed (ChatHub Official dkk),
+balasan otomatis mode pengunjung, indikator mengetik palsu, suara polling acak dari kontak lokal.
+Panggilan ke kontak non-online kini menampilkan "Kontak ini belum terhubung online" (tidak ada lagi panggilan demo).
+Teks diluruskan: 'NEXORA AI' -> asisten bawaan lokal; klaim enkripsi ujung-ke-ujung dihapus (belum ada).
+Masih ada: gelombang suara kosmetik.
+
+=== SEMUA KONTAK ONLINE ===
+Pesan hanya bisa dikirim ke: Catatan Saya, kontak online (@username), dan grup online. Kontak lokal lama tetap terlihat tapi tidak bisa dikirimi pesan.
+Tambah kontak lokal (addK, qrAdd fallback, simpan kartu kontak) dinonaktifkan; tambah lewat username. Game hanya dengan kontak online (bot dihapus).
+Grup wajib punya minimal 1 anggota online. Siaran hanya ke penerima online. Mode pengunjung: hanya melihat-lihat.
+
+=== BATCH 3 ===
+Info pesan memakai data nyata (waktu baca dari server; tidak ada lagi jam Diterima/Dibaca karangan). Centang palsu berbasis timer dihapus.
+Teks 'simulasi' yang tersisa dibersihkan. Game lama melawan bot tidak bisa dilanjutkan. Gelombang suara sudah asli (fake() hanya placeholder sesaat).
