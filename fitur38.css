@@ -1,0 +1,29 @@
+/* NEXORA fitur38: menu ⋮ story, tombol suka, story tersembunyi */
+.nx38-more{color:#fff!important;font-size:22px;font-weight:700;width:40px;height:40px}
+#nx38m{position:fixed;inset:0;z-index:70}
+#nx38m .nx38-bk{position:absolute;inset:0;animation:fd .18s}
+#nx38m .nx38-box{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 62px);width:min(300px,calc(100vw - 20px));max-height:calc(100dvh - 90px);overflow:auto;padding:8px;border-radius:20px;background:rgba(22,26,34,.96);color:#fff;border:1px solid #ffffff1f;box-shadow:0 18px 50px #000a;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);transform-origin:top right;animation:nx38in .24s cubic-bezier(.22,.9,.3,1.1) backwards}
+#nx38m.out .nx38-box{animation:nx38out .18s ease-in forwards}
+#nx38m.out .nx38-bk{opacity:0;transition:opacity .18s}
+@keyframes nx38in{from{opacity:0;scale:.7;translate:10px -10px}}
+@keyframes nx38out{to{opacity:0;scale:.8;translate:8px -8px}}
+.nx38-hd{padding:10px 14px 8px;font-size:13px;color:#fffb;border-bottom:1px solid #ffffff1a;margin-bottom:4px}
+.nx38-i{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:6px 14px;border:0;border-radius:14px;background:none;color:#fff;font:inherit;text-align:left;animation:up27 .26s var(--e27) backwards;transition:background-color .15s,scale .15s}
+.nx38-i:nth-child(2){animation-delay:.02s}.nx38-i:nth-child(3){animation-delay:.04s}.nx38-i:nth-child(4){animation-delay:.06s}.nx38-i:nth-child(5){animation-delay:.08s}.nx38-i:nth-child(6){animation-delay:.1s}.nx38-i:nth-child(n+7){animation-delay:.12s}
+.nx38-i:active{background:#ffffff1c;scale:.98}
+.nx38-i .ic{font-size:20px;width:26px;text-align:center;flex:none}
+.nx38-i .tx{display:flex;flex-direction:column;min-width:0}
+.nx38-i b{font-weight:600;font-size:15.5px}
+.nx38-i small{color:#fff9;font-size:12px;line-height:1.25;margin-top:1px}
+.nx38-cf{display:flex;flex-direction:column;gap:8px;padding:14px}
+.nx38-cf span{color:#fffc;font-size:13.5px}
+.nx38-cf div{display:flex;gap:10px;margin-top:6px}
+.nx38-cf button{flex:1;height:44px;border:0;border-radius:99px;font:inherit;font-weight:700;color:#fff;background:#ffffff22}
+.nx38-cf .nx38-yes{background:#e5484d}
+.nx38-like{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff33;background:#0007;color:#fff;font-size:24px;line-height:1;display:grid;place-items:center;transition:background-color .2s,color .2s,scale .18s}
+.nx38-like.on{color:#ff4d6d;background:#ff4d6d26;border-color:#ff4d6d88}
+.nx38-like.pop{animation:nx38pop .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes nx38pop{0%{scale:.6}55%{scale:1.35}100%{scale:1}}
+#story .svi{align-items:center;gap:8px}
+.nx38-hid{cursor:pointer}
+                    
