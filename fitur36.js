@@ -102,7 +102,7 @@ const SUB={
  genre:[['Pop','pop hits'],['Hip hop','hip hop'],['Rock','rock hits'],['Dangdut','dangdut'],['Jazz','jazz'],['R&B','r&b soul'],['EDM','edm'],['Akustik','acoustic cover'],['K-Pop','k-pop'],['Indie','indie']]};
 let P=null,tok=0,dbt=0;
 
-function openPicker(){
+function openPicker(focus){
  if(q('#nxpick'))return;
  P={tab:'rec',sub:0,term:'',list:[],st:'load',play:''};
  const o=document.createElement('div');o.id='nxpick';
@@ -117,7 +117,7 @@ function openPicker(){
  o.querySelector('#nxpc').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.tab=b.dataset.t;P.sub=0;P.term='';inp.value='';load()};
  o.querySelector('#nxps').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.sub=+b.dataset.i;P.term='';inp.value='';load()};
  o.querySelector('#nxpl').onclick=onList;
- chips();load()}
+ chips();load();if(focus===true)setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
 
 function closePicker(){stopPA();P=null;tok++;const o=q('#nxpick');if(o)o.remove()}
 
@@ -164,13 +164,36 @@ function pick(s){
 
 // ================= LAYAR BUAT STORY =================
 const sc1=window.scomp;
+// editor layar penuh (fitur24): tombol "Cari lagu" masuk ke panel Musik
+function decPanel(){
+ const ep=q('#story .epanel');if(!ep||!SN||SN.vs)return;
+ const row=ep.firstElementChild;
+ if(!row||!/smus\(-1\)/.test(row.innerHTML)||row.querySelector('.nxs-pick'))return;
+ const f=row.firstElementChild;if(SN.song&&f)f.classList.remove('on');
+ const b=document.createElement('button');b.className='chip nxs-pick'+(SN.song?' on':'');
+ b.textContent=SN.song?'🎵 Ganti lagu':'🔍 Cari lagu';b.onclick=()=>openPicker(true);
+ row.insertBefore(b,row.firstChild);
+ if(SN.song){
+  const d=document.createElement('div');d.className='erow nxdurrow';
+  d.innerHTML='<span class="mu">Durasi lagu</span>'+[10,15,30].map(n=>`<button class="chip${SN.sdur==n?' on':''}" data-d="${n}">${n} dtk</button>`).join('')+'<button class="chip" data-x="1">✕ Hapus lagu</button>';
+  d.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+   if(t.dataset.x){SN.song=null;stopPA();return scomp()}
+   SN.sdur=+t.dataset.d;d.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===t))};
+  ep.appendChild(d)}}
+function editorUI(){
+ const sv=q('#story .sv'),ep=q('#story .epanel');if(!sv||!ep)return;
+ if(SN.song&&!sv.querySelector('.nxsong'))sv.appendChild(pillEl(SN.song));
+ if(!ep._nx){ep._nx=1;new MutationObserver(decPanel).observe(ep,{childList:true})}
+ decPanel()}
+
 window.scomp=()=>{
  if(SN&&!SN.vs&&SN.song&&(SN.mf||SN.mus>=0)){SN.song=null;stopPA()}
  sc1();
  if(!SN||SN.vs)return;
+ if(q('#story .sv.ed')){editorUI();return}
  const ch=q('#story .scp .chips');if(!ch)return;
  const f=ch.firstElementChild;if(SN.song&&f)f.classList.remove('on');
- const b=document.createElement('button');b.className='chip'+(SN.song?' on':'');b.textContent=SN.song?'🎵 Ganti lagu':'🎵 Pilih lagu';b.onclick=openPicker;
+ const b=document.createElement('button');b.className='chip'+(SN.song?' on':'');b.textContent=SN.song?'🎵 Ganti lagu':'🎵 Pilih lagu';b.onclick=()=>openPicker();
  ch.insertBefore(b,ch.firstChild);
  if(SN.song){
   const host=q('#story .svb');if(host)host.appendChild(pillEl(SN.song));
