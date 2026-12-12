@@ -64,13 +64,6 @@
 #app .btn:active:not(:disabled){filter:brightness(.92)}
 #app .row,#app .kcard,#app .hlc,#app .pm{transition:scale .16s var(--e27),background-color .22s,box-shadow .25s}
 #app .av,#app .ring{transition:scale .25s var(--e27),box-shadow .25s}
-#app .stories>*{animation:up27 .4s var(--e27) backwards}
-#app .stories>:nth-child(2){animation-delay:.04s}
-#app .stories>:nth-child(3){animation-delay:.08s}
-#app .stories>:nth-child(4){animation-delay:.12s}
-#app .stories>:nth-child(n+5){animation-delay:.16s}
-#app .tl>*,#app #cl>*,#app #klist>*{animation:up27 .36s var(--e27) backwards}
-#app .scr.on{animation:in .35s var(--e27)}
 #app{-webkit-tap-highlight-color:transparent}
 #app :is(.body,#cl,.tl,#klist,.sbox,.vlist,.nxp-ls,.epanel,.erow){-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #app :is(.body,#cl,.tl,#klist,.nxp-ls){scroll-behavior:smooth}
