@@ -1,0 +1,77 @@
+/* NEXORA fitur37: foto editor tidak lagi tertutup kabut abu-abu + animasi halus tambahan (melengkapi fitur27) */
+
+/* --- Foto di editor story: hilangkan gradasi gelap di bawah (penyebab foto tampak abu-abu) --- */
+#story .ed .ebot{background:none}
+#story .ed .ebot .fld,#story .ed #epriv,#story .ed .esend .fld{background:#000a;color:#fff;border-color:#fff3;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#story .ed .ebot .fld::placeholder{color:#fffb}
+#story .ed .epanel .mu{text-shadow:0 1px 4px #000a}
+
+/* --- Editor story: alat & panel masuk bergantian --- */
+#story .ed.nxin .erail .eb{animation:zoom27 .38s cubic-bezier(.3,1.5,.5,1) backwards}
+#story .ed.nxin .erail .eb:nth-child(2){animation-delay:.05s}
+#story .ed.nxin .erail .eb:nth-child(3){animation-delay:.1s}
+#story .ed.nxin .erail .eb:nth-child(4){animation-delay:.15s}
+#story .ed.nxin .etop .eb{animation:zoom27 .35s var(--e27) backwards}
+#story .ed.nxin .esend{animation:up27 .4s .08s var(--e27) backwards}
+#story .ed.nxin #ecap{animation:up27 .4s .04s var(--e27) backwards}
+#story .ed .epanel>*{animation:up27 .3s var(--e27) backwards}
+#story .ed .epanel .erow>.chip{animation:chip27 .3s var(--e27) backwards}
+#story .ed .eb{transition:scale .16s var(--e27),background-color .2s,box-shadow .2s}
+#story .ed .eb.on{box-shadow:0 0 0 2px #fff,0 6px 20px #0006}
+#story .ed.nxin .estage>*{animation:nxfade37 .4s var(--e27) backwards}
+
+/* --- Kartu lagu --- */
+.nxsong{animation:nxpill37 .5s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes nxpill37{from{opacity:0;translate:-18px -8px;scale:.88}}
+@keyframes nxfade37{from{opacity:0;scale:.97}}
+
+/* --- Pemilih lagu: sheet naik, daftar muncul berurutan, tutup mulus --- */
+#nxpick .nxp-bk{animation:fd .28s ease-out backwards}
+#nxpick .nxp-sh{animation:nxsheet37 .42s var(--e27) backwards}
+@keyframes nxsheet37{from{translate:0 100%}}
+@keyframes nxsheetout37{to{translate:0 100%}}
+@keyframes nxfo37{to{opacity:0}}
+#nxpick.out{pointer-events:none}
+#nxpick.out .nxp-sh{animation:nxsheetout37 .26s cubic-bezier(.5,0,.8,.4) forwards}
+#nxpick.out .nxp-bk{animation:nxfo37 .26s forwards}
+#nxpick .nxp-r{animation:up27 .34s var(--e27) backwards;transition:background-color .2s,scale .16s var(--e27)}
+#nxpick .nxp-r:nth-child(1){animation-delay:.04s}
+#nxpick .nxp-r:nth-child(2){animation-delay:.08s}
+#nxpick .nxp-r:nth-child(3){animation-delay:.12s}
+#nxpick .nxp-r:nth-child(4){animation-delay:.16s}
+#nxpick .nxp-r:nth-child(5){animation-delay:.2s}
+#nxpick .nxp-r:nth-child(6){animation-delay:.24s}
+#nxpick .nxp-r:nth-child(n+7){animation-delay:.28s}
+#nxpick .nxp-r:active{scale:.985}
+#nxpick .nxp-r.pl .nxp-cv{animation:nxp 1.6s infinite}
+#nxpick .nxp-cv,#nxpick .nxp-st,#nxpick .nxp-go,#nxpick .nxp-chip{transition:scale .16s var(--e27),background-color .2s,color .2s,border-color .2s}
+#nxpick :is(.nxp-cv,.nxp-st,.nxp-go,.nxp-chip):active{scale:.9}
+#nxpick .nxp-n{animation:nxfade37 .3s backwards}
+#nxpick .nxp-sr{transition:box-shadow .25s}
+#nxpick .nxp-sr:focus-within{box-shadow:0 0 0 2px var(--ac)}
+
+/* --- Penonton story --- */
+#story .sp2 i b{transition:width .1s linear}
+#story .sv:not(.ed) .svb img.sm{animation:nxfade37 .4s var(--e27) backwards}
+#story .svr button{transition:scale .18s cubic-bezier(.3,1.6,.5,1)}
+#story .svr button:active{scale:1.35}
+#story .svf{animation:up27 .4s .05s var(--e27) backwards}
+
+/* --- Seluruh aplikasi: input, kartu, daftar, gulir --- */
+#app .fld,#app input,#app textarea,#app select{transition:border-color .22s,box-shadow .25s,background-color .22s}
+#app .fld:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 28%,transparent)}
+#app .btn{transition:scale .16s var(--e27),filter .2s,box-shadow .25s,opacity .2s}
+#app .btn:active:not(:disabled){filter:brightness(.92)}
+#app .row,#app .kcard,#app .hlc,#app .pm{transition:scale .16s var(--e27),background-color .22s,box-shadow .25s}
+#app .av,#app .ring{transition:scale .25s var(--e27),box-shadow .25s}
+#app .stories>*{animation:up27 .4s var(--e27) backwards}
+#app .stories>:nth-child(2){animation-delay:.04s}
+#app .stories>:nth-child(3){animation-delay:.08s}
+#app .stories>:nth-child(4){animation-delay:.12s}
+#app .stories>:nth-child(n+5){animation-delay:.16s}
+#app .tl>*,#app #cl>*,#app #klist>*{animation:up27 .36s var(--e27) backwards}
+#app .scr.on{animation:in .35s var(--e27)}
+#app{-webkit-tap-highlight-color:transparent}
+#app :is(.body,#cl,.tl,#klist,.sbox,.vlist,.nxp-ls,.epanel,.erow){-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#app :is(.body,#cl,.tl,#klist,.nxp-ls){scroll-behavior:smooth}
+#app img{image-rendering:auto}
