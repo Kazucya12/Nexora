@@ -103,7 +103,7 @@ const SUB={
 let P=null,tok=0,dbt=0;
 
 function openPicker(focus){
- if(q('#nxpick'))return;
+ {const old=q('#nxpick');if(old){if(old.classList.contains('out'))old.remove();else return}}
  P={tab:'rec',sub:0,term:'',list:[],st:'load',play:''};
  const o=document.createElement('div');o.id='nxpick';
  o.innerHTML=`<div class="nxp-bk"></div><div class="nxp-sh"><div class="nxp-hd" role="button" aria-label="Tutup"><i></i></div>
@@ -119,7 +119,7 @@ function openPicker(focus){
  o.querySelector('#nxpl').onclick=onList;
  chips();load();if(focus===true)setTimeout(()=>{try{inp.focus()}catch(e){}},250)}
 
-function closePicker(){stopPA();P=null;tok++;const o=q('#nxpick');if(o)o.remove()}
+function closePicker(){stopPA();P=null;tok++;const o=q('#nxpick');if(!o)return;o.classList.add('out');setTimeout(()=>o.remove(),270)}
 
 function chips(){
  const c=q('#nxpc'),s=q('#nxps');if(!c||!P)return;
@@ -182,6 +182,8 @@ function decPanel(){
   ep.appendChild(d)}}
 function editorUI(){
  const sv=q('#story .sv'),ep=q('#story .epanel');if(!sv||!ep)return;
+
+ if(!SN._an){SN._an=1;sv.classList.add('nxin')}
  if(SN.song&&!sv.querySelector('.nxsong'))sv.appendChild(pillEl(SN.song));
  if(!ep._nx){ep._nx=1;new MutationObserver(decPanel).observe(ep,{childList:true})}
  decPanel()}
