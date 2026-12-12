@@ -1,5 +1,5 @@
 // NEXORA fitur36: MUSIK STORY ala Instagram — pilih lagu, tampil label lagu, lagu ikut diputar di story.
-// Sumber lagu: iTunes Search API (tanpa API key, cuplikan 30 dtk lengkap dengan cover). Ganti sumber = ubah search()/lookup()/norm().
+// Sumber lagu: JioSaavn lewat /api/jiosaavn (lagu penuh, id huruf-angka). Cadangan + story lama: iTunes Search API (cuplikan 30 dtk, id angka).
 // Tanpa perubahan server/SQL: id lagu + durasi disisipkan sebagai karakter tak terlihat di keterangan (foto/video)
 // atau teks (story teks), lalu penonton mengambil data lagunya lewat iTunes lookup (di-cache di perangkat).
 (()=>{
@@ -26,6 +26,24 @@ async function J(url){
  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);const r=await fetch(url,{signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error('http '+r.status);return await r.json()}
  catch(e){return jsonp(url)}}
 
+// ---------- JioSaavn (lewat /api/jiosaavn di Vercel; di APK lewat NX_API_BASE) ----------
+const JU=p=>(window.NX_API_BASE||'')+'/api/jiosaavn?'+p;
+async function JA(p,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||10000);
+ try{const r=await fetch(JU(p),{signal:c.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const nj=x=>{if(!x||!x.id||!/^[\w-]{1,40}$/.test(String(x.id)))return null;
+ const art=String(x.img||'');
+ return{id:String(x.id),t:String(x.title||'Lagu').slice(0,80),a:String(x.artist||'').slice(0,60),art:HTTPS.test(art)?art:'',url:'',ms:0,j:1}};
+const isIT=id=>/^\d+$/.test(String(id));
+const UC={};// alamat audio JioSaavn (hanya di memori, bisa kedaluwarsa)
+async function urlOf(sg){
+ if(!sg)return'';if(!sg.j)return sg.url||'';
+ if(UC[sg.id]&&UC[sg.id].exp>Date.now())return UC[sg.id].url;
+ const d=await JA('action=song&id='+encodeURIComponent(sg.id));
+ const u=String(d&&d.url||'');if(!HTTPS.test(u))return'';
+ UC[sg.id]={url:u,exp:Date.now()+9e4};
+ if(d.title&&!sg.t){sg.t=String(d.title).slice(0,80);sg.a=String(d.artist||'').slice(0,60)}
+ return u}
+
 // ---------- data lagu ----------
 const norm=x=>{if(!x||!x.previewUrl||!x.trackId||!HTTPS.test(String(x.previewUrl)))return null;
  const art=String(x.artworkUrl100||'').replace('100x100','200x200');
@@ -34,28 +52,42 @@ const SCK='nx-songs';
 let SC={};try{SC=JSON.parse(localStorage.getItem(SCK))||{}}catch(e){}
 const saveSC=()=>{try{const k=Object.keys(SC);if(k.length>120)k.slice(0,k.length-120).forEach(x=>delete SC[x]);localStorage.setItem(SCK,JSON.stringify(SC))}catch(e){}};
 const remember=L=>{L.forEach(s=>{SC[s.id]=s});saveSC();return L};
-async function search(term){const d=await J(API+'search?media=music&entity=song&limit=30&country=ID&term='+encodeURIComponent(term));return remember((d.results||[]).map(norm).filter(Boolean))}
+async function searchIT(term){const d=await J(API+'search?media=music&entity=song&limit=30&country=ID&term='+encodeURIComponent(term));return remember((d.results||[]).map(norm).filter(Boolean))}
+async function search(term){
+ try{const d=await JA('action=search&q='+encodeURIComponent(term));const L=(Array.isArray(d)?d:[]).map(nj).filter(Boolean);if(L.length)return remember(L)}catch(e){}
+ return searchIT(term)}
 async function recs(){
+ try{const L=await search('lagu indonesia terbaru');if(L.length&&L[0].j)return L}catch(e){}
  try{const d=await J(RSS),ids=((d.feed||{}).results||[]).map(x=>String(x.id).replace(/\D/g,'')).filter(Boolean).slice(0,30);
   if(ids.length){const r=await J(API+'lookup?country=ID&id='+ids.join(','));const L=(r.results||[]).map(norm).filter(Boolean);
    if(L.length){const o={};L.forEach(s=>o[s.id]=s);return remember(ids.map(i=>o[i]).filter(Boolean))}}}
  catch(e){}
- return search('top hits indonesia')}
+ return searchIT('top hits indonesia')}
 async function getSong(id){
+ if(!isIT(id)){
+  const d=await JA('action=song&id='+encodeURIComponent(id));const u=String(d&&d.url||'');
+  if(!HTTPS.test(u))throw new Error('none');
+  UC[id]={url:u,exp:Date.now()+9e4};
+  const sg=nj({id,title:d.title||(SC[id]&&SC[id].t),artist:d.artist||(SC[id]&&SC[id].a),img:d.img||(SC[id]&&SC[id].art)});
+  if(!sg)throw new Error('none');sg.url=u;SC[id]={...sg,url:''};saveSC();return sg}
  if(SC[id])return SC[id];
  const d=await Promise.race([J(API+'lookup?country=ID&id='+id),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),9000))]);
  const sg=(d.results||[]).map(norm).find(Boolean);if(!sg)throw new Error('none');SC[sg.id]=sg;saveSC();return sg}
 
 // ---------- favorit (tersimpan per akun) ----------
-const favs=()=>{const f=S().nxfav;return Array.isArray(f)?f.filter(x=>x&&x.id&&HTTPS.test(x.url||'')):[]};
+const favs=()=>{const f=S().nxfav;return Array.isArray(f)?f.filter(x=>x&&x.id&&(x.j||HTTPS.test(x.url||''))):[]};
 const isFav=id=>favs().some(x=>x.id==id);
 function togFav(sg){let f=favs();f=f.some(x=>x.id==sg.id)?f.filter(x=>x.id!=sg.id):[sg,...f].slice(0,60);sS({nxfav:f})}
 
 // ---------- pemutar pratinjau (picker & layar buat) ----------
 const PA=new Audio();PA.preload='auto';let PM='pick';
 PA.ontimeupdate=()=>{if(PM=='clip'&&SN&&SN.song&&PA.currentTime>=(SN.sdur||15))PA.currentTime=0};
-const stopPA=()=>{try{PA.pause()}catch(e){}};
-function playPA(sg,mode){PM=mode;if(PA.dataset.id!=sg.id||PA.src!=sg.url){PA.src=sg.url;PA.dataset.id=sg.id}PA.loop=false;PA.currentTime=0;PA.play().catch(()=>{})}
+const stopPA=()=>{pt++;try{PA.pause()}catch(e){}};
+let pt=0;
+async function playPA(sg,mode){PM=mode;const my=++pt;let u=sg.url;
+ if(sg.j){try{u=await urlOf(sg)}catch(e){u=''}}
+ if(my!==pt||!u)return;
+ if(PA.dataset.id!=sg.id||PA.src!=u){PA.src=u;PA.dataset.id=sg.id}PA.loop=false;PA.currentTime=0;PA.play().catch(()=>{})}
 
 // ---------- label lagu (muncul di layar story) ----------
 function pillEl(sg){
@@ -171,7 +203,7 @@ window.sshow=()=>{
   const pl=dec(s.cap)||dec(s.text);
   const cp=q('#story .cap');if(cp&&/\u2063/.test(cp.textContent)){const t=strip(cp.textContent);if(t.trim())cp.textContent=t;else cp.remove()}
   const sx=q('#story .stx');if(sx&&/\u2063/.test(sx.innerHTML))sx.innerHTML=strip(sx.innerHTML);
-  const m=/^(\d{4,15}):(\d{1,2})$/.exec(pl||'');if(!m)return;
+  const m=/^([\w-]{4,40}):(\d{1,2})$/.exec(pl||'');if(!m)return;
   const id=m[1],D=Math.min(Math.max(+m[2]||15,5),30),me=SV,host=q('#story .sv');if(!host)return;
   const pill=pillEl(null);pill.querySelector('b').textContent='Memuat lagu…';host.appendChild(pill);
   const v=q('#story video');if(v)v.muted=true;
