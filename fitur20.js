@@ -44,7 +44,7 @@ window.spJoin=async id=>{const me=ME();const r=MY.has(id)?await SB().from('space
 // Verifikasi: pengajuan ke server, admin menyetujui di Supabase (tabel verify_requests, kolom status)
 window.vSheet=async()=>{if(!SB()||!ME())return T('Masuk dulu dengan akun online');
  const{data}=await SB().from('verify_requests').select('kind,status').eq('user_id',ME().id).maybeSingle();
- sheet('<h3>✔ Verifikasi akun</h3><p class="mu" style="padding:0 16px">'+(data?`Pengajuan "${esc(data.kind)}": <b>${esc(data.status)}</b>.`:'Ajukan badge untuk akun resmi, kreator, atau organisasi. Ditinjau admin NEXORA.')+'</p>'+
+ sheet('<h3>✔ Verifikasi akun</h3><p class="mu" style="padding:0 16px">'+(data?`Pengajuan "${esc(data.kind)}": <b>${esc(data.status)}</b>.`:'Ajukan badge untuk akun resmi, kreator, atau organisasi. Ditinjau admin ChatHub.')+'</p>'+
  (data&&data.status!='ditolak'?sr('✖','Batalkan pengajuan','',"vReq('')"):['Akun resmi','Kreator','Organisasi'].map(t=>sr('✔',t,'',`vReq('${t}')`)).join('')))};
 window.vReq=async t=>{const sb=SB(),id=ME().id;const r=t?await sb.from('verify_requests').upsert({user_id:id,kind:t,status:'menunggu'}):await sb.from('verify_requests').delete().eq('user_id',id);
  if(r.error)return T('Gagal: '+r.error.message);T(t?'Pengajuan dikirim, menunggu admin':'Pengajuan dibatalkan')};
