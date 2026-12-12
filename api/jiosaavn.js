@@ -237,7 +237,7 @@ module.exports = async (req, res) => {
     if (action === 'search') {
       const q = clip(u.searchParams.get('q'), 100);
       if (!q) { res.status(200).json([]); return; }
-      const list = (await search(b, q)).slice(0, 20);
+      const list = (await search(b, q)).slice(0, 40);
       res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
       res.status(200).json(list);
       return;
