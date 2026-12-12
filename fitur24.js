@@ -82,7 +82,7 @@ window.sviews=async()=>{const s=SV&&SV.L[SV.i];if(!s)return;await view0();const 
  const P={all:'Semua kontak',except:'Semua kecuali '+(s.pl||[]).length+' kontak',only:(s.pl||[]).length+' kontak pilihan',me:'Hanya saya'}[s.priv||'all'];
  box.innerHTML=`<h3>Penonton</h3><div class="vstat">${[[v.length,'Dilihat'],[rx,'Reaksi'],[rp,'Balasan']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div>
  <div class="vlist">${v.map(x=>`<div class="vrow">${av(x.n,42)}<span class="m"><b>${x.n}</b><span class="mu">${hm(x.w)}</span>${x.rp?`<q>${x.rp}</q>`:''}</span>${x.rx?`<span class="vrx">${x.rx}</span>`:''}</div>`).join('')||'<p class="mu" style="text-align:center;padding:24px">Belum ada yang melihat.</p>'}</div>
- <p class="mu vnote">Privasi: ${P}${s.srv?'':' · Penonton di sini hanya simulasi'}</p>`};
+ <p class="mu vnote">Privasi: ${P}${s.srv?'':' · Story lokal, belum diunggah ke server'}</p>`};
 
 // ================= VIEWER IMERSIF =================
 const show0=window.sshow;
