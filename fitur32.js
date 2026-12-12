@@ -59,7 +59,7 @@ function profil(){
   ${window.NXFR&&NXFR.n()?`<button class="p32req" data-x="req">👋 ${NXFR.n()} permintaan teman · Ketuk untuk menjawab</button>`:''}
   <div id="p32hl"></div>
   <div class="p32sec"><b>Daftar teman</b><button data-x="semua">Lihat semua</button></div>
-  <div class="p32friends" data-noswipe>${teman.map((k,i)=>{const c=C.find(x=>x.n==k);return`<div class="p32card">${av(k.replace(/^@/,'')||k,84)}<b>${esc(k)}</b><span>${c&&c.on?'Online':'Teman NEXORA'}</span><button data-f="${i}">Kirim pesan</button></div>`}).join('')}
+  <div class="p32friends" data-noswipe>${teman.map((k,i)=>{const c=C.find(x=>x.n==k);return`<div class="p32card">${av(k.replace(/^@/,'')||k,84)}<b>${esc(k)}</b><span>${c&&c.on?'Online':'Teman ChatHub'}</span><button data-f="${i}">Kirim pesan</button></div>`}).join('')}
    <div class="p32card cari"><div class="p32plus">${I.add}</div><b>${teman.length?'Cari teman':'Belum ada teman'}</b><span>Temukan lewat username</span><button data-x="teman">Tambah teman</button></div></div>
   <div class="p32tabs" role="tablist">${[['grid','Postingan'],['video','Video'],['media','Media chat']].map((t,i)=>`<button role="tab" aria-label="${t[1]}" aria-selected="${TAB==i}" data-t="${i}">${I[t[0]]}</button>`).join('')}</div>
   <div id="p32grid"></div>`;
