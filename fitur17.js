@@ -160,8 +160,20 @@ async function cleanup(){
   if(!data||!data.length)return;
   const paths=[];data.forEach(x=>{paths.push(m.id+'/'+x.client_id+'-m',m.id+'/'+x.client_id+'-a')});
   await sb.storage.from('stories').remove(paths);
-  await sb.from('stories').delete().in('id',data.map(x=>x.id))}
+  await sb.from('stories').delete().in('id',data.map(x=>x.id));if(data.length>=50){cleaned='';setTimeout(cleanup,800)}}
  catch(e){}}
+
+// ---------- story hilang setelah 24 jam (kecuali Sorotan) ----------
+function expire(){
+ try{
+  const now=Date.now(),DAY=864e5;let ch=0;
+  for(const k of Object.keys(RS)){const a=RS[k],b=a.filter(s=>now-s.w<DAY);if(b.length!=a.length){ch=1;if(b.length)RS[k]=b;else delete RS[k]}}
+  const st=S().stories||[],keep=st.filter(s=>s.hl||now-s.w<DAY);
+  if(keep.length!=st.length){sS({stories:keep});ch=1}
+  if(ch&&window.sbar)sbar()}
+ catch(e){}}
+setInterval(expire,6e4);setTimeout(expire,3000);
+setInterval(()=>{cleaned=null;cleanup()},36e5);
 
 // ---------- langganan realtime ----------
 function boot(){
