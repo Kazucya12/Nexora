@@ -24,8 +24,8 @@ let busy=0;async function sync(){const sb=SB(),me=ME();if(!sb||!me||busy||docume
   const{data:P}=uids.length?await sb.from('profiles').select('id,username').in('id',uids):{data:[]};
   const un=i=>'@'+(((P||[]).find(p=>p.id==i)||{}).username||'anggota');let ch=0;
   for(const c of C){if(!c.gid)continue;const g=G.find(x=>x.id==c.gid);
-   if(!g){M[c.n]=M[c.n]||[];M[c.n].push({id:'s'+Date.now(),sys:1,x:'Kamu tidak lagi menjadi anggota grup online ini',t:now()});delete c.gid;ch=1;continue}
-   const nm=bersih(g.name)||c.n;if(nm!=c.n&&!C.some(x=>x.n==nm)){M[nm]=M[c.n]||[];delete M[c.n];if(cur==c.n)cur=nm;c.n=nm;ch=1}
+   if(!g){c._miss=(c._miss||0)+1;if(c._miss<3)continue;M[c.n]=M[c.n]||[];M[c.n].push({id:'s'+Date.now(),sys:1,x:'Kamu tidak lagi menjadi anggota grup online ini',t:now()});delete c.gid;ch=1;continue}
+   c._miss=0;const nm=bersih(g.name)||c.n;if(nm!=c.n&&!C.some(x=>x.n==nm)){M[nm]=M[c.n]||[];delete M[c.n];if(cur==c.n)cur=nm;c.n=nm;ch=1}
    const ds=bersih(g.descr||'');if((c.ds||'')!=ds){c.ds=ds;ch=1}
    const mem=(Mb||[]).filter(x=>x.group_id==g.id&&x.user_id!=me.id).map(x=>un(x.user_id)),adm=[g.owner==me.id?'me':un(g.owner)];
    if(mem.join()!=c.g.join()||String(c.adm)!=String(adm)){c.g=mem;c.adm=adm;ch=1}}
