@@ -122,7 +122,7 @@ const dr1=window.doRep;window.doRep=async r=>{const n=cur,id=(O().ids||{})[n];if
  const rb=$('#rb'),ctx=(M[n]||[]).filter(m=>!m.me&&m.x&&!m.del).slice(-5).map(m=>plain(m.x)).join('\n').slice(0,2000);
  sS({rep:[{n,r,w:Date.now()},...(S().rep||[])].slice(0,50)});if((rb?rb.checked:true)&&!blk(n))blockT(n);
  const{error}=await sb.from('reports').insert({reporter:mine.id,reported:id,reason:String(r).slice(0,40),ctx});
- T(error?'Laporan tersimpan di perangkat, gagal dikirim: '+(noTbl(error)?'jalankan blokir-laporan.sql':error.message):'Laporan terkirim ke tim NEXORA. Terima kasih 🙏')};
+ T(error?'Laporan tersimpan di perangkat, gagal dikirim: '+(noTbl(error)?'jalankan blokir-laporan.sql':error.message):'Laporan terkirim ke tim ChatHub. Terima kasih 🙏')};
 
 // reaksi & hapus untuk semua
 const ev=(kind,mid,body)=>{const to=(O().ids||{})[cur];if(!to||!mine)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind,body,meta:{ref:mid.replace(/^r/,'')}}]});flush()};
@@ -145,7 +145,7 @@ async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;co
 async function beat(to){if(!TG('Status online & terakhir dilihat'))return;if(!TG('Indikator mengetik'))to=null;if(!mine||document.hidden)return;const{data}=await sb.from('status').upsert({id:mine.id,typing_to:to||null}).select('seen').single();if(data)off=Date.parse(data.seen)-Date.now()}
 async function peer(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to||document.hidden)return;const{data}=await sb.from('status').select('seen,typing_to').eq('id',to).maybeSingle();
  const e=$('#chat .top .who small')||$('#chat .top .who')?.lastElementChild;if(!e||cur!=n)return;const age=data?Date.now()+off-Date.parse(data.seen):1e12;
- e.textContent=!data?'Kontak NEXORA':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+ e.textContent=!data?'Kontak ChatHub':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 document.addEventListener('input',e=>{const to=(O().ids||{})[cur];if(e.target.id=='mi'&&to&&Date.now()-lastType>3000){lastType=Date.now();beat(to)}});
 const sd0=window.snd;window.snd=(...a)=>{const to=(O().ids||{})[cur];const r=sd0(...a);if(to&&lastType){lastType=0;beat()}return r};
 setInterval(()=>{peer();seen();reads()},3000);setInterval(()=>{if(Date.now()-lastType>6000)beat()},20000);
