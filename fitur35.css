@@ -1,0 +1,41 @@
+/* NEXORA fitur35: voice note tahan-untuk-rekam + status suara */
+@keyframes nxb{50%{opacity:.25}}
+@keyframes nxw{50%{height:100%}}
+@keyframes nxp{70%{box-shadow:0 0 0 26px #fff0}100%{box-shadow:0 0 0 0 #fff0}}
+
+/* --- tombol mic & overlay rekam di chat --- */
+.inp.nxr-host{position:relative}
+.nxmic{position:relative;z-index:4;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s,background .15s}
+.nxmic.rc{background:#e5484d;color:#fff;transform:scale(1.4)}
+.nxmic.lkd{visibility:hidden}
+body.nxrecing #toast{display:none!important}
+.nxrec{position:absolute;inset:0;z-index:3;display:flex;align-items:center;gap:10px;padding:0 96px 0 14px;background:var(--card);color:var(--tx);pointer-events:none;border-radius:inherit}
+.nxrec .dot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:nxb 1s infinite;flex:none}
+.nxrec .tm{font-variant-numeric:tabular-nums;min-width:38px;flex:none}
+.nxrec .hint{flex:1;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;transition:color .15s}
+.nxrec.cn .hint{color:#e5484d}
+.nxrec .wv{display:flex;gap:3px;align-items:center;height:22px;flex:none}
+.nxrec .wv u,.nxvv-w u{display:block;width:3px;height:30%;border-radius:2px;background:var(--ac);animation:nxw .9s ease-in-out infinite}
+.nxrec .act{display:none}
+.nxrec .nxlk{position:absolute;right:8px;bottom:calc(100% + 10px);padding:8px 7px;border-radius:20px;background:var(--card);border:1px solid var(--bd);font-size:13px;text-align:center;line-height:1.3}
+.nxrec.lk{pointer-events:auto;padding-right:14px}
+.nxrec.lk .hint,.nxrec.lk .nxlk{display:none}
+.nxrec.lk .wv{flex:1;justify-content:center}
+.nxrec.lk .act{display:flex;gap:8px;margin-left:auto}
+.nxrec .act button{width:40px;height:40px;border-radius:50%;font-size:18px;background:var(--in);display:grid;place-items:center}
+.nxrec .act .s{background:var(--ac);color:#fff}
+
+/* --- status suara: layar buat --- */
+.nxvs{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;color:#fff;text-align:center}
+.nxvs-m{width:120px;height:120px;border-radius:50%;background:#fff3;color:#fff;font-size:54px;display:grid;place-items:center;border:3px solid #fff6}
+.nxvs-m.rc{background:#e5484d;border-color:#fff;animation:nxp 1.2s infinite}
+.nxvs-t{font-size:14px;opacity:.92;padding:0 20px}
+
+/* --- status suara: layar lihat --- */
+.nxvv{display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;text-align:center;width:100%}
+.nxvv-c{width:110px;height:110px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-size:52px;animation:nxp 1.6s infinite}
+.nxvv-w{display:flex;gap:4px;align-items:center;height:48px}
+.nxvv-w u{width:5px;background:#fff}
+.nxvv-t{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.9}
+.nxvv-p{font-size:20px;font-weight:700;padding:0 24px;word-break:break-word}
+.nxvv.ps .nxvv-c,.nxvv.ps .nxvv-w u{animation-play-state:paused}
