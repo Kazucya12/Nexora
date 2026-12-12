@@ -42,3 +42,8 @@
 .nxp-m small{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxp-st{flex:none;width:36px;height:40px;font-size:20px;color:var(--tx)}
 .nxp-go{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--tx);font-size:20px;display:grid;place-items:center}
+
+/* --- label lagu di editor & penonton (fitur24 memberi position:relative ke anak .sv) --- */
+#app #story .sv>.nxsong{position:absolute!important}
+#app #story .sv.ed>.nxsong{top:calc(env(safe-area-inset-top,0px) + 64px);max-width:calc(100% - 120px)}
+.nxdurrow .mu{color:#fffc;font-size:12.5px}
