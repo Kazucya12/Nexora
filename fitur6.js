@@ -86,7 +86,7 @@ function rmGo(id){const[n]=fnd(id);if(!n)return;$('#sub').classList.remove('on')
 function rmSnz(id,b){const[n,m]=fnd(id);if(m){m.rm=Date.now()+6e5;save();T('Ditunda 10 menit')}b.closest('.rmc').remove()}
 function fire(n,m){delete m.rm;let w=$('#rmw');if(!w){w=document.createElement('div');w.id='rmw';$('#app').appendChild(w)}
  w.insertAdjacentHTML('beforeend',`<div class="rmc"><b>🔔 Pengingat · ${esc(n)}</b><p>${lab(m)}</p><div><button onclick="this.closest('.rmc').remove();rmGo('${m.id}')">Buka</button><button onclick="rmSnz('${m.id}',this)">Tunda 10 mnt</button><button onclick="this.closest('.rmc').remove()">Selesai</button></div></div>`);
- try{navigator.vibrate&&navigator.vibrate([200,100,200]);window.Notification&&Notification.permission=='granted'&&new Notification('NEXORA · '+n,{body:plain(lab(m)).replace(/<[^>]*>/g,'')})}catch(e){}}
+ try{navigator.vibrate&&navigator.vibrate([200,100,200]);window.Notification&&Notification.permission=='granted'&&new Notification('ChatHub · '+n,{body:plain(lab(m)).replace(/<[^>]*>/g,'')})}catch(e){}}
 
 // pengecek per detik: spawn ulang pesan berulang + pengingat jatuh tempo
 setInterval(()=>{if(!guest&&!uid)return;const t=Date.now();let ch=0;
