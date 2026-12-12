@@ -89,7 +89,7 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
-const tb0=window.tambah;window.tambah=(n,m,label)=>{const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(o.once||o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc||o.poll||o.gm){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
+const tb0=window.tambah;window.tambah=(n,m,label)=>{if(!(n==='Catatan Saya'||(O().ids||{})[n]||(C.find(c=>c.n==n)||{}).gid)){T(guest?'Daftar atau masuk dulu untuk mengirim pesan':'Kontak ini belum terhubung online. Cari dan tambahkan lewat username (✏️ › Cari teman).');return null}const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(o.once||o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc||o.poll||o.gm){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
 
 // polling online: suara & tutup dikirim sebagai pesan 'text' bermeta (tanpa ubah schema)
 const pev=(m,k,x)=>{const to=(O().ids||{})[cur];if(!to||!mine||!m||!m.poll)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind:'text',body:'🗳️',meta:{...x,[k]:m.id.replace(/^r/,''),o:m.me?1:0}}]});flush()};
