@@ -93,7 +93,7 @@ function gameSheet(){if(blk(cur))return;if(!gOn())return T('Game hanya bisa dima
 function gmNew(k){if(blk(cur))return;const L={ttt:'🎮 Tic-Tac-Toe',rps:'✊ Suit',j:'🫣 Jujur',b:'🔥 Berani'};
  const on=gOn()?1:0,g=k=='ttt'?{k:'ttt',b:'         ',s:0,l:-1,at:0,on,p:'X'}:k=='rps'?{k:'rps',r:[],s:0,at:0,on,pm:-1,po:-1}:{k:'tod',t:k,q:pick(TOD[k])};tambah(cur,{x:L[k],gm:g},L[k])}
 function gmAgain(id){const m=fm(id);if(!m||!m.gm)return;gmNew(m.gm.k=='tod'?m.gm.t:m.gm.k)}
-function gmTap(id,i){if(selmode()||blk(cur))return;const m=fm(id);if(!m||m.del)return;const g=gClean(m.gm);if(!g||g.s)return;i=+i;
+function gmTap(id,i){if(selmode()||blk(cur))return;const m=fm(id);if(!m||m.del)return;const g=gClean(m.gm);if(!g||g.s)return;i=+i;if(!g.on)return T('Game lama melawan bot tidak bisa dilanjutkan');
  if(g.on){let n;
   if(g.k=='ttt'){if(!(i>=0&&i<9)||g.b[i]!=' ')return;if(!tTurn(g))return T('Bukan giliranmu');n=[...g.b].filter(c=>c!=' ').length;ttApply(g,g.p,i,0)}
   else if(g.k=='rps'){if(!(i>=0&&i<3))return;if(g.pm>=0)return T('Menunggu lawan…');n=g.r.length;g.pm=i;rpsRes(g)}
