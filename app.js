@@ -39,7 +39,7 @@ $('#vf').onclick=()=>{if(oi_.map(e=>e.value).join('')!==code)return T('Kode sala
 function enter(){save();document.querySelectorAll('#app>.scr.on').forEach(e=>e.classList.remove('on'));tab=0;$('#main').classList.add('on');render()}
 const NAV=[['💬','Chat'],['📞','Panggilan'],['👥','Komunitas'],['👤','Profil']];
 function sw(i){tab=i;render()}
-function tamu(){const d='NEXORA Demo';guest=true;me='Pengunjung';K=[d];C=[{n:d,m:'Coba kirim pesan 👋',t:now(),u:1,on:1}];M={[d]:[{x:'Mode pengunjung: pesan di sini tidak dikirim ke siapa pun. Daftar atau masuk untuk mengobrol dengan pengguna sungguhan.',t:now()}]};enter()}
+function tamu(){const d='NEXORA Demo';guest=true;me='Pengunjung';K=[d];C=[{n:d,m:'Daftar untuk mulai mengobrol',t:now(),u:1,on:1}];M={[d]:[{x:'Mode pengunjung: kamu hanya bisa melihat-lihat. Daftar atau masuk untuk mengirim pesan ke pengguna sungguhan.',t:now()}]};enter()}
 function keluar(){const g=guest;sesi('');uid='';bio='';$('#em').value='';mode(g?'up':'in');guest=false;me='';C=[];K=[];M={};cur=null;tab=0;$('#p0').innerHTML='';$('#chat').classList.remove('has');document.querySelectorAll('#app>.scr.on').forEach(e=>e.classList.remove('on'));go('login')}
 const lock=()=>{if(guest)T('Daftar dulu untuk memakai fitur ini');return guest};
 function render(){
@@ -71,6 +71,6 @@ function sub(k){if(['kon','acc','pri'].includes(k)&&lock())return;const s=$('#su
  if(k=='acc'){t='Akun';b=rw('🛡️','Keamanan akun','Sandi, kunci aplikasi, perangkat','secPage()')+'<div style="padding:16px"><button class="btn g" onclick="keluar()">Keluar dari akun</button></div>'}
  if(k=='bnt'){t='Bantuan';b=['FAQ','Hubungi dukungan','Tentang NEXORA 1.0'].map(x=>`<button class="row" onclick="T('${x}')"><span class="m"><b>${x}</b></span>›</button>`).join('')}
  s.innerHTML=`<div class="top"><button class="ib" onclick="$('#sub').classList.remove('on')" aria-label="Kembali">←</button><h3>${t}</h3></div><div class="body">${b}</div>`}
-function addK(){const i=$('#kn'),n=i.value.replace(/['"<>\\`$]/g,'').trim();if(!n)return T('Isi nama kontak dulu');if(K.includes(n))return T('Kontak sudah ada');K.push(n);C.unshift({n,m:'Belum ada pesan',t:''});save();sub('kon');list()}
+function addK(){T('Kontak hanya bisa ditambahkan lewat username (cari pengguna online)')}
 function wipe(b){if(!b.dataset.c){b.dataset.c=1;b.textContent='Ketuk lagi untuk menghapus';return}try{if(uid)localStorage.removeItem(dkey())}catch(e){}location.reload()}
 async function est(){let u=0,q=0;try{u=(localStorage.getItem(dkey())||'').length*2}catch(e){}try{q=(await navigator.storage.estimate()).quota||0}catch(e){}const p=q?Math.min(100,u/q*100):0,g=$('#rg');if(!g)return;g.style.background=`conic-gradient(var(--ac) ${p}%,var(--bd) 0)`;$('#rp').innerHTML=p.toFixed(1)+'%<small class="mu" style="font-size:11px;font-weight:400;display:block">'+(u/1024).toFixed(1)+' KB</small>';$('#rd').textContent=(u/1024).toFixed(1)+' KB'}
