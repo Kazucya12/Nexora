@@ -51,8 +51,8 @@ function gsGo(n,id){$('#sub').classList.remove('on');openChat(n);setTimeout(()=>
 const tb0=window.tambah;
 window.tambah=(n,m,l)=>{if(m&&m.vn&&!PV&&/^data:audio\/[\w.+-]+(;[\w=.-]+)*;base64,[A-Za-z0-9+\/=]+$/.test(m.vn)){PVD={n,m,l};return pvSheet()}return tb0(n,m&&m.me!==0&&!m.sch?{ts:Date.now(),...m}:m,l)};
 function tick(m){const a=Date.now()-(m.ts||0);return m.ts?a<1200?0:a<4000?1:2:2}
-function minfo(id){const m=fm(id);if(!m)return;const t=m.ts;sheet(`<h3>ℹ️ Info pesan</h3><div class="row" style="cursor:default"><span class="m"><b>Terkirim</b><span class="mu">${t?tm(t):m.t}</span></span></div><div class="row" style="cursor:default"><span class="m"><b>Diterima</b><span class="mu">${t?tm(t+1200):m.t}</span></span></div><div class="row" style="cursor:default"><span class="m"><b>Dibaca</b><span class="mu">${rdOn()?(t?tm(t+4000):m.t):'Tanda baca dimatikan'}</span></span></div><p class="mu" style="padding:8px 16px">Status penerima masih simulasi sampai server tersambung.</p>`)}
-setInterval(()=>{if(!cur||!M[cur])return;const t=Date.now();if(M[cur].slice(-6).some(m=>m.me&&m.ts&&[1200,4000].some(d=>t-m.ts>=d&&t-m.ts<d+1100)))keep(draw)},1000);
+function minfo(id){const m=fm(id);if(!m)return;const on=((window.NXO&&NXO.ids())||{})[cur],r=(a,b)=>`<div class="row" style="cursor:default"><span class="m"><b>${a}</b><span class="mu">${b}</span></span></div>`;let h='';if(m.me){h+=r('Terkirim',m.net===0?'Menunggu koneksi':m.net===2?'Gagal terkirim':(m.ts?tm(m.ts):m.t));h+=on?r('Dibaca',m.net===3?(m.ra?tm(m.ra):'Sudah dibaca'):rdOn()?'Belum dibaca':'Tanda baca dimatikan'):r('Dibaca','Tidak dilacak di chat ini')}else h+=r('Diterima',m.ts?tm(m.ts):m.t);sheet(`<h3>ℹ️ Info pesan</h3>${h}`)}
+
 
 // ---------- 5. Format teks ----------
 const fmt=t=>t.split(/(https?:\/\/[^\s<>"']+)/).map((p,i)=>i%2?p:p.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/(^|[\s>])_([^_\n]+)_(?=$|[\s<.,!?])/g,'$1<i>$2</i>').replace(/~([^~\n]+)~/g,'<s>$1</s>').replace(/^&gt; ?(.+)$|^> (.+)$/gm,(a,b,c)=>`<span class="bq">${b||c}</span>`).replace(/(^|\s)(@\w+)/g,'$1<span class="mn">$2</span>')).join('');
@@ -75,7 +75,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 const bub0=window.bub;
 window.bub=m=>{if(!m||m.sys||m.del)return bub0(m);let n=m;if(m.x&&!cap(m)&&!m.once&&!qs)n={...m,x:fmt(m.x)};let h=bub0(n);
  if(m.x&&!cap(m)&&!m.me&&grp()&&m.x.toLowerCase().includes(myTag()))h=h.replace('class="b ','class="b mnme ');
- if(m.me&&!m.sch&&m.ts){const k=tick(m);h=h.replace(/ ✓<\/small><\/div>$/,` <span class="tk${k==2&&rdOn()?' rd':''}">${k?'✓✓':'✓'}</span></small></div>`)}return h};
+ return h};
 const op0=window.openChat;window.openChat=n=>{op0(n);const ch=$('#chat'),i=$('#mi');if(!ch||!i||cur!=n)return;const c=C.find(x=>x.n==n);
  if(c&&c.g){const h=ch.querySelector('.top>div');h&&(h.style.cursor='pointer',h.onclick=ginfo);const p=ch.querySelector('.inp');p&&p.insertAdjacentHTML('beforebegin','<div class="mnl" id="mnl"></div>')}
  i.value=dr()[n]||'';i.addEventListener('input',e=>{mnSug(e);clearTimeout(DT);DT=setTimeout(()=>drSave(n,e.target.value.trim()?e.target.value:''),600)});pasFoto()};
