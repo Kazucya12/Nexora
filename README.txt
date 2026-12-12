@@ -1,4 +1,4 @@
-NEXORA - Connect Beyond Limits
+ChatHub (dulu NEXORA) - Connect Beyond Limits
 Deploy: upload folder ini ke Vercel / Netlify / GitHub Pages (index.html sudah siap pakai).
 Data tersimpan lokal di browser (localStorage; file & video di IndexedDB).
 
@@ -105,3 +105,9 @@ Grup wajib punya minimal 1 anggota online. Siaran hanya ke penerima online. Mode
 === BATCH 3 ===
 Info pesan memakai data nyata (waktu baca dari server; tidak ada lagi jam Diterima/Dibaca karangan). Centang palsu berbasis timer dihapus.
 Teks 'simulasi' yang tersisa dibersihkan. Game lama melawan bot tidak bisa dilanjutkan. Gelombang suara sudah asli (fake() hanya placeholder sesaat).
+
+=== BATCH 4 ===
+Nama tampilan diganti NEXORA -> ChatHub (judul, manifest, logo, teks UI, email OTP, nama APK). Tidak diubah (sengaja): kunci localStorage 'nexora_*',
+IndexedDB 'nexora_f', format cadangan (app:'nexora'), APP_ID com.nexora.app, keystore, URL Vercel - agar data & update APK lama tetap cocok.
+Story: hilang otomatis 24 jam (kecuali Sorotan) - dibersihkan berkala di perangkat dan server (fitur17.js); story-24jam.sql menegakkan di sisi server.
+Ikon aplikasi (icon-192/512.png, badge-96.png) masih gambar lama, ganti manual bila perlu.
