@@ -49,7 +49,7 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
     else{const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out){for(const k of['x','img','vn','vid','file','loc','stk','q','re'])delete m[k];m.del=1}}
     continue}
    const id=out?r.client_id:'r'+r.client_id;if(M[n].some(m=>m.id==id))continue;
-   const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:1}
+   const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:1;if(r.read_at)o.ra=Date.parse(r.read_at)||0}
    const k0=r.meta||{};
    if(r.kind=='cap'){o.x='⏳ Kapsul Waktu';o.cap={o:+k0.o||0,k:+k0.k||0,x:esc(String(k0.x||'').slice(0,2000))};if(IMG.test(k0.i||''))o.cap.i=k0.i}
    else if(r.kind=='ct')o.ct={name:String(k0.name||'').replace(/[<>"'`&\\]/g,'').slice(0,60),phone:String(k0.phone||'').replace(/[^\d+]/g,'').slice(0,20)};
@@ -140,8 +140,8 @@ addEventListener('online',()=>{flush();pull()});
 let off=0,lastType=0;
 const TG=k=>((S().tg||{})[k])!==false; // sakelar privasi
 async function seen(){if(!TG('Tanda baca'))return;const to=(O().ids||{})[cur];if(!mine||!to||document.hidden)return;await sb.from('messages').update({read_at:new Date().toISOString()}).eq('recipient',mine.id).eq('sender',to).is('read_at',null)}
-async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;const{data}=await sb.from('messages').select('client_id').eq('sender',mine.id).eq('recipient',to).not('read_at','is',null).order('id',{ascending:false}).limit(60);
- let ch=0;for(const r of data||[]){const m=(M[n]||[]).find(m=>m.id==r.client_id);if(m&&m.net!=3){m.net=3;ch=1}}if(ch){save();if(cur==n)draw()}}
+async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;const{data}=await sb.from('messages').select('client_id,read_at').eq('sender',mine.id).eq('recipient',to).not('read_at','is',null).order('id',{ascending:false}).limit(60);
+ let ch=0;for(const r of data||[]){const m=(M[n]||[]).find(m=>m.id==r.client_id);if(m&&m.net!=3){m.net=3;m.ra=Date.parse(r.read_at)||0;ch=1}}if(ch){save();if(cur==n)draw()}}
 async function beat(to){if(!TG('Status online & terakhir dilihat'))return;if(!TG('Indikator mengetik'))to=null;if(!mine||document.hidden)return;const{data}=await sb.from('status').upsert({id:mine.id,typing_to:to||null}).select('seen').single();if(data)off=Date.parse(data.seen)-Date.now()}
 async function peer(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to||document.hidden)return;const{data}=await sb.from('status').select('seen,typing_to').eq('id',to).maybeSingle();
  const e=$('#chat .top .who small')||$('#chat .top .who')?.lastElementChild;if(!e||cur!=n)return;const age=data?Date.now()+off-Date.parse(data.seen):1e12;
