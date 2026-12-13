@@ -50,7 +50,7 @@ async function frDecline(rid){const sb=SB();
  F.inn=F.inn.filter(x=>x.rid!=rid);save();render();if($('#frl'))frSheet();if($('#kl'))load();lastSig=''}
 
 // ---------- UI ----------
-const reqRows=()=>F.inn.map(x=>`<div class="row" style="cursor:default">${av(x.u,40)}<span class="m"><b>@${x.u}</b><span class="mu">ingin berteman</span></span><button class="chip on" onclick="frYes(${+x.rid})">Terima</button><button class="chip" onclick="frNo(${+x.rid})">Tolak</button></div>`).join('');
+const reqRows=()=>F.inn.map(x=>`<div class="row" style="cursor:default">${av(x.u,40).replace('data-n="','data-n="@')}<span class="m"><b>@${x.u}</b><span class="mu">ingin berteman</span></span><button class="chip on" onclick="frYes(${+x.rid})">Terima</button><button class="chip" onclick="frNo(${+x.rid})">Tolak</button></div>`).join('');
 window.frSheet=()=>sheet('<h3>👋 Permintaan teman</h3><div id="frl">'+(F.inn.length?reqRows():'<p class="mu" style="padding:12px 16px">Tidak ada permintaan baru.</p>')+'</div>');
 window.frYes=rid=>{const x=F.inn.find(q=>q.rid==rid);x&&frAccept(x.rid,x.id,x.u)};
 window.frNo=rid=>{const x=F.inn.find(q=>q.rid==rid);x&&frDecline(x.rid)};
@@ -75,7 +75,7 @@ async function load(){const l=$('#kl');if(!l)return;const O=window.NXO,m=O&&O.sb
  if(error)return l.innerHTML='<p class="mu">Gagal memuat: '+esc(error.message)+'</p>';
  const st=id=>FOFF||F.ok.has(id)?['Chat','on']:F.out.has(id)?['Menunggu','']:F.inn.some(x=>x.id==id)?['Terima','on']:['Tambah teman','on'];
  const L=data.filter(p=>UUID.test(p.id)&&UN.test(p.username));
- l.innerHTML=L.length?L.map(p=>{const s=st(p.id);return`<div class="row" style="cursor:default">${av(p.username,40)}<span class="m"><b>@${p.username}</b></span><button class="chip ${s[1]}" onclick="kOpen('${p.id}','${p.username}')">${s[0]}</button></div>`}).join(''):'<p class="mu">Tidak ada pengguna.</p>'}
+ l.innerHTML=L.length?L.map(p=>{const s=st(p.id);return`<div class="row" style="cursor:default">${av(p.username,40).replace('data-n="','data-n="@')}<span class="m"><b>@${p.username}</b></span><button class="chip ${s[1]}" onclick="kOpen('${p.id}','${p.username}')">${s[0]}</button></div>`}).join(''):'<p class="mu">Tidak ada pengguna.</p>'}
 window.kOpen=(id,u)=>{if(!UUID.test(id)||!UN.test(u))return;frAdd(id,u)};
 
 // tambah lewat QR / username: kirim permintaan teman, bukan kontak lokal
