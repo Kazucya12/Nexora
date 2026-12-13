@@ -105,7 +105,7 @@ window.fdDel2=async id=>{
 
 // tombol Feed di navigasi bawah (navigasi digambar ulang oleh fitur lain)
 function btn(){const n=$f('#nav');if(!n||n.querySelector('[data-fd]'))return;
- const b=document.createElement('button');b.dataset.fd=1;b.innerHTML='<span>🖼️</span>Feed';b.onclick=fdOpen;
+ const b=document.createElement('button');b.dataset.fd=1;b.innerHTML='<span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="M5 19l5.5-6 4 4 2.5-2.5 4 4"/></svg></span>Feed';b.onclick=fdOpen;
  n.insertBefore(b,n.querySelector('[data-t="3"]'))}
 const nav=$f('#nav');if(nav)new MutationObserver(btn).observe(nav,{childList:true});
 btn();
