@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),T=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.i);T.i=setTimeout(()=>e.classList.remove('on'),1800)};
 const COL=['#ff7eb3,#7b4dff','#4facfe,#00c6ff','#f6d365,#fda085','#43e97b,#38a3a5','#fa709a,#fee140','#a18cd1,#fbc2eb'];
-const av=(n,s=46,on)=>`<div class="av ${on?'on':''}" style="width:${s}px;height:${s}px;font-size:${s/2.6}px;background:linear-gradient(135deg,${COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%6]})">${n[0]}</div>`;
+const av=(n,s=46,on)=>`<div class="av ${on?'on':''}" data-n="${String(n).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="width:${s}px;height:${s}px;font-size:${s/2.6}px;background:linear-gradient(135deg,${COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%6]})">${n[0]}</div>`;
 let guest=false,me='',cur=null,tab=0,C=[],M={},K=[];
 const SK='nexora_v1';const AK='nexora_akun',SS='nexora_sesi';let uid='',bio='',md='in',tmp={},code='';
 const baca=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
