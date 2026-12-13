@@ -1,0 +1,36 @@
+/* fitur44: tampilan baru "Daun". Hapus baris fitur44.css di index.html untuk kembali. */
+html:root{--bg:#16111f;--bg2:#1d1729;--card:#241d33;--in:#2a2239;--tx:#f6f2ff;--mu:#aa9fc0;--bd:#ffffff14;--ac:#e8503a;--ac2:#2fc4b2;--sun:#ffc857;--gl:#241d33f0;--hi:#ffffff14;--glow:#e8503a44;--leaf:42% 14% 42% 14%}
+html:root[data-theme=light]{--bg:#f6f4fb;--bg2:#eeeaf7;--card:#fff;--in:#ebe7f5;--tx:#221a33;--mu:#6d6483;--bd:#221a3317;--gl:#fffffff2;--hi:#fff}
+body{font-family:Figtree,system-ui,sans-serif;background:var(--bg2)}
+#app h1,#app h2,#app h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;letter-spacing:-.02em}
+/* bentuk daun: avatar, logo, tombol utama */
+#app .av,#app .ring,#app .logo{border-radius:var(--leaf)!important}
+#app .av.on::after{background:var(--ac2)}
+#app .btn{background:var(--ac);border-radius:18px 6px;box-shadow:none}
+#app .btn.g{background:var(--card);color:var(--tx)}
+#app .fld,#app .srch{border-radius:18px 6px}
+#app #p0 .top h3::before{display:none}
+#app #main .top h3{font-size:34px}
+#app .top .ib{border-radius:var(--leaf);background:var(--card);box-shadow:none}
+/* daftar chat jadi kartu terpisah */
+#app #cl{display:flex;flex-direction:column;gap:8px;padding:4px 12px}
+#app #cl>*{background:var(--card);border-radius:22px 8px;border:0;margin:0}
+#app .chip{border-radius:12px 4px}
+#app .chip.on{background:var(--sun);color:#221a33;border-color:transparent}
+/* navigasi: dok melayang, menu aktif melebar */
+#app .nav{margin:6px 10px 12px;padding:6px;gap:4px;border-radius:26px 10px;background:var(--card);border:1px solid var(--bd)}
+#app .nav button{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:0;border-radius:20px 8px}
+#app .nav button.on{flex:2;background:var(--ac);color:#fff;font-size:13px;font-weight:700}
+#app .nav button span{padding:0;background:none;font-size:18px}
+#app #fab{border-radius:var(--leaf);background:var(--ac2);color:#10201e;border:0;box-shadow:0 8px 20px #0005}
+/* ruang chat */
+#app #chat .b{border-radius:18px 18px 18px 4px;background:var(--card);color:var(--tx);border-left:3px solid var(--ac2)}
+#app #chat .b.me{border-radius:18px 18px 4px 18px;background:var(--ac);color:#fff;border-left:0}
+#app #chat .b.me small{color:#fff}
+/* feed: foto berbingkai, identitas di atas foto */
+#app .fdk{position:relative;border-radius:34px 10px;padding:6px}
+#app .fdk header{position:absolute;top:16px;left:16px;right:16px;z-index:1;padding:4px 6px 4px 14px;background:#16111fcc;color:#fff;border-radius:18px 6px}
+#app .fdk header .mu{color:#ddd5ee}
+#app .fdk img{border-radius:30px 8px;aspect-ratio:4/5;max-height:none;object-fit:cover;background:var(--in)}
+#app .fda button{background:var(--in);border-radius:14px 5px}
+#app .fda button[aria-pressed=true]{background:var(--sun);color:#221a33}
