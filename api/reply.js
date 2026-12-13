@@ -1,5 +1,5 @@
-// Balas / tandai dibaca langsung dari notifikasi Android (aplikasi tertutup).
-// Body JSON: { rt, act: 'reply' | 'read', text }. rt = token dari api/push.js (berlaku 24 jam).
+// Balas / tandai dibaca / tandai terkirim langsung dari notifikasi Android (aplikasi tertutup).
+// Body JSON: { rt, act: 'reply' | 'read' | 'delivered', text }. rt = token dari api/push.js (berlaku 24 jam).
 const crypto = require('crypto');
 const { admin } = require('./_otp');
 const { verify } = require('./_rt');
@@ -15,6 +15,10 @@ module.exports = async (req, res) => {
   try {
     if (b.act === 'read') {
       await db.from('messages').update({ read_at: new Date().toISOString() }).eq('recipient', t.u).eq('sender', t.t).is('read_at', null);
+      return res.status(200).json({ ok: true });
+    }
+    if (b.act === 'delivered') {
+      await db.from('messages').update({ delivered_at: new Date().toISOString() }).eq('recipient', t.u).eq('sender', t.t).is('delivered_at', null);
       return res.status(200).json({ ok: true });
     }
     if (b.act !== 'reply') return res.status(400).json({ ok: false });
