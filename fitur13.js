@@ -146,6 +146,7 @@ async function done(r){mail=r.email;cl=client();
  const A=baca(AK,{});if(!Object.hasOwn(A,mail)){A[mail]={name,bio:'',salt:'',hash:''};if(!tulis(AK,A))return T('Penyimpanan browser tidak tersedia')}
  stop();pend=null;guest=false;muat(mail);sesi(mail,true);login();enter()}
 
+window.nxMasuk=done;
 const k0=window.keluar;window.keluar=()=>{const was=guest,id=uid;k0();if(!was&&id){try{localStorage.removeItem('nx-sb-'+id)}catch(e){}location.reload()}else login()};
 login();
 })();
