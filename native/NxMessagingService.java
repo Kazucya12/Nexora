@@ -27,7 +27,8 @@ import java.util.Map;
  */
 public class NxMessagingService extends MessagingService {
     static final String CH_CHAT = "nx_chat", CH_STORY = "nx_story", CH_CALL = "nx_call2", KEY_REPLY = "nx_reply";
-    static final int CALL_ID = 7771;
+    static final int CALL_ID = 7771, SUMMARY_ID = 7779;
+    static final String GROUP = "nx_msgs";
 
     @Override
     public void onMessageReceived(RemoteMessage m) {
@@ -89,12 +90,12 @@ public class NxMessagingService extends MessagingService {
         for (int i = Math.max(0, a.length - 4); i < a.length; i++) sb.append(a[i]).append("\n");
         sb.append(line.replace("\n", " "));
         String r = sb.toString();
-        sp(c).edit().putString("l" + id, r).apply();
+        sp(c).edit().putString("l" + id, r).putInt("n" + id, sp(c).getInt("n" + id, 0) + 1).apply();
         return r;
     }
 
     static void clear(Context c, int id) {
-        sp(c).edit().remove("l" + id).apply();
+        sp(c).edit().remove("l" + id).remove("n" + id).apply();
     }
 
     static void channels(NotificationManager nm) {
@@ -123,6 +124,62 @@ public class NxMessagingService extends MessagingService {
 
     static int immutable() {
         return Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
+    }
+
+
+    /** Gaya percakapan (nama pengirim per pesan), seperti WhatsApp. Hanya Android 7+. */
+    static Notification.Style conversation(String from, boolean group, String all, String notice) {
+        Notification.MessagingStyle ms = new Notification.MessagingStyle("Saya");
+        if (group) ms.setConversationTitle(from);
+        long t = System.currentTimeMillis() - 1000L * 60;
+        String[] ls = all.split("\n");
+        for (String l : ls) {
+            if (l.isEmpty()) continue;
+            String who = from, text = l;
+            if (group) {
+                int k = l.indexOf(": ");
+                if (k > 0 && k < 40) {
+                    who = l.substring(0, k);
+                    text = l.substring(k + 2);
+                }
+            }
+            ms.addMessage(text, t, who);
+            t += 1000;
+        }
+        if (notice != null) ms.addMessage(notice, System.currentTimeMillis(), "Nexora");
+        return ms;
+    }
+
+    /** Ringkasan "N pesan dari M chat" saat ada beberapa percakapan. */
+    static void summary(Context c, NotificationManager nm) {
+        if (Build.VERSION.SDK_INT < 23) return;
+        try {
+            int convos = 0, total = 0;
+            for (android.service.notification.StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (sbn.getId() == SUMMARY_ID || !GROUP.equals(sbn.getNotification().getGroup())) continue;
+                convos++;
+                total += Math.max(1, sp(c).getInt("n" + sbn.getId(), 1));
+            }
+            if (convos < 2) {
+                nm.cancel(SUMMARY_ID);
+                return;
+            }
+            String txt = total + " pesan dari " + convos + " chat";
+            Notification.Builder sb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_CHAT) : new Notification.Builder(c);
+            sb.setSmallIcon(R.drawable.ic_stat_nx)
+                    .setContentTitle("Nexora")
+                    .setContentText(txt)
+                    .setStyle(new Notification.InboxStyle().setSummaryText(txt))
+                    .setGroup(GROUP)
+                    .setGroupSummary(true)
+                    .setAutoCancel(true)
+                    .setColor(0xFF4F6BFF);
+            Intent open = launch(c);
+            if (open != null) sb.setContentIntent(PendingIntent.getActivity(c, SUMMARY_ID, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
+            nm.notify(SUMMARY_ID, sb.build());
+        } catch (Exception e) {
+            // abaikan
+        }
     }
 
     /** Telepon masuk: layar penuh, nada dering berulang, tombol Terima / Tolak. */
@@ -186,7 +243,7 @@ public class NxMessagingService extends MessagingService {
         b.setSmallIcon(R.drawable.ic_stat_nx)
                 .setContentTitle(from)
                 .setContentText(notice != null ? notice : body)
-                .setStyle(new Notification.BigTextStyle().bigText(notice != null ? all + "\n" + notice : all))
+                .setGroup(GROUP)
                 .setAutoCancel(true)
                 .setShowWhen(true)
                 .setWhen(System.currentTimeMillis())
@@ -194,6 +251,11 @@ public class NxMessagingService extends MessagingService {
         if (Build.VERSION.SDK_INT < 26) {
             b.setPriority(Notification.PRIORITY_HIGH);
             b.setDefaults(Notification.DEFAULT_ALL);
+        }
+        if (!story && Build.VERSION.SDK_INT >= 24) {
+            b.setStyle(conversation(from, group, all, notice));
+        } else {
+            b.setStyle(new Notification.BigTextStyle().bigText(notice != null ? all + "\n" + notice : all));
         }
 
         Intent open = launch(c);
@@ -218,5 +280,6 @@ public class NxMessagingService extends MessagingService {
             b.addAction(read);
         }
         nm.notify(id, b.build());
+        summary(c, nm);
     }
 }
