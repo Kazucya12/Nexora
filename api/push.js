@@ -1,4 +1,4 @@
-// Dipanggil oleh Supabase Database Webhook (tabel messages, signals DAN stories, INSERT). Mengirim notifikasi FCM ke penerima.
+// Dipanggil oleh Supabase Database Webhook (tabel messages, group_messages, signals DAN stories, INSERT). Mengirim notifikasi FCM ke penerima.
 // signals: hanya kind 'invite' (telepon masuk) yang dikirim, dengan masa berlaku 45 detik supaya tidak berdering terlambat.
 // Env Vercel: FIREBASE_SERVICE_ACCOUNT (isi JSON service account), PUSH_SECRET (bebas, sama dengan header webhook)
 const crypto = require('crypto');
@@ -64,6 +64,44 @@ async function storyPush(b, rec, sa, res) {
   }
 }
 
+// Pesan grup baru -> notifikasi ke semua anggota selain pengirim (webhook tabel group_messages, INSERT).
+async function groupPush(b, rec, sa, req, res) {
+  if (b.type !== 'INSERT' || !rec.group_id || !rec.sender) return res.status(200).json({ ok: true, skip: 1 });
+  if (['re', 'del', 'edit'].includes(rec.kind) || (rec.meta && (rec.meta.pv || rec.meta.pc || rec.meta.gv || rec.meta.bd))) return res.status(200).json({ ok: true, skip: 1 });
+  const db = admin();
+  const gid = String(rec.group_id);
+  const [m, g, p] = await Promise.all([
+    db.from('group_members').select('user_id').eq('group_id', gid).limit(1000),
+    db.from('groups').select('name').eq('id', gid).maybeSingle(),
+    db.from('profiles').select('username').eq('id', rec.sender).maybeSingle(),
+  ]);
+  const ids = (m.data || []).map((x) => x.user_id).filter((u) => String(u) !== String(rec.sender));
+  if (!ids.length) return res.status(200).json({ ok: true, sent: 0 });
+  const t = await db.from('push_tokens').select('user_id,token').in('user_id', ids).limit(2000);
+  const rows = t.data || [];
+  if (!rows.length) return res.status(200).json({ ok: true, sent: 0 });
+  const title = (g.data && g.data.name) || 'Grup';
+  const who = (p.data && p.data.username) || 'Seseorang';
+  const text = rec.kind === 'text' ? String(rec.body || '').slice(0, 100) : (LABEL[rec.kind] || 'Pesan baru');
+  const api = 'https://' + String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  try {
+    const at = await accessToken(sa);
+    const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
+    let sent = 0;
+    await Promise.all(rows.map(async (row) => {
+      const r = await fetch(url, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: { token: row.token, data: { nx: '1', type: 'group', from: title, body: who + ': ' + text, api, rt: sign(String(row.user_id), gid) }, android: { priority: 'HIGH', ttl: '86400s' } } }),
+      });
+      if (r.ok) sent++;
+      else if (r.status === 404 || r.status === 400) await db.from('push_tokens').delete().eq('token', row.token);
+    }));
+    return res.status(200).json({ ok: true, sent });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: 'gagal kirim' });
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
   if (!process.env.PUSH_SECRET || req.headers['x-push-secret'] !== process.env.PUSH_SECRET) return res.status(401).json({ ok: false });
@@ -72,6 +110,7 @@ module.exports = async (req, res) => {
 
   const b = req.body || {}, rec = b.record || {};
   if (b.table === 'stories') return storyPush(b, rec, sa, res);
+  if (b.table === 'group_messages') return groupPush(b, rec, sa, req, res);
   const isCall = b.table === 'signals';
   if (b.type !== 'INSERT' || !rec.recipient || !rec.sender) return res.status(200).json({ ok: true, skip: 1 });
   if (isCall ? rec.kind !== 'invite' : (['re', 'del', 'edit'].includes(rec.kind) || (rec.meta && (rec.meta.pv || rec.meta.pc || rec.meta.gv || rec.meta.bd)))) return res.status(200).json({ ok: true, skip: 1 });
@@ -90,7 +129,7 @@ module.exports = async (req, res) => {
     ? (rec.call_type === 'video' ? '📹 ' : '📞 ') + (grp ? 'Panggilan grup ' : 'Panggilan ') + (rec.call_type === 'video' ? 'video' : 'suara') + ' masuk'
     : rec.kind === 'text' ? String(rec.body || '').slice(0, 100) : (LABEL[rec.kind] || 'Pesan baru');
   const api = 'https://' + String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
-  const rt = isCall ? '' : sign(String(rec.recipient), String(rec.sender));
+  const rt = sign(String(rec.recipient), String(rec.sender));
   try {
     const at = await accessToken(sa);
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
@@ -99,7 +138,7 @@ module.exports = async (req, res) => {
       const r = await fetch(url, {
         method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: isCall
-          ? { token, notification: { title: from, body }, data: { from, type: 'call' }, android: { priority: 'HIGH', ttl: '45s' } }
+          ? { token, data: { nx: '1', type: 'call', from, body, cid: String(rec.call_id || ''), ct: rec.call_type === 'video' ? 'video' : 'voice', grp: grp ? '1' : '', sid: String(rec.sender), api, rt }, android: { priority: 'HIGH', ttl: '45s' } }
           : { token, data: { nx: '1', type: 'chat', from, body, sid: String(rec.sender), api, rt }, android: { priority: 'HIGH', ttl: '86400s' } } }),
       });
       if (r.ok) sent++;
