@@ -15,7 +15,7 @@ async function start(id){const{data,error}=await sb.from('profiles').select('use
  if(!data){err='PROFIL';return}
  err='';mine={id,u:data.username};
  if(msgCh){try{sb.removeChannel(msgCh)}catch(e){}}
- msgCh=sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},pull).subscribe((s,e)=>{rt=s;if(s=='SUBSCRIBED'){rtErr='';pull();beat();blkSync()}else if(s=='CHANNEL_ERROR'||s=='TIMED_OUT'){rtErr=(e&&e.message)||s;if(!rtTry)rtTry=setTimeout(()=>{rtTry=0;if(sb&&mine&&owner==uid)start(mine.id)},5000)}})}
+ msgCh=sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},()=>{pull();deliv()}).subscribe((s,e)=>{rt=s;if(s=='SUBSCRIBED'){rtErr='';pull();deliv();beat();blkSync()}else if(s=='CHANNEL_ERROR'||s=='TIMED_OUT'){rtErr=(e&&e.message)||s;if(!rtTry)rtTry=setTimeout(()=>{rtTry=0;if(sb&&mine&&owner==uid)start(mine.id)},5000)}})}
 
 window.NXO={rt:()=>({s:rt,e:rtErr}),sb:()=>sb,mine:()=>mine,err:()=>err,retry:()=>connect(),ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
 function contact(u,id){const n='@'+u;put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
@@ -49,7 +49,7 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
     else{const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out){for(const k of['x','img','vn','vid','file','loc','stk','q','re'])delete m[k];m.del=1}}
     continue}
    const id=out?r.client_id:'r'+r.client_id;if(M[n].some(m=>m.id==id))continue;
-   const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:1;if(r.read_at)o.ra=Date.parse(r.read_at)||0}
+   const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:(r.delivered_at?4:1);if(r.read_at)o.ra=Date.parse(r.read_at)||0}
    const k0=r.meta||{};
    if(r.kind=='cap'){o.x='⏳ Kapsul Waktu';o.cap={o:+k0.o||0,k:+k0.k||0,x:esc(String(k0.x||'').slice(0,2000))};if(IMG.test(k0.i||''))o.cap.i=k0.i}
    else if(r.kind=='ct')o.ct={name:String(k0.name||'').replace(/[<>"'`&\\]/g,'').slice(0,60),phone:String(k0.phone||'').replace(/[^\d+]/g,'').slice(0,20)};
@@ -140,15 +140,23 @@ addEventListener('online',()=>{flush();pull()});
 let off=0,lastType=0;
 const TG=k=>((S().tg||{})[k])!==false; // sakelar privasi
 async function seen(){if(!TG('Tanda baca'))return;const to=(O().ids||{})[cur];if(!mine||!to||document.hidden)return;await sb.from('messages').update({read_at:new Date().toISOString()}).eq('recipient',mine.id).eq('sender',to).is('read_at',null)}
-async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;const{data}=await sb.from('messages').select('client_id,read_at').eq('sender',mine.id).eq('recipient',to).not('read_at','is',null).order('id',{ascending:false}).limit(60);
- let ch=0;for(const r of data||[]){const m=(M[n]||[]).find(m=>m.id==r.client_id);if(m&&m.net!=3){m.net=3;m.ra=Date.parse(r.read_at)||0;ch=1}}if(ch){save();if(cur==n)draw()}}
+async function reads(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to)return;
+ let q=await sb.from('messages').select('client_id,read_at,delivered_at').eq('sender',mine.id).eq('recipient',to).or('read_at.not.is.null,delivered_at.not.is.null').order('id',{ascending:false}).limit(60);
+ if(q.error)q=await sb.from('messages').select('client_id,read_at').eq('sender',mine.id).eq('recipient',to).not('read_at','is',null).order('id',{ascending:false}).limit(60);
+ const data=q.data;let ch=0;
+ for(const r of data||[]){const m=(M[n]||[]).find(m=>m.id==r.client_id);if(!m)continue;
+  if(r.read_at){if(m.net!=3){m.net=3;m.ra=Date.parse(r.read_at)||0;ch=1}}
+  else if(r.delivered_at&&m.net!=3&&m.net!=4){m.net=4;ch=1}}
+ if(ch){save();if(cur==n)draw()}}
+// tandai pesan masuk sebagai "terkirim" begitu aplikasi penerima menerimanya (terpisah dari "dibaca")
+let delivBusy=0;async function deliv(){if(!mine||!sb||delivBusy)return;delivBusy=1;try{await sb.from('messages').update({delivered_at:new Date().toISOString()}).eq('recipient',mine.id).is('delivered_at',null)}catch(e){}delivBusy=0}
 async function beat(to){if(!TG('Status online & terakhir dilihat'))return;if(!TG('Indikator mengetik'))to=null;if(!mine||document.hidden)return;const{data}=await sb.from('status').upsert({id:mine.id,typing_to:to||null}).select('seen').single();if(data)off=Date.parse(data.seen)-Date.now()}
 async function peer(){const to=(O().ids||{})[cur],n=cur;if(!mine||!to||document.hidden)return;const{data}=await sb.from('status').select('seen,typing_to').eq('id',to).maybeSingle();
  const e=$('#chat .top .who small')||$('#chat .top .who')?.lastElementChild;if(!e||cur!=n)return;const age=data?Date.now()+off-Date.parse(data.seen):1e12;
  e.textContent=!data?'Kontak ChatHub':data.typing_to==mine.id&&age<6000?'sedang mengetik…':age<45000?'online':'terakhir dilihat '+new Date(data.seen).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
 document.addEventListener('input',e=>{const to=(O().ids||{})[cur];if(e.target.id=='mi'&&to&&Date.now()-lastType>3000){lastType=Date.now();beat(to)}});
 const sd0=window.snd;window.snd=(...a)=>{const to=(O().ids||{})[cur];const r=sd0(...a);if(to&&lastType){lastType=0;beat()}return r};
-setInterval(()=>{peer();seen();reads()},3000);setInterval(()=>{if(Date.now()-lastType>6000)beat()},20000);
+setInterval(()=>{peer();seen();reads()},3000);setInterval(()=>{if(!document.hidden)deliv()},10000);setInterval(()=>{if(Date.now()-lastType>6000)beat()},20000);
 
 // ---------- halaman akun ----------
 const page=h=>{const s=$('#sub');s.classList.add('on');s.innerHTML=`<div class="top"><button class="ib" aria-label="Kembali" onclick="$('#sub').classList.remove('on')">←</button><h3>Akun online</h3></div><div class="body"><div class="pad">${h}</div></div>`};
@@ -185,7 +193,7 @@ const su0=window.sub;window.sub=k=>{su0(k);const b=$('#sub.on .body');if(k!='kon
 // centang jujur untuk chat online: 🕓 menunggu, ✓ sudah sampai server
 const dr0=window.draw;window.draw=()=>{const on=(O().ids||{})[cur];if(on)for(const m of M[cur]||[])delete m.ts;dr0();if(!on)return;
  const s=$('#ms .sysm');if(s)s.textContent='Pesan dikirim lewat server. Belum terenkripsi ujung-ke-ujung.';
- for(const m of M[cur])if(m.me&&(m.net===0||m.net===2||m.net===3)){const e=$(`#ms [onclick*="'${m.id}'"] small`);if(e)e.innerHTML=e.innerHTML.replace('✓',m.net==2?'⚠️ gagal':m.net?'<span class="tk rd">✓✓</span>':'🕓')}};
+ for(const m of M[cur])if(m.me&&(m.net===0||m.net===2||m.net===3||m.net===4)){const e=$(`#ms [onclick*="'${m.id}'"] small`);if(e)e.innerHTML=e.innerHTML.replace('✓',m.net==2?'⚠️ gagal':m.net==4?'<span class="tk">✓✓</span>':m.net?'<span class="tk rd">✓✓</span>':'🕓')}};
 const op0=window.openChat;window.openChat=n=>{op0(n);if((O().ids||{})[n])draw()};
 let starting=0;setInterval(async()=>{if(!sb||mine||starting||owner!=uid)return;starting=1;try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id);else err='SESI'}catch(e){err='Jaringan: '+e.message}starting=0},8000);
 })();
