@@ -9,35 +9,43 @@ import android.app.RemoteInput;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioAttributes;
 import android.os.Build;
+import android.provider.Settings;
 import com.capacitorjs.plugins.pushnotifications.MessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Notifikasi pesan/story saat aplikasi ditutup: tampil seperti notifikasi chat biasa,
- * dengan tombol "Balas" (balas langsung) dan "Tandai Sudah Dibaca".
- * Server (api/push.js) mengirim pesan data-only: nx=1, type=chat|story, from, body, sid, api, rt.
+ * Notifikasi saat aplikasi ditutup/di latar belakang, seperti aplikasi chat biasa:
+ *  - chat pribadi: Balas + Tandai Sudah Dibaca
+ *  - chat grup: Balas
+ *  - telepon masuk: layar penuh + nada dering + Terima / Tolak
+ *  - story baru
+ * Server (api/push.js) mengirim pesan data-only: nx=1, type=chat|group|call|story, from, body, api, rt, ...
  */
 public class NxMessagingService extends MessagingService {
-    static final String CH_CHAT = "nx_chat", CH_STORY = "nx_story", KEY_REPLY = "nx_reply";
+    static final String CH_CHAT = "nx_chat", CH_STORY = "nx_story", CH_CALL = "nx_call2", KEY_REPLY = "nx_reply";
+    static final int CALL_ID = 7771;
 
     @Override
     public void onMessageReceived(RemoteMessage m) {
         Map<String, String> d = m.getData();
         if (d != null && "1".equals(d.get("nx"))) {
+            String type = nz(d.get("type"));
             if (!foreground(this)) {
                 try {
-                    show(this, d, null);
+                    if ("call".equals(type)) showCall(this, d);
+                    else show(this, d, null);
                 } catch (Exception e) {
                     // jangan sampai gagal tampil membuat layanan crash
                 }
             }
             // beri tahu pengirim: pesan sudah sampai di HP ini (centang dua abu-abu)
-            if ("chat".equals(d.get("type"))) {
+            if ("chat".equals(type)) {
                 try {
-                    NxActionReceiver.post(nz(d.get("api")), nz(d.get("rt")), "delivered", "");
+                    NxActionReceiver.post(nz(d.get("api")), nz(d.get("rt")), "delivered", "", "");
                 } catch (Exception e) {
                     // abaikan; aplikasi akan menandai saat dibuka
                 }
@@ -94,17 +102,80 @@ public class NxMessagingService extends MessagingService {
         NotificationChannel a = new NotificationChannel(CH_CHAT, "Pesan", NotificationManager.IMPORTANCE_HIGH);
         a.enableVibration(true);
         NotificationChannel b = new NotificationChannel(CH_STORY, "Story", NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel r = new NotificationChannel(CH_CALL, "Panggilan masuk", NotificationManager.IMPORTANCE_HIGH);
+        AudioAttributes aa = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+        r.setSound(Settings.System.DEFAULT_RINGTONE_URI, aa);
+        r.enableVibration(true);
+        r.setVibrationPattern(new long[] {0, 800, 500, 800, 500, 800});
+        r.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(a);
         nm.createNotificationChannel(b);
+        nm.createNotificationChannel(r);
+    }
+
+    static Intent launch(Context c) {
+        Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (open != null) open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return open;
+    }
+
+    static int immutable() {
+        return Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
+    }
+
+    /** Telepon masuk: layar penuh, nada dering berulang, tombol Terima / Tolak. */
+    static void showCall(Context c, Map<String, String> d) {
+        String from = nz(d.get("from")), body = nz(d.get("body")), rt = nz(d.get("rt")), api = nz(d.get("api")), cid = nz(d.get("cid"));
+        boolean grp = "1".equals(d.get("grp"));
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        channels(nm);
+        Intent accept = launch(c);
+        if (accept == null) return;
+        accept.putExtra("nx_call", "1").putExtra("nx_accept", "1");
+        PendingIntent ap = PendingIntent.getActivity(c, CALL_ID + 1, accept, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+        Intent show = launch(c);
+        show.putExtra("nx_call", "1");
+        PendingIntent full = PendingIntent.getActivity(c, CALL_ID + 2, show, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_CALL) : new Notification.Builder(c);
+        b.setSmallIcon(R.drawable.ic_stat_nx)
+                .setContentTitle(from)
+                .setContentText(body)
+                .setCategory(Notification.CATEGORY_CALL)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setContentIntent(full)
+                .setFullScreenIntent(full, true)
+                .setColor(0xFF4F6BFF);
+        if (Build.VERSION.SDK_INT >= 26) {
+            b.setTimeoutAfter(45000);
+        } else {
+            b.setPriority(Notification.PRIORITY_MAX);
+            b.setSound(Settings.System.DEFAULT_RINGTONE_URI);
+            b.setVibrate(new long[] {0, 800, 500, 800, 500, 800});
+        }
+        if (!grp && rt.length() > 0 && api.startsWith("https://") && cid.length() > 0) {
+            Intent dc = new Intent(c, NxActionReceiver.class).setAction("nx.decline");
+            dc.putExtra("id", CALL_ID).putExtra("rt", rt).putExtra("api", api).putExtra("cid", cid);
+            PendingIntent dp = PendingIntent.getBroadcast(c, CALL_ID + 3, dc, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+            b.addAction(new Notification.Action.Builder(R.drawable.ic_stat_nx, "Tolak", dp).build());
+        }
+        b.addAction(new Notification.Action.Builder(R.drawable.ic_stat_nx, "Terima", ap).build());
+        Notification n = b.build();
+        n.flags |= Notification.FLAG_INSISTENT;
+        nm.notify(CALL_ID, n);
     }
 
     /** notice != null: tampilkan ulang notifikasi dengan catatan (mis. balasan gagal). */
     static void show(Context c, Map<String, String> d, String notice) {
-        boolean story = "story".equals(d.get("type"));
+        String type = nz(d.get("type"));
+        boolean story = "story".equals(type), group = "group".equals(type);
         String from = nz(d.get("from")), body = nz(d.get("body")), rt = nz(d.get("rt")), api = nz(d.get("api"));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         channels(nm);
-        int id = ((story ? "s:" : "c:") + from).hashCode() & 0x7fffffff;
+        int id = ((story ? "s:" : group ? "g:" : "c:") + from).hashCode() & 0x7fffffff;
         id = (id % 900000) + 1000;
         String all = notice == null ? addLine(c, id, body) : lines(c, id);
         if (all.isEmpty()) all = body;
@@ -125,26 +196,23 @@ public class NxMessagingService extends MessagingService {
             b.setDefaults(Notification.DEFAULT_ALL);
         }
 
-        Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        Intent open = launch(c);
         if (open != null) {
-            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            int imm = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-            b.setContentIntent(PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | imm));
+            b.setContentIntent(PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
         }
 
         if (!story && rt.length() > 0 && api.startsWith("https://")) {
             Intent r = new Intent(c, NxActionReceiver.class).setAction("nx.reply");
-            r.putExtra("id", id).putExtra("rt", rt).putExtra("api", api).putExtra("from", from);
+            r.putExtra("id", id).putExtra("rt", rt).putExtra("api", api).putExtra("from", from).putExtra("group", group);
             int mut = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
             PendingIntent rp = PendingIntent.getBroadcast(c, id, r, PendingIntent.FLAG_UPDATE_CURRENT | mut);
             RemoteInput ri = new RemoteInput.Builder(KEY_REPLY).setLabel("Ketik balasan…").build();
             Notification.Action reply = new Notification.Action.Builder(R.drawable.ic_stat_nx, "Balas", rp)
                     .addRemoteInput(ri).build();
 
-            Intent rd = new Intent(c, NxActionReceiver.class).setAction("nx.read");
+            Intent rd = new Intent(c, NxActionReceiver.class).setAction(group ? "nx.dismiss" : "nx.read");
             rd.putExtra("id", id).putExtra("rt", rt).putExtra("api", api).putExtra("from", from);
-            int imm = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-            PendingIntent dp = PendingIntent.getBroadcast(c, id + 1, rd, PendingIntent.FLAG_UPDATE_CURRENT | imm);
+            PendingIntent dp = PendingIntent.getBroadcast(c, id + 1, rd, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
             Notification.Action read = new Notification.Action.Builder(R.drawable.ic_stat_nx, "Tandai Sudah Dibaca", dp).build();
             b.addAction(reply);
             b.addAction(read);
