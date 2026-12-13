@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.json.JSONObject;
 
-/** Menangani tombol "Balas" dan "Tandai Sudah Dibaca" dari notifikasi (aplikasi tidak perlu dibuka). */
+/** Tombol di notifikasi: Balas (pribadi & grup), Tandai Sudah Dibaca, Tolak telepon. Aplikasi tidak perlu dibuka. */
 public class NxActionReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context c, final Intent i) {
@@ -23,16 +23,27 @@ public class NxActionReceiver extends BroadcastReceiver {
         final String rt = NxMessagingService.nz(i.getStringExtra("rt"));
         final String api = NxMessagingService.nz(i.getStringExtra("api"));
         final String from = NxMessagingService.nz(i.getStringExtra("from"));
+        final String cid = NxMessagingService.nz(i.getStringExtra("cid"));
+        final boolean group = i.getBooleanExtra("group", false);
+        final NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+
+        if ("nx.dismiss".equals(act)) {
+            nm.cancel(id);
+            NxMessagingService.clear(c, id);
+            return;
+        }
         String t = "";
         final boolean reply = "nx.reply".equals(act);
+        final boolean decline = "nx.decline".equals(act);
         if (reply) {
-            Bundle r = RemoteInput_results(i);
+            Bundle r = android.app.RemoteInput.getResultsFromIntent(i);
             CharSequence cs = r == null ? null : r.getCharSequence(NxMessagingService.KEY_REPLY);
             t = cs == null ? "" : cs.toString().trim();
             if (t.isEmpty()) return;
-        } else if (!"nx.read".equals(act)) {
+        } else if (!"nx.read".equals(act) && !decline) {
             return;
         }
+        if (decline) nm.cancel(id); // hentikan nada dering segera
         final String text = t;
         final PendingResult pr = goAsync();
         new Thread(new Runnable() {
@@ -40,13 +51,15 @@ public class NxActionReceiver extends BroadcastReceiver {
             public void run() {
                 boolean ok = false;
                 try {
-                    ok = post(api, rt, reply ? "reply" : "read", text);
+                    String apiAct = decline ? "decline" : reply ? (group ? "greply" : "reply") : "read";
+                    ok = post(api, rt, apiAct, text, cid);
                 } catch (Exception e) {
                     ok = false;
                 }
                 try {
-                    NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-                    if (!reply) {
+                    if (decline) {
+                        // sudah dibatalkan di atas
+                    } else if (!reply) {
                         if (ok) {
                             nm.cancel(id);
                             NxMessagingService.clear(c, id);
@@ -67,7 +80,7 @@ public class NxActionReceiver extends BroadcastReceiver {
                         nm.cancel(id);
                     } else {
                         Map<String, String> d = new HashMap<String, String>();
-                        d.put("type", "chat");
+                        d.put("type", group ? "group" : "chat");
                         d.put("from", from);
                         d.put("rt", rt);
                         d.put("api", api);
@@ -82,11 +95,7 @@ public class NxActionReceiver extends BroadcastReceiver {
         }).start();
     }
 
-    private static Bundle RemoteInput_results(Intent i) {
-        return android.app.RemoteInput.getResultsFromIntent(i);
-    }
-
-    static boolean post(String api, String rt, String act, String text) throws Exception {
+    static boolean post(String api, String rt, String act, String text, String cid) throws Exception {
         if (!api.startsWith("https://") || rt.isEmpty()) return false;
         HttpURLConnection h = (HttpURLConnection) new URL(api + "/api/reply").openConnection();
         try {
@@ -95,7 +104,7 @@ public class NxActionReceiver extends BroadcastReceiver {
             h.setRequestMethod("POST");
             h.setDoOutput(true);
             h.setRequestProperty("Content-Type", "application/json");
-            String json = new JSONObject().put("rt", rt).put("act", act).put("text", text).toString();
+            String json = new JSONObject().put("rt", rt).put("act", act).put("text", text).put("cid", cid).toString();
             OutputStream o = h.getOutputStream();
             o.write(json.getBytes("UTF-8"));
             o.close();
