@@ -26,11 +26,21 @@ public class NxMessagingService extends MessagingService {
     @Override
     public void onMessageReceived(RemoteMessage m) {
         Map<String, String> d = m.getData();
-        if (d != null && "1".equals(d.get("nx")) && !foreground(this)) {
-            try {
-                show(this, d, null);
-            } catch (Exception e) {
-                // jangan sampai gagal tampil membuat layanan crash
+        if (d != null && "1".equals(d.get("nx"))) {
+            if (!foreground(this)) {
+                try {
+                    show(this, d, null);
+                } catch (Exception e) {
+                    // jangan sampai gagal tampil membuat layanan crash
+                }
+            }
+            // beri tahu pengirim: pesan sudah sampai di HP ini (centang dua abu-abu)
+            if ("chat".equals(d.get("type"))) {
+                try {
+                    NxActionReceiver.post(nz(d.get("api")), nz(d.get("rt")), "delivered", "");
+                } catch (Exception e) {
+                    // abaikan; aplikasi akan menandai saat dibuka
+                }
             }
         }
         super.onMessageReceived(m);
