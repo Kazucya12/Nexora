@@ -56,5 +56,5 @@ const e5=window.enter;window.enter=function(){e5.apply(this,arguments);const cl=
 
 // 7. Tema "ikuti sistem" ikut berubah otomatis
 const mq=matchMedia('(prefers-color-scheme: light)');
-mq.addEventListener&&mq.addEventListener('change',()=>{if(baca('nexora_tema',{}).t=='system')tema()});
+mq.addEventListener&&mq.addEventListener('change',()=>{if((baca('nexora_tema',{}).t||'system')=='system')tema()});
 })();
