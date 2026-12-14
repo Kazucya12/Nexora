@@ -1,0 +1,272 @@
+// NEXORA fitur45: ENKRIPSI UJUNG-KE-UJUNG (E2EE) untuk chat 1-lawan-1 online.
+// - Tiap akun punya pasangan kunci ECDH P-256 yang dibuat DI PERANGKAT. Kunci privat tidak pernah dikirim ke server
+//   (kecuali cadangan yang sudah dienkripsi dengan kata sandi cadangan pilihan pengguna, tabel e2e_backup).
+// - Kunci publik disimpan di tabel e2e_keys (lihat e2e.sql). Kunci pesan = ECDH -> HKDF -> AES-256-GCM.
+// - Yang dienkripsi: teks, edit pesan, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
+//   Belum: lokasi, kontak, kapsul waktu, reaksi, tanda baca/online, nama pengirim-penerima & waktu (metadata), chat grup.
+// - Fungsi dipanggil dari fitur12.js: NXE.seal (sebelum kirim), NXE.open (setelah baca), NXE.openBlob (media).
+(()=>{
+if(!window.NX_SERVER||!NX_SERVER.url||!window.crypto||!crypto.subtle)return;
+const NXO=()=>window.NXO||{},SB=()=>NXO().sb&&NXO().sb(),ME=()=>NXO().mine&&NXO().mine();
+const te=new TextEncoder(),td=new TextDecoder(),SU=crypto.subtle;
+const b64=a=>{a=new Uint8Array(a);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=a=>[...new Uint8Array(a)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const B64U=/^[A-Za-z0-9_-]{43}$/;
+const okPub=j=>!!j&&j.kty=='EC'&&j.crv=='P-256'&&B64U.test(j.x||'')&&B64U.test(j.y||'');
+const okXY=j=>!!j&&B64U.test(j.x||'')&&B64U.test(j.y||'');
+const cleanPub=j=>({kty:'EC',crv:'P-256',x:j.x,y:j.y});
+const fpOf=async j=>hex(await SU.digest('SHA-256',te.encode(j.x+'.'+j.y))).slice(0,16);
+const txt=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const noTbl=e=>/relation|schema cache|does not exist|e2e_keys|e2e_backup/i.test((e&&e.message)||'');
+const ID=/^[0-9a-f-]{36}$/i;
+const aad=(s,r,c,k)=>te.encode(`${s}|${r}|${c}|${k}`);
+const RING_MAX=12;
+
+// ---------- status ----------
+// state: init | busy | ready | restore (ada kunci di server, tidak di perangkat ini) | conflict (server memakai kunci yang tidak kita punya) | off
+const fresh=()=>({uid:null,state:'init',ring:[],srv:null,off:0,peers:{}});
+let st=fresh(),kc=new Map(),setting=0,asked=0,warned=0;
+const LK=id=>'nx-e2e-kr-'+id,PK=id=>'nx-e2e-pin-'+id;
+function loadRing(id){try{const a=JSON.parse(localStorage.getItem(LK(id))||'[]');return(Array.isArray(a)?a:[]).filter(k=>k&&k.priv&&okPub(k.pub)&&typeof k.fp=='string').slice(-RING_MAX)}catch(e){return[]}}
+function saveRing(){try{localStorage.setItem(LK(st.uid),JSON.stringify(st.ring));return true}catch(e){T&&T('Penyimpanan browser penuh/tidak tersedia, kunci enkripsi tidak tersimpan');return false}}
+const pins=()=>{try{return JSON.parse(localStorage.getItem(PK(st.uid))||'{}')||{}}catch(e){return{}}};
+const savePins=P=>{try{localStorage.setItem(PK(st.uid),JSON.stringify(P))}catch(e){}};
+// TOFU: kunci pertama lawan bicara dicatat; bila berubah -> tandai "berubah" sampai pengguna memeriksa kode keamanan
+function note(id,fp){const P=pins(),p=P[id];if(!p){P[id]={fp,ok:false};savePins(P);return false}
+ if(p.fp!=fp){P[id]={fp,ok:false,chg:1};savePins(P);return true}return !!p.chg}
+const warn=m=>{if(!warned){warned=1;try{T(m)}catch(e){}}};
+
+// ---------- kripto ----------
+async function gen(){
+ const k=await SU.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+ const priv=await SU.exportKey('jwk',k.privateKey),pub=cleanPub(await SU.exportKey('jwk',k.publicKey));
+ return{pub,priv,fp:await fpOf(pub)}}
+async function shared(mk,otherPub){
+ const ofp=await fpOf(otherPub),id=mk.fp+'|'+ofp;if(kc.has(id))return kc.get(id);
+ const sk=await SU.importKey('jwk',mk.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+ const pk=await SU.importKey('jwk',cleanPub(otherPub),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const bits=await SU.deriveBits({name:'ECDH',public:pk},sk,256);
+ const hk=await SU.importKey('raw',bits,'HKDF',false,['deriveKey']);
+ const key=await SU.deriveKey({name:'HKDF',hash:'SHA-256',salt:te.encode('nexora-e2e-v1'),info:te.encode([mk.fp,ofp].sort().join('|'))},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ kc.set(id,key);return key}
+const curKey=()=>st.state=='ready'?(st.ring.find(k=>k.fp==st.srv)||null):null;
+
+async function getPeer(id,force){
+ if(!ID.test(id||''))return null;
+ const c=st.peers[id];if(c&&!force&&Date.now()-c.t<300000)return c.pub?c:null;
+ const sb=SB();if(!sb)return null;
+ const{data,error}=await sb.from('e2e_keys').select('pub').eq('user_id',id).maybeSingle();
+ if(error){if(noTbl(error))st.off=1;return null}
+ const pub=data&&okPub(data.pub)?cleanPub(data.pub):null;
+ st.peers[id]={t:Date.now(),pub,fp:pub?await fpOf(pub):null};
+ return pub?st.peers[id]:null}
+
+// ---------- kirim: enkripsi baris `messages` ----------
+const BLOBK=['vn','video','file'],IMGK=['img','stk','once'];
+// Mengembalikan undefined bila TIDAK dienkripsi (kirim biasa), atau {blob} (blob terenkripsi / null) bila dienkripsi.
+async function seal(row,peerId,blob){
+ try{
+  if(st.off||st.state!='ready')return;
+  const kind=row.kind;
+  if(!(kind=='text'||kind=='edit'||BLOBK.includes(kind)||IMGK.includes(kind)))return;
+  const peer=await getPeer(peerId),mk=curKey(),me=ME();if(!peer||!mk||!me)return;
+  if(!row.client_id)return;
+  note(peerId,peer.fp);
+  const m={...(row.meta||{})},keep={};
+  for(const f of['rid','qm','ref'])if(f in m){keep[f]=m[f];delete m[f]}
+  delete m.e2;delete m.e2b;
+  let isBlob=BLOBK.includes(kind)||IMGK.includes(kind);
+  if(IMGK.includes(kind)){
+   if(!/^data:image\/(png|jpeg|gif|webp);base64,/.test(row.img||''))return;
+   blob=await(await fetch(row.img)).blob();m.k=kind;row.kind='file';row.img=null}
+  else if(BLOBK.includes(kind)&&!blob)return;
+  const body=row.body==null?'':String(row.body);
+  if(isBlob)m.t=blob.type||'';
+  const pay={b:body,m},iv=rnd(12),A=aad(me.id,peerId,row.client_id,row.kind),key=await shared(mk,peer.pub);
+  const ct=await SU.encrypt({name:'AES-GCM',iv,additionalData:A},key,te.encode(JSON.stringify(pay)));
+  const e2={v:1,sp:{x:mk.pub.x,y:mk.pub.y},rp:{x:peer.pub.x,y:peer.pub.y},iv:b64(iv),ct:b64(ct)};
+  row.meta={...keep,e2};
+  if(row.kind=='text'||row.kind=='edit')row.body='🔒 Pesan terenkripsi';
+  let out=null;
+  if(isBlob){
+   row.meta.e2b=1;row.meta.name='terenkripsi';
+   const biv=rnd(12),bct=await SU.encrypt({name:'AES-GCM',iv:biv,additionalData:A},key,await blob.arrayBuffer());
+   out=new Blob([biv,bct],{type:'application/octet-stream'})}
+  return{blob:out}
+ }catch(e){console.warn('E2E seal',e);return}}
+
+// ---------- terima: buka baris `messages` ----------
+async function openOne(r,me){
+ const e=r.meta&&r.meta.e2;
+ if(!e||e.v!=1||!okXY(e.sp)||!okXY(e.rp)||typeof e.iv!='string'||typeof e.ct!='string')throw new Error('format');
+ const sf=await fpOf(e.sp),rf=await fpOf(e.rp),mine=r.sender==me;
+ const mk=st.ring.find(k=>k.fp==(mine?sf:rf));if(!mk)throw new Error('kunci');
+ const key=await shared(mk,mine?e.rp:e.sp);
+ const pt=await SU.decrypt({name:'AES-GCM',iv:unb64(e.iv),additionalData:aad(r.sender,r.recipient,r.client_id,r.kind)},key,unb64(e.ct));
+ const p=JSON.parse(td.decode(pt));
+ if(!mine)note(r.sender,sf);
+ const m=p.m&&typeof p.m=='object'?p.m:{};delete m.e2;delete m.e2b;
+ r.body=typeof p.b=='string'?p.b:'';
+ r.meta={...(r.meta||{}),...m}}
+async function open(rows,me){
+ for(const r of rows||[]){
+  if(!r||!r.meta||!r.meta.e2)continue;
+  try{await openOne(r,me)}
+  catch(e){r.body=r.kind=='text'?'🔒 Pesan terenkripsi — tidak bisa dibuka di perangkat ini':'';r.meta={...r.meta,nxefail:1}}}}
+async function openBlob(b,r,me){
+ const e=r.meta&&r.meta.e2;if(!e||!okXY(e.sp)||!okXY(e.rp))throw new Error('format');
+ const sf=await fpOf(e.sp),rf=await fpOf(e.rp),mine=r.sender==me;
+ const mk=st.ring.find(k=>k.fp==(mine?sf:rf));if(!mk)throw new Error('kunci');
+ const key=await shared(mk,mine?e.rp:e.sp),buf=new Uint8Array(await b.arrayBuffer());
+ if(buf.length<29)throw new Error('data');
+ const pt=await SU.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:aad(r.sender,r.recipient,r.client_id,r.kind)},key,buf.slice(12));
+ const t=/^[\w.+\/-]{1,100}(;codecs=[\w.,]+)?$/.test(r.meta.t||'')?r.meta.t:'';
+ return new Blob([pt],{type:t})}
+
+// ---------- cadangan kunci (dibungkus kata sandi) ----------
+const IT=600000;
+async function wrapKey(pass,salt){
+ const base=await SU.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);
+ return SU.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:IT},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function wrap(ring,pass){
+ const salt=rnd(16),iv=rnd(12),k=await wrapKey(pass,salt);
+ const ct=await SU.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(ring)));
+ return{v:1,it:IT,s:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function unwrap(w,pass){
+ if(!w||w.v!=1||w.it!=IT)throw new Error('format');
+ const k=await wrapKey(pass,unb64(w.s));
+ const pt=await SU.decrypt({name:'AES-GCM',iv:unb64(w.iv)},k,unb64(w.ct));
+ const a=JSON.parse(td.decode(pt));
+ if(!Array.isArray(a))throw new Error('format');
+ const out=[];for(const k2 of a){if(k2&&k2.priv&&okPub(k2.pub)&&(await fpOf(k2.pub))==k2.fp)out.push({pub:cleanPub(k2.pub),priv:k2.priv,fp:k2.fp})}
+ return out}
+
+// ---------- siapkan kunci ----------
+async function publish(k){
+ const sb=SB(),me=ME();if(!sb||!me)return false;
+ const{error}=await sb.from('e2e_keys').upsert({user_id:me.id,pub:k.pub,updated_at:new Date().toISOString()});
+ if(error){if(noTbl(error)){st.off=1;warn('Enkripsi belum aktif di server: jalankan e2e.sql di Supabase')}else warn('Gagal menyimpan kunci enkripsi: '+error.message);return false}
+ st.srv=k.fp;return true}
+async function setup(){
+ const sb=SB(),me=ME();if(!sb||!me||setting)return;setting=1;
+ try{
+  const uid=me.id;st={...fresh(),uid,state:'busy'};kc.clear();asked=0;
+  st.ring=loadRing(uid);
+  const{data,error}=await sb.from('e2e_keys').select('pub').eq('user_id',uid).maybeSingle();
+  if(st.uid!=uid)return;
+  if(error){st.state='off';if(noTbl(error)){st.off=1;warn('Enkripsi belum aktif di server: jalankan e2e.sql di Supabase')}return}
+  const sp=data&&okPub(data.pub)?cleanPub(data.pub):null;st.srv=sp?await fpOf(sp):null;
+  if(st.ring.length){
+   if(sp&&st.ring.some(k=>k.fp==st.srv))st.state='ready';
+   else if(!sp){st.state=(await publish(st.ring[st.ring.length-1]))?'ready':'off'}
+   else st.state='conflict'}
+  else if(!sp){
+   const k=await gen();st.ring=[k];
+   if(!saveRing()){st.ring=[];st.state='off';return}
+   st.state=(await publish(k))?'ready':'off';
+   if(st.state=='ready')T('🔒 Chat 1-lawan-1 kini dienkripsi ujung-ke-ujung. Buat cadangan kunci di Pengaturan › Keamanan akun')}
+  else{st.state='restore';if(!asked){asked=1;setTimeout(()=>window.nxeRestore&&nxeRestore(1),1500)}}
+ }finally{setting=0}}
+setInterval(()=>{const me=ME();
+ if(!me||!SB()){if(st.uid){st=fresh();kc.clear()}return}
+ if(st.uid!=me.id&&!setting)setup()},1500);
+
+// ---------- tampilan ----------
+const label=()=>({ready:'Aktif',restore:'Perlu dipulihkan',conflict:'Kunci tidak cocok',off:'Tidak aktif',busy:'Menyiapkan…',init:'Menyiapkan…'}[st.state]||'');
+const safety=async(a,b)=>{
+ const[x,y]=[a,b].map(j=>j.x+'.'+j.y).sort(),h=new Uint8Array(await SU.digest('SHA-256',te.encode(x+'|'+y)));
+ let n=0n;for(const v of h.subarray(0,25))n=(n<<8n)|BigInt(v);
+ return n.toString().padStart(60,'0').slice(-60).match(/.{5}/g)};
+const curN=()=>typeof cur=='undefined'?null:cur;
+const peerId=()=>(NXO().ids&&NXO().ids()||{})[curN()];
+const fld=(id,ph)=>`<input class="fld" id="${id}" type="password" placeholder="${ph}" autocomplete="new-password">`;
+
+window.nxePage=async()=>{
+ if(typeof lock=='function'&&lock())return;
+ const sb=SB();if(!sb)return T('Server belum terhubung');
+ const R=(i,t,d,f)=>rw(i,t,d,f);
+ let bk='';
+ try{const{data,error}=await sb.from('e2e_backup').select('updated_at').eq('user_id',ME().id).maybeSingle();bk=error?'Tidak bisa dicek':data?'Ada · '+new Date(data.updated_at||Date.now()).toLocaleDateString('id-ID'):'Belum ada'}catch(e){bk='Tidak bisa dicek'}
+ const me=st.ring.find(k=>k.fp==st.srv);
+ let h=`<p class="mu" style="padding:12px 16px">Pesan, foto, video, file, dan pesan suara di chat 1-lawan-1 dikunci di perangkatmu dan hanya bisa dibuka lawan bicaramu — server hanya menyimpan data teracak. Yang belum terlindungi: lokasi, kontak, kapsul waktu, reaksi, chat grup, serta siapa berbicara dengan siapa dan kapan.</p>`
+  +`<div class="sec">Status</div>`+R('🔒','Enkripsi ujung-ke-ujung',label()+(me?' · kode kunci '+me.fp.slice(0,8):''),"nxePage()");
+ if(st.state=='ready')h+=`<div class="sec">Cadangan kunci</div>`+R('🗝️','Cadangkan kunci',bk+' · dilindungi kata sandi cadangan','nxeBackup()')
+  +`<div class="sec">Lanjutan</div>`+R('🔄','Buat kunci baru','Kunci lama tetap dipakai untuk membuka pesan lama','nxeRotate()');
+ else if(st.state=='restore'||st.state=='conflict')h+=`<div class="sec">Perbaiki</div>`+R('🗝️','Pulihkan kunci dari cadangan','Cadangan: '+bk,'nxeRestore()')+R('🆕',st.state=='restore'?'Buat kunci baru (pesan lama tidak terbuka)':'Pakai kunci perangkat ini','Ganti kunci milikmu di server','nxeRotate()');
+ else if(st.state=='off')h+=`<p class="mu" style="padding:0 16px">Fitur ini belum aktif di server. Admin perlu menjalankan e2e.sql di Supabase.</p>`;
+ hal2('Enkripsi ujung-ke-ujung',h,'')};
+window.nxeBackup=()=>{
+ if(st.state!='ready')return T('Kunci belum siap');
+ sheet(`<h3>Cadangkan kunci</h3><p class="mu" style="padding:0 16px">Dengan cadangan, kamu bisa membuka pesan lama setelah ganti HP atau masuk di perangkat baru. Kata sandi ini <b>tidak bisa direset</b> — kalau lupa, cadangan tidak bisa dibuka.</p><div class="pad" style="gap:10px">${fld('nxb1','Kata sandi cadangan (min. 8 karakter)')}${fld('nxb2','Ulangi kata sandi cadangan')}<button class="btn" id="nxbk" onclick="nxeBackupOk()">Simpan cadangan</button></div>`)};
+window.nxeBackupOk=async()=>{
+ const a=$('#nxb1').value;if(a.length<8)return T('Minimal 8 karakter');if(a!=$('#nxb2').value)return T('Kata sandi tidak sama');
+ const b=$('#nxbk');b.disabled=true;b.textContent='Menyimpan…';
+ try{const w=await wrap(st.ring,a),{error}=await SB().from('e2e_backup').upsert({user_id:ME().id,wrapped:w,updated_at:new Date().toISOString()});
+  if(error)throw error;sheetX();T('Cadangan kunci tersimpan');if(document.querySelector('#sub.on'))nxePage()}
+ catch(e){b.disabled=false;b.textContent='Simpan cadangan';T(noTbl(e)?'Jalankan e2e.sql di Supabase dulu':'Gagal menyimpan cadangan')}};
+window.nxeRestore=auto=>{
+ if(st.state!='restore'&&st.state!='conflict'&&auto)return;
+ sheet(`<h3>Pulihkan kunci</h3><p class="mu" style="padding:0 16px">${auto?'Akunmu sudah punya kunci enkripsi di perangkat lain. ':''}Masukkan kata sandi cadangan untuk membuka pesan lamamu di perangkat ini.</p><div class="pad" style="gap:10px">${fld('nxr1','Kata sandi cadangan')}<button class="btn" id="nxrk" onclick="nxeRestoreOk()">Pulihkan</button><button class="btn g" onclick="sheetX();nxeRotate()">Tidak punya cadangan · buat kunci baru</button></div>`)};
+window.nxeRestoreOk=async()=>{
+ const p=$('#nxr1').value;if(!p)return T('Isi kata sandi cadangan');
+ const b=$('#nxrk');b.disabled=true;b.textContent='Memulihkan…';
+ try{
+  const{data,error}=await SB().from('e2e_backup').select('wrapped').eq('user_id',ME().id).maybeSingle();
+  if(error)throw error;if(!data)throw new Error('none');
+  let ring;try{ring=await unwrap(data.wrapped,p)}catch(e){b.disabled=false;b.textContent='Pulihkan';return T('Kata sandi cadangan salah')}
+  const seen=new Set(st.ring.map(k=>k.fp));for(const k of ring)if(!seen.has(k.fp)){st.ring.push(k);seen.add(k.fp)}
+  st.ring=st.ring.slice(-RING_MAX);kc.clear();saveRing();
+  if(st.ring.some(k=>k.fp==st.srv)){st.state='ready';sheetX();T('Kunci dipulihkan. Pesan baru akan terbuka')}
+  else{st.state='conflict';sheetX();T('Cadangan ini lebih lama dari kunci di server. Pilih "Pakai kunci perangkat ini" atau buat kunci baru')}
+  if(document.querySelector('#sub.on'))nxePage()}
+ catch(e){b.disabled=false;b.textContent='Pulihkan';T(e&&e.message=='none'?'Belum ada cadangan kunci untuk akun ini':'Gagal memulihkan')}};
+window.nxeRotate=()=>sheet(`<h3>${st.state=='conflict'?'Pakai kunci perangkat ini?':'Buat kunci baru?'}</h3><p class="mu" style="padding:0 16px">${st.state=='restore'?'Pesan lama yang terenkripsi untuk kunci sebelumnya <b>tidak akan bisa dibuka</b> di perangkat ini. ':''}Lawan bicaramu akan melihat peringatan "kode keamanan berubah" sampai mereka memeriksanya.</p><div class="pad" style="gap:10px"><button class="btn" onclick="nxeRotateOk()">Lanjutkan</button><button class="btn g" onclick="sheetX()">Batal</button></div>`);
+window.nxeRotateOk=async()=>{
+ sheetX();
+ try{
+  let k;
+  if(st.state=='conflict'&&st.ring.length)k=st.ring[st.ring.length-1];
+  else{k=await gen();st.ring.push(k);st.ring=st.ring.slice(-RING_MAX)}
+  if(!saveRing())return;
+  kc.clear();
+  if(await publish(k)){st.state='ready';T('Kunci enkripsi diperbarui. Perbarui juga cadangan kuncimu');if(document.querySelector('#sub.on'))nxePage()}}
+ catch(e){T('Gagal membuat kunci')}};
+
+// kode keamanan per chat
+window.nxeInfo=async()=>{
+ const id=peerId(),n=curN();if(!id)return T('Chat ini tidak online');
+ sheet('<h3>Enkripsi ujung-ke-ujung</h3><p class="mu" style="padding:0 16px">Memuat…</p>');
+ const peer=await getPeer(id,true),mk=curKey();
+ if(!peer||!mk){sheet(`<h3>Belum terenkripsi</h3><p class="mu" style="padding:0 16px">${!mk?'Enkripsi di perangkatmu belum aktif (lihat Pengaturan › Keamanan akun › Enkripsi).':esc(n)+' belum mengaktifkan enkripsi, jadi pesan ke dia dikirim tanpa enkripsi ujung-ke-ujung. Setelah dia memperbarui aplikasi dan masuk, chat ini otomatis terenkripsi.'}</p>`);return}
+ const num=await safety(mk.pub,peer.pub),p=pins()[id]||{};
+ sheet(`<h3>🔒 Chat ini terenkripsi</h3><p class="mu" style="padding:0 16px">${p.chg?'⚠️ Kode keamanan '+esc(n)+' berubah (mungkin ia ganti HP atau pasang ulang). ':''}Untuk memastikan tak ada pihak ketiga, cocokkan angka ini dengan yang tampil di HP ${esc(n)} (bacakan lewat telepon atau bertemu langsung). Kalau sama, chat kalian aman.</p><div class="pad" style="gap:10px"><div style="font:600 18px/1.7 ui-monospace,monospace;letter-spacing:1px;text-align:center;word-spacing:6px;user-select:all">${num.slice(0,4).join(' ')}<br>${num.slice(4,8).join(' ')}<br>${num.slice(8,12).join(' ')}</div><button class="btn" onclick="nxeVerify()">${p.ok?'✓ Sudah terverifikasi':'Tandai sudah cocok'}</button></div>`)};
+window.nxeVerify=async()=>{const id=peerId(),peer=id&&await getPeer(id);if(!peer)return;const P=pins();P[id]={fp:peer.fp,ok:true};savePins(P);sheetX();T('Ditandai terverifikasi');window.draw&&draw()};
+
+// baris di Keamanan akun & menu chat
+const sp0=window.secPage;
+if(sp0)window.secPage=async()=>{await sp0();const b=document.querySelector('#sub .body');
+ if(b&&SB()&&!b.querySelector('[data-nxe]'))b.insertAdjacentHTML('afterbegin',`<div data-nxe class="sec">Enkripsi</div>`+rw('🔒','Enkripsi ujung-ke-ujung',label(),'nxePage()'))};
+const cm0=window.cmenu;
+if(cm0)window.cmenu=()=>{cm0();const b=document.querySelector('#sheet .sbox');
+ if(b&&peerId())b.insertAdjacentHTML('beforeend',sr('🔒','Enkripsi ujung-ke-ujung',st.state=='ready'?'Lihat kode keamanan':label(),'nxeInfo()'))};
+
+// spanduk di atas pesan
+const dr0=window.draw;
+if(dr0)window.draw=()=>{dr0();
+ const id=peerId(),ms=document.getElementById('ms');if(!id||!ms)return;
+ const c=st.peers[id],p=pins()[id]||{};
+ let t='';
+ if(st.state=='ready'&&c&&c.pub)t=p.chg?'⚠️ Kode keamanan lawan bicara berubah. Ketuk untuk memeriksa.':'🔒 Pesan di chat ini dienkripsi ujung-ke-ujung. Ketuk untuk verifikasi.';
+ else if(st.state=='ready'&&c&&!c.pub)t='🔓 Lawan bicara belum mengaktifkan enkripsi, pesan belum terenkripsi.';
+ else if(st.state=='restore'||st.state=='conflict')t='🔓 Kunci enkripsi perlu dipulihkan di perangkat ini. Ketuk untuk memperbaiki.';
+ if(t)ms.insertAdjacentHTML('afterbegin',`<button class="nxeb" onclick="${st.state=='restore'||st.state=='conflict'?'nxePage()':'nxeInfo()'}">${t}</button>`)};
+const op0=window.openChat;
+if(op0)window.openChat=n=>{op0(n);const id=(NXO().ids&&NXO().ids()||{})[n];if(id)getPeer(id).then(()=>{if(curN()==n&&window.draw)draw()}).catch(()=>{})};
+const css=document.createElement('style');
+css.textContent='.nxeb{display:block;margin:6px auto 10px;max-width:92%;border:0;border-radius:12px;padding:7px 12px;font:inherit;font-size:12px;line-height:1.4;text-align:center;background:rgba(255,214,102,.14);color:inherit;opacity:.85;cursor:pointer}';
+document.head.appendChild(css);
+
+window.NXE={seal,open,openBlob,state:()=>st.state,label,_t:{gen,wrap,unwrap,getPeer,get st(){return st},set st(v){st=v},kc}};
+})();
