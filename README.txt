@@ -20,7 +20,9 @@ Tanpa TURN, panggilan bisa gagal di jaringan seluler tertentu (lihat langkah 3).
    https://<domain-vercel>/api/push dengan header x-push-secret = PUSH_SECRET. Untuk APK, isi secret GOOGLE_SERVICES_JSON.
 5. APK: .github/workflows/build-apk.yml (isi API_BASE dengan URL Vercel). Jalankan make-keystore.yml SEKALI (secret KEYSTORE_PASS)
    supaya update APK bisa menimpa versi lama. Hasil build: APK dan AAB (untuk Play Store).
-6. Setiap menambah file JS/CSS baru: daftarkan di index.html dan sw.js (daftar F), lalu naikkan versi cache V di sw.js.
+6. Setiap menambah file JS/CSS baru: cukup daftarkan di index.html (urutan di sana = urutan jalan). Saat deploy, build.js menggabung + minify
+   semua CSS/JS jadi 2 file (nx.<hash>.css/js), mengisi daftar cache sw.js, dan menaikkan versi cache otomatis. Hasilnya di folder dist/
+   (Vercel memakainya lewat buildCommand di vercel.json). Cek lokal: npm install && npm run build.
 
 === CATATAN ===
 Panggilan butuh lawan bicara online (punya akun, aplikasi terbuka atau notifikasi aktif).
