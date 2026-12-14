@@ -11,7 +11,7 @@ const I={cari:sv_('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'),plus:
 // ================= KOMUNITAS =================
 let ITEMS=[],NEW='',F='Semua',Q='';
 const lalu=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'baru saja':m<60?m+' mnt lalu':m<1440?Math.floor(m/60)+' jam lalu':Math.floor(m/1440)+' hari lalu'};
-const card=c=>{const info=c.mem?`<span class="kmem">${c.mem.slice(0,3).map((u,i)=>`<i style="background:${['#4f6bff','#ff7eb3','#2fd58a'][i]}"></i>`).join('')}</span>${c.mem.length} ${c.sal?'pengikut':'anggota'}`:c.info||(c.sal?'Saluran':'Komunitas');
+const card=c=>{const info=c.mem?`<span class="kmem">${c.mem.slice(0,3).map((u,i)=>`<i style="background:${['#1fa3dd','#ff7eb3','#2fd58a'][i]}"></i>`).join('')}</span>${c.mem.length} ${c.sal?'pengikut':'anggota'}`:c.info||(c.sal?'Saluran':'Komunitas');
  const akt=c.baru?`<span class="kon">● ${c.baru} kiriman hari ini</span>`:c.last?`Aktif ${lalu(c.last)}`:'';
  return`<button class="kcard" onclick="${c.open}">${av(c.n,48)}<span class="kmid"><b>${esc(c.n)}${c.v?' <em>✔</em>':''}</b><span class="kds">${esc(c.d||(c.sal?'Saluran':'Komunitas'))}</span><span class="kfoot"><span>${info}</span>${akt?`<span>${akt}</span>`:''}</span></span><span class="ktag${c.join?' on':''}">${c.join?(c.sal?'Diikuti':'Tergabung'):c.kat}</span></button>`};
 function isi(){const e=$('#klist');if(!e)return;const q=Q.toLowerCase();
@@ -26,7 +26,7 @@ window.NXKOM=(items,buat)=>{ITEMS=items;NEW=buat;const p=$('#p2');if(!p)return;
  const i=$('#kq');i.value=Q;i.oninput=()=>{Q=i.value;isi()};if(fokus)i.focus();
  p.querySelectorAll('.kkat button').forEach(b=>b.onclick=()=>{F=b.dataset.k;p.querySelectorAll('.kkat button').forEach(x=>x.classList.toggle('on',x==b));isi()});isi()};
 // ================= EDITOR STORY LAYAR PENUH =================
-const WARNA=['#ffffff','#111111','#ff3b5c','#ffb020','#ffe84d','#2fd58a','#3d9bff','#9b5cff'],STK=['😀','😂','🥰','😎','🥳','😭','🔥','❤️','✨','🎉','👍','🙏','🌈','☕','🌙','📍'];
+const WARNA=['#ffffff','#111111','#ff3b5c','#ffb020','#ffe84d','#2fd58a','#27b0e8','#9b5cff'],STK=['😀','😂','🥰','😎','🥳','😭','🔥','❤️','✨','🎉','👍','🙏','🌈','☕','🌙','📍'];
 let tool='',sel=-1,last=null;
 window.scomp=()=>{const o=$('#story'),t=SN.type;if(last!==SN){last=SN;tool='';sel=-1;SN.ov=[];SN.col=WARNA[0]}o.classList.add('on');
  const tools=[['teks','Teks'],['musik','Musik'],['stiker','Stiker'],['warna','Warna']].filter(x=>t!='video'||x[0]=='musik');
