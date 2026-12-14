@@ -1,0 +1,88 @@
+/* NEXORA fitur46: pemilih status modern + kartu Status saya + polesan editor story */
+#nxp{position:absolute;inset:0;z-index:13;display:none;flex-direction:column;background:var(--bg);color:var(--tx);overflow:hidden}
+#nxp.on{display:flex;animation:nxp-in .28s cubic-bezier(.2,.8,.2,1)}
+#nxp.out{animation:nxp-out .2s ease-in forwards}
+@keyframes nxp-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes nxp-out{to{transform:translateY(24px);opacity:0}}
+#nxp .nxp-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px 260px at 85% -4%,#27b0e855,transparent 70%),radial-gradient(360px 260px at 0% 30%,#9b5cff33,transparent 70%),radial-gradient(380px 240px at 100% 80%,#ff5d7322,transparent 70%)}
+#nxp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nxp button{font:inherit;color:inherit;border:0;background:none;text-align:left}
+.nxp-h{position:relative;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px;flex:none}
+.nxp-h b{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em}.nxp-h small{display:block;color:var(--mu);font-size:12.5px}
+.nxp-x{width:42px;height:42px;border-radius:14px!important;display:grid!important;place-items:center;background:var(--card)!important;border:1px solid var(--bd)!important}
+.nxp-b{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+
+/* tombol galeri besar */
+.nxp-hero{position:relative;display:flex!important;align-items:center;gap:16px;width:100%;padding:18px;border-radius:28px!important;overflow:hidden;background:linear-gradient(135deg,#1fa3dd,#3b52e0 60%,#7a3cf0)!important;color:#fff!important;box-shadow:0 16px 40px #3b52e055;transition:transform .15s}
+.nxp-hero:active{transform:scale(.98)}
+.nxp-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(240px 140px at 0 0,#fff3,transparent 70%);pointer-events:none}
+.nxp-col{position:relative;flex:none;width:92px;height:104px}
+.nxp-col i{position:absolute;display:grid;place-items:center;width:62px;height:82px;border-radius:16px;border:2px solid #fffd;box-shadow:0 8px 18px #0004}
+.nxp-col .f1{left:0;top:14px;transform:rotate(-10deg);background:linear-gradient(160deg,#ffd27a,#ff7a59)}
+.nxp-col .f2{left:14px;top:6px;transform:rotate(-1deg);background:linear-gradient(160deg,#7ee8c0,#2a9bd6)}
+.nxp-col .f3{left:28px;top:16px;transform:rotate(9deg);background:linear-gradient(160deg,#c29bff,#5b3fe0)}
+.nxp-col .f3 svg{width:26px;height:26px;stroke:#fff}
+.nxp-ht{position:relative;flex:1;min-width:0}.nxp-ht b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.nxp-ht small{display:block;opacity:.85;font-size:13px;margin-top:2px}
+.nxp-dd{display:none;font-style:normal;font-size:12px;opacity:.7;margin-top:8px}
+@media(hover:hover) and (pointer:fine){.nxp-dd{display:block}}
+.nxp-go{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff3;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(prefers-reduced-motion:no-preference){
+ .nxp-col .f1{animation:nxp-f1 3.6s ease-in-out infinite alternate}
+ .nxp-col .f2{animation:nxp-f2 3.6s ease-in-out infinite alternate}
+ .nxp-col .f3{animation:nxp-f3 3.6s ease-in-out infinite alternate}
+ @keyframes nxp-f1{to{transform:rotate(-14deg) translateY(-4px)}}
+ @keyframes nxp-f2{to{transform:rotate(1deg) translateY(-7px)}}
+ @keyframes nxp-f3{to{transform:rotate(13deg) translateY(-3px)}}}
+
+/* petak aksi */
+.nxp-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nxp-t{display:flex!important;flex-direction:column;gap:2px;padding:14px;border-radius:22px!important;background:var(--card)!important;border:1px solid var(--bd)!important;position:relative;overflow:hidden;transition:transform .12s,border-color .15s}
+.nxp-t:active{transform:scale(.97)}
+.nxp-t:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--bd))!important}
+.nxp-t>span{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;margin-bottom:8px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.nxp-t b{font-size:15px;font-weight:700}.nxp-t small{color:var(--mu);font-size:12px}
+.nxp-s{color:var(--mu);font-size:13px;font-weight:700;margin:4px 2px -4px}
+.nxp-sw{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.nxp-sw::-webkit-scrollbar{display:none}
+.nxp-sw button{flex:none;width:64px;height:84px;border-radius:18px!important;display:grid;place-items:center;color:#fff!important;box-shadow:inset 0 0 0 1px #fff2,0 6px 14px #0003;transition:transform .12s}
+.nxp-sw button:active{transform:scale(.94)}.nxp-sw b{font-size:20px;font-weight:800;text-shadow:0 1px 6px #0005}
+.nxp-r{display:flex!important;align-items:center;gap:12px;padding:12px 14px;border-radius:20px!important;background:var(--card)!important;border:1px solid var(--bd)!important}
+.nxp-r>svg{flex:none;color:var(--mu);width:18px;height:18px}
+.nxp-ri{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#ffb020;background:#ffb02022}
+.nxp-rt{flex:1;min-width:0}.nxp-rt b{display:block;font-size:15px}.nxp-rt small{display:block;color:var(--mu);font-size:12px}
+
+/* seret-lepas + memuat */
+#nxp.drop::before{content:"Lepas untuk memilih";position:absolute;inset:10px;z-index:5;display:grid;place-items:center;border-radius:28px;border:2px dashed var(--ac);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-weight:800;font-size:18px;color:var(--ac)}
+.nxp-ld{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-weight:700}
+#nxp.busy .nxp-ld{display:flex}
+.nxp-ld i{width:34px;height:34px;border-radius:50%;border:3px solid var(--bd);border-top-color:var(--ac);animation:nxp-sp .8s linear infinite}
+@keyframes nxp-sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#nxp.on,#nxp.out{animation:none}.nxp-ld i{animation-duration:2s}}
+#nxp button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+
+/* ---------- tab Status ---------- */
+#p4 .stories>div:nth-child(-n+2){display:none}
+.nx46h{padding:6px 14px 0}
+.nx46c{display:flex!important;align-items:center;gap:14px;width:100%;padding:14px;border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 20%,var(--card)),var(--card));border:1px solid var(--bd);text-align:left;color:var(--tx);font:inherit}
+.nx46c:active{transform:scale(.985)}
+.nx46a{position:relative;flex:none;display:block}
+.nx46a .av{border:0}
+.nx46a i{position:absolute;right:-3px;bottom:-3px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#1fa3dd,#3b52e0);color:#fff;border:2.5px solid var(--bg)}
+.nx46a i svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.nx46t b{display:block;font-size:16px}.nx46t small{display:block;color:var(--mu);font-size:12.5px;margin-top:1px}
+.nx46q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.nx46q button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:18px;background:var(--card);border:1px solid var(--bd);font:inherit;font-size:12.5px;font-weight:600;color:var(--tx)}
+.nx46q button:active{transform:scale(.96)}
+.nx46q svg{width:22px;height:22px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nx46s{color:var(--mu);font-size:13px;font-weight:700;margin:16px 4px 2px}
+
+/* ---------- editor story: kaca & sudut lebih halus ---------- */
+#app #story .ed .erail{gap:10px;padding:8px 6px;border-radius:26px;background:#0006;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid #fff2}
+#app #story .ed .erail .eb{width:44px;height:44px;border-radius:16px;background:none;transition:background .15s,color .15s,transform .12s}
+#app #story .ed .erail .eb.on{background:#fff;color:#111;transform:scale(1.04)}
+#app #story .ed .etop .eb{border-radius:16px;background:#0006;border:1px solid #fff2}
+#app #story .ed .epanel{padding:10px;border-radius:22px;background:#0007;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #fff2}
+#app #story .ed .esend .btn{background:linear-gradient(135deg,#1fa3dd,#3b52e0 60%,#7a3cf0);box-shadow:0 8px 22px #3b52e066;font-weight:800}
+#app #story .ed .esend select{border-radius:99px;min-height:48px}
+#app #story .ed .ebot .fld{border-radius:99px;padding:13px 18px}
