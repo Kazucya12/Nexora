@@ -4,17 +4,22 @@ Messenger berbahasa Indonesia: web/PWA (Vercel) + APK (Capacitor lewat GitHub Ac
 === STATUS FITUR ===
 Online (lewat Supabase): chat 1-1, grup, story (foto/video/teks/suara/musik), panggilan suara/video (WebRTC), komunitas & saluran,
   feed, foto profil, perangkat tertaut (QR), polling, mini game, kapsul waktu, papan bersama, stiker, pesan suara, hapus akun.
-Login: username atau email + kata sandi. Daftar & lupa sandi memakai kode OTP yang dikirim lewat email (Gmail). Belum ada login nomor HP.
-Belum ada: enkripsi ujung-ke-ujung (pesan lewat server, belum terenkripsi), berbagi layar di panggilan suara.
+Login: username, email, atau nomor HP + kata sandi. Daftar & lupa sandi memakai kode OTP lewat email (Gmail) atau lewat WhatsApp/SMS bila memakai nomor HP.
+Enkripsi ujung-ke-ujung (fitur45.js): chat 1-lawan-1 online. Terenkripsi: teks, edit, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
+  Belum: lokasi, kontak, kapsul waktu, reaksi, polling/mini game, chat grup, balasan cepat dari notifikasi, dan metadata (siapa-ke-siapa, waktu).
+Berbagi layar: bisa di panggilan suara maupun video (pengirim harus di browser desktop; HP/WebView belum mendukung getDisplayMedia, tapi menerima bisa di semua perangkat).
 Tanpa TURN, panggilan bisa gagal di jaringan seluler tertentu (lihat langkah 3).
 
 === SETUP DEPLOY ===
 1. Supabase > SQL Editor, jalankan file SQL yang kamu punya: schema_panggilan, schema_story, story-24jam, teman, grup-online, komunitas-online,
    blokir-laporan, perangkat-tertaut, push-panggilan, realtime-fix, feed-online, foto-profil. Lalu jalankan grup-rls-fix.sql (perbaikan chat grup).
+   Tambahan baru: e2e.sql (enkripsi ujung-ke-ujung) dan telepon.sql (login nomor HP).
    Buat bucket: media, stories, posts (avatars dibuat oleh foto-profil.sql).
 2. Vercel: deploy folder ini. Env var yang dipakai /api: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD, OTP_SECRET,
    UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN (pembatas percobaan), PUSH_SECRET, FIREBASE_SERVICE_ACCOUNT (notifikasi),
    GROQ_API_KEY dan JIOSAAVN_API_URL (fitur terkait).
+   Login nomor HP: SMS_PROVIDER = fonnte (default, WhatsApp) atau twilio.
+     fonnte: FONNTE_TOKEN.  twilio: TWILIO_SID, TWILIO_TOKEN, dan TWILIO_FROM (atau TWILIO_MSG_SID).
 3. TURN (disarankan): isi secret TURN_URL, TURN_USER, TURN_PASS di GitHub (untuk APK), atau isi tiga konstanta di config.js (untuk web).
 4. Notifikasi saat aplikasi tertutup: buat Supabase Database Webhook (INSERT) untuk tabel messages, group_messages, signals, stories ke
    https://<domain-vercel>/api/push dengan header x-push-secret = PUSH_SECRET. Untuk APK, isi secret GOOGLE_SERVICES_JSON.
