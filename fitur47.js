@@ -1,4 +1,4 @@
-// NEXORA fitur47 — logo N, tombol N di tengah navigasi, tema variasi, warna aksen baru
+// NEXORA fitur47 — logo N, tombol menu mengambang, tema variasi, warna aksen baru
 (()=>{
 const r=document.documentElement,q=s=>document.querySelector(s);
 const NSVG='<svg viewBox="0 0 100 100" aria-label="ChatHub"><path d="M16 22h68v46H46L28 82V68H16ZM34 45h.1M50 45h.1M66 45h.1"/></svg>';
@@ -12,11 +12,9 @@ function meta(){const m=q('meta[name=theme-color]');if(m)m.content=r.dataset.the
 function pasang(){
  document.querySelectorAll('.logo:not([data-n])').forEach(l=>{l.dataset.n=1;l.innerHTML=NSVG});
  const h=q('#p0 .top h3');if(h&&h.textContent.trim()=='ChatHub')h.textContent='ChatHub';
- const nav=q('#nav');
- if(nav&&!nav.querySelector('.nxn')&&nav.children.length){
-  const b=document.createElement('button');b.className='nxn';b.setAttribute('aria-label','Buat baru');b.innerHTML=NSVG;
-  b.onclick=()=>{const f=q('#fab');f&&f.onclick&&f.onclick()};
-  nav.insertBefore(b,nav.children[2]||null)}
+ // tombol menu mengambang (ala WhatsApp) di kanan bawah, di atas tab Profil
+ const f=q('#fab');
+ if(f&&!f.dataset.n){f.dataset.n=1;f.innerHTML=NSVG;f.setAttribute('aria-label','Buat baru')}
  const c=q('#temaq');
  if(c&&!c.querySelector('.tv47')){
   const d=document.createElement('div');d.className='tv47';
