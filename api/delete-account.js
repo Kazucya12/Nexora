@@ -61,6 +61,7 @@ module.exports = async (req, res) => {
     const groups = await run(db.from('group_members').select('group_id').eq('user_id', id));
     await wipe(db, 'media', id);
     await wipe(db, 'stories', id);
+    await wipe(db, 'avatars', id);
     for (const g of groups) await wipe(db, 'media', `g/${g.group_id}/${id}`);
 
     await handOver(db, 'groups', 'group_members', 'group_id', id, 'group_messages');
