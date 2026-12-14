@@ -1,7 +1,7 @@
 // NEXORA fitur47 — logo N, tombol N di tengah navigasi, tema variasi, warna aksen baru
 (()=>{
 const r=document.documentElement,q=s=>document.querySelector(s);
-const NSVG='<svg viewBox="0 0 100 100" aria-label="NEXORA"><path d="M26 78V24l48 54V24"/></svg>';
+const NSVG='<svg viewBox="0 0 100 100" aria-label="ChatHub"><path d="M16 22h68v46H46L28 82V68H16ZM34 45h.1M50 45h.1M66 45h.1"/></svg>';
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="nx47" gradientUnits="userSpaceOnUse" x1="20" y1="80" x2="80" y2="20"><stop stop-color="#7ff6f0"/><stop offset=".5" stop-color="#19c6c9"/><stop offset="1" stop-color="#2f7bff"/></linearGradient></svg>');
 
 // aksen biru lama (bawaan) diganti teal; pilihan warna lain milik pengguna tidak disentuh
@@ -11,7 +11,7 @@ const TV=[['Aqua Dream','#12b5c2','linear-gradient(180deg,#06384a,#031620)'],['O
 function meta(){const m=q('meta[name=theme-color]');if(m)m.content=r.dataset.theme=='light'?'#f3fcfd':'#031620'}
 function pasang(){
  document.querySelectorAll('.logo:not([data-n])').forEach(l=>{l.dataset.n=1;l.innerHTML=NSVG});
- const h=q('#p0 .top h3');if(h&&h.textContent.trim()=='ChatHub')h.textContent='NEXORA';
+ const h=q('#p0 .top h3');if(h&&h.textContent.trim()=='ChatHub')h.textContent='ChatHub';
  const nav=q('#nav');
  if(nav&&!nav.querySelector('.nxn')&&nav.children.length){
   const b=document.createElement('button');b.className='nxn';b.setAttribute('aria-label','Buat baru');b.innerHTML=NSVG;
