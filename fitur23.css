@@ -67,7 +67,7 @@
 .tl-empty{width:44px;height:44px}
 
 /* ===== Panggilan berlangsung: layar penuh ===== */
-#app #call{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;color:#fff;background:radial-gradient(120% 70% at 50% 15%,#22398f,#070b1a 70%)}
+#app #call{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;color:#fff;background:radial-gradient(120% 70% at 50% 15%,#0b4a6e,#000 70%)}
 #app #call .cc{margin:0 auto calc(14px + env(safe-area-inset-bottom,0px));padding:14px 16px;max-width:360px;border-radius:32px;background:#0006;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);gap:14px}
 #app #call .cc .cb{width:58px;height:58px}
 #app #call .cc .cb.off{background:#fff;color:#111}
