@@ -35,13 +35,13 @@ html #app .nav button{min-width:0;font-size:10.5px}
 html #app .nav button.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}
 html #app .nav button.on svg{filter:drop-shadow(0 0 6px var(--ac))}
 html #app .nav .nxn{flex:none;align-self:flex-start;width:62px;height:62px;min-height:0;margin:-24px 6px 0;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 25%,#6ff3ea,var(--ac) 55%,#0b6f94);border:2px solid #ffffff40;box-shadow:0 0 0 6px color-mix(in srgb,var(--bg) 75%,transparent),0 10px 28px var(--glow),inset 0 1px 0 #fff8}
-html #app .nav .nxn svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;filter:none}
+html #app .nav .nxn svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:none}
 html #app .nav .nxn.on{background:radial-gradient(circle at 35% 25%,#6ff3ea,var(--ac) 55%,#0b6f94)}
 html #app #fab{display:none}
 
 /* logo N, kata NEXORA, pemandangan gunung & danau */
 html #app .logo{background:linear-gradient(155deg,#0b4f66,#031a24 75%);border:1px solid #7ff6f055;box-shadow:inset 0 1px 0 #7ff6f055,0 14px 44px var(--glow)}
-html #app .logo svg{stroke:url(#nx47);stroke-width:13;fill:none}
+html #app .logo svg{stroke:url(#nx47);stroke-width:8;fill:none}
 html #app #splash h1,html #app #onb h1,html #app #login h1{font-family:Montserrat,"Plus Jakarta Sans",sans-serif;font-weight:500;letter-spacing:.34em;text-indent:.34em}
 html:root[data-theme=dark] #app #splash h1{background:linear-gradient(180deg,#fff,#9ff3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
 html #app :is(#splash,#onb,#login)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2312a8b8' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23031620' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2300808f' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23031620'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 170 70 95 120 140 190 60 260 150 320 105 400 170V300H0Z' fill='url(%23a)'/%3E%3Cpath d='M0 200 90 140 150 180 230 120 310 185 400 150V300H0Z' fill='%23052d3b' opacity='.85'/%3E%3Crect y='215' width='400' height='85' fill='url(%23w)'/%3E%3C/svg%3E") center bottom/cover no-repeat}
