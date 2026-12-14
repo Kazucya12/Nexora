@@ -25,8 +25,11 @@ window.NXOTP = {
     }
   },
   // mode: 'register' | 'reset' | 'legacy'. Melempar Error bila gagal.
+  // `email` boleh berisi nomor HP (tanpa "@") -> kode dikirim lewat WhatsApp/SMS
+  isPhone(s) { s = String(s || '').trim(); return !s.includes('@') && /^\+?[\d\s\-().]{8,22}$/.test(s) && s.replace(/\D/g, '').length >= 8; },
   async request(email, mode, username) {
-    const { ok, d } = await NXOTP.post('/api/send-code', { email, mode, username: username || '' });
+    const dest = NXOTP.isPhone(email) ? { phone: email } : { email };
+    const { ok, d } = await NXOTP.post('/api/send-code', { ...dest, mode, username: username || '' });
     if (!ok) {
       const err = new Error(d.error || 'Gagal mengirim kode');
       err.suggestions = d.suggestions || [];
@@ -43,8 +46,9 @@ window.NXOTP = {
   async finish(email, code, p) {
     const list = NXOTP.load(email, p.mode);
     if (!list.length) return { error: 'Kode kedaluwarsa. Kirim ulang kode.' };
+    const dest = NXOTP.isPhone(email) ? { phone: email } : { email };
     const { ok, d } = await NXOTP.post('/api/verify-code', {
-      email, code, mode: p.mode, username: p.username || '', password: p.password || '',
+      ...dest, code, mode: p.mode, username: p.username || '', password: p.password || '',
       sigs: list.map(x => ({ exp: x.exp, sig: x.sig }))
     });
     if (!ok) return { error: d.error || 'Kode salah' };
