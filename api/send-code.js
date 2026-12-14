@@ -25,6 +25,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   const b = req.body || {};
+  if (b.phone) return require('./_phone').send(req, res, b); // jalur nomor HP
   const email = String(b.email || '').trim().toLowerCase();
   const username = String(b.username || '').trim().toLowerCase();
   const mode = String(b.mode || 'legacy');
