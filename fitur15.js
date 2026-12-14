@@ -27,10 +27,22 @@ async function getMedia(type){
 
 // ---------- WebRTC ----------
 const vsender=pc=>pc.getSenders().find(s=>s.track&&s.track.kind=='video');
+// pengirim video: di panggilan suara memakai transceiver cadangan (dibuat saat panggilan dimulai) supaya berbagi layar tidak perlu negosiasi ulang
+const vs=o=>o&&(o.vt?o.vt.sender:(o.pc&&vsender(o.pc)));
+// saluran kontrol kecil antar-peserta (mis. "lawan mulai/berhenti berbagi layar")
+function setDc(o,d){o.dc2=d;
+ d.onopen=()=>{if(CL&&CL.on===o&&CL.sh)dsend(o,{k:'share',on:1})};
+ d.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m&&m.k=='share'&&CL&&CL.on===o){o.rsh=!!m.on;attach();if(o.rsh)T('Lawan bicara membagikan layar')}}}
+const dsend=(o,m)=>{try{if(o&&o.dc2&&o.dc2.readyState=='open')o.dc2.send(JSON.stringify(m))}catch(e){}};
 function mkpc(){
  const o=CL.on,pc=new RTCPeerConnection({iceServers:ICE()});o.pc=pc;o.rs=new MediaStream();
  CL.s.getTracks().forEach(t=>pc.addTrack(t,CL.s));
- pc.ontrack=e=>{if(e.streams&&e.streams[0])o.rs=e.streams[0];else o.rs.addTrack(e.track);attach()};
+ if(!CL.s.getVideoTracks().length)o.vt=pc.addTransceiver('video',{direction:'sendrecv'});
+ pc.ondatachannel=e=>{if(e.channel.label=='nx')setDc(o,e.channel)};
+ pc.ontrack=e=>{if(!o.rs.getTracks().includes(e.track))o.rs.addTrack(e.track);
+  if(e.track.kind=='video')e.track.onunmute=()=>{if(CL&&CL.on===o&&CL.type!='video')o.rsh=1;attach()};
+  attach()};
  pc.onicecandidate=e=>{if(e.candidate)snd(o.to,o.id,'ice',null,{c:e.candidate.toJSON()})};
  pc.onconnectionstatechange=()=>{
   if(!CL||CL.on!==o)return;const s=pc.connectionState;clearTimeout(o.dc);
@@ -39,7 +51,7 @@ function mkpc(){
   else if(s=='disconnected')o.dc=setTimeout(()=>{if(CL&&CL.on===o&&pc.connectionState!='connected'){endCall();T('Koneksi terputus')}},8000)};
  return pc}
 async function makeOffer(){
- const o=CL.on,pc=mkpc(),d=await pc.createOffer();await pc.setLocalDescription(d);
+ const o=CL.on,pc=mkpc();setDc(o,pc.createDataChannel('nx'));const d=await pc.createOffer();await pc.setLocalDescription(d);
  await snd(o.to,o.id,'offer',null,{d:{type:d.type,sdp:d.sdp}})}
 async function setRemote(o,d){
  await o.pc.setRemoteDescription({type:d.type,sdp:d.sdp});
@@ -54,7 +66,8 @@ function liveOn(){
  '#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0}'+
  '#call.rvon .cht,#call.rvon .cg,#call.rvon .cc{position:relative;z-index:1}'+
  '#call.rvon .cg{background:transparent}#call.rvon .ct{visibility:hidden}'+
- '#call.rvon .cht,#call.rvon .cc{background:linear-gradient(#0009,#0000)}#call.rvon .cc{background:linear-gradient(#0000,#0009)}';
+ '#call.rvon .cht,#call.rvon .cc{background:linear-gradient(#0009,#0000)}#call.rvon .cc{background:linear-gradient(#0000,#0009)}'+
+    '#rv.sh{object-fit:contain}';
  document.head.appendChild(s)})();
 function attach(){
  const o=CL&&CL.on;if(!o||!o.rs)return;
@@ -63,10 +76,11 @@ function attach(){
  if(a.srcObject!==o.rs)a.srcObject=o.rs;
  a.play&&a.play().catch(()=>{});
  const c=document.getElementById('call');if(!c)return;
- const hv=CL.type=='video'&&o.rs.getVideoTracks().length>0;let v=document.getElementById('rv');
+ const hv=(CL.type=='video'||o.rsh)&&o.rs.getVideoTracks().length>0;let v=document.getElementById('rv');
  if(hv){
   if(!v){v=document.createElement('video');v.id='rv';v.autoplay=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');c.insertBefore(v,c.firstChild)}
   if(v.srcObject!==o.rs)v.srcObject=o.rs;
+  v.classList.toggle('sh',!!o.rsh);
   v.play&&v.play().catch(()=>{});c.classList.add('rvon')}
  else{v&&v.remove();c.classList.remove('rvon')}}
 const ui1=window.ui;
@@ -197,10 +211,19 @@ if(cf0)window.cflip=async()=>{
  if(sd&&t&&!CL.sh)sd.replaceTrack(t).catch(()=>{})};
 const csh0=window.csh,csx0=window.csx;
 if(csh0)window.csh=async()=>{
- if(CL&&CL.on&&!CL.sh&&CL.type!='video')return T('Berbagi layar hanya di panggilan video');
  const had=!!(CL&&CL.sh);await csh0();
- if(CL&&CL.on&&CL.on.pc&&!had&&CL.sh){const sd=vsender(CL.on.pc);if(sd)sd.replaceTrack(CL.sh.getVideoTracks()[0]).catch(()=>{})}};
+ const o=CL&&CL.on;
+ if(o&&o.pc&&!had&&CL.sh){
+  const tr=CL.sh.getVideoTracks()[0],sd=vs(o);
+  if(!tr)return;
+  try{tr.contentHint='detail'}catch(e){}
+  tr.onended=()=>window.csx();// tombol "Stop sharing" bawaan browser
+  if(sd){await sd.replaceTrack(tr).catch(()=>{});dsend(o,{k:'share',on:1})}
+  else T('Berbagi layar belum bisa dipakai di panggilan ini')}};
 if(csx0)window.csx=()=>{
  const was=CL&&CL.sh;csx0();
- if(was&&CL&&CL.on&&CL.on.pc){const sd=vsender(CL.on.pc),v=CL.s&&CL.s.getVideoTracks()[0];if(sd&&v)sd.replaceTrack(v).catch(()=>{})}};
+ const o=CL&&CL.on;
+ if(was&&o&&o.pc){const sd=vs(o),v=CL.s&&CL.s.getVideoTracks()[0];
+  if(sd)sd.replaceTrack(v||null).catch(()=>{});
+  dsend(o,{k:'share',on:0})}};
 })();
