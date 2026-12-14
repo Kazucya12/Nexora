@@ -10,7 +10,7 @@ css.textContent=`#login .pad>*:not(#l13):not(.logo){display:none!important}
 #l13 .btn:disabled{opacity:.5}
 .tb13{display:flex;gap:6px;background:rgba(255,255,255,.07);border-radius:14px;padding:4px}
 .tb13 button{flex:1;border:0;background:transparent;color:inherit;padding:11px 8px;border-radius:11px;font:inherit;font-weight:600;opacity:.65;transition:.2s}
-.tb13 button.on{background:linear-gradient(135deg,#4f5bff,#6b4bff);color:#fff;opacity:1;box-shadow:0 4px 14px rgba(91,91,255,.35)}
+.tb13 button.on{background:linear-gradient(135deg,#1fa3dd,#0e7fb8);color:#fff;opacity:1;box-shadow:0 4px 14px rgba(31,163,221,.35)}
 .pw13{position:relative}
 .pw13 .fld{width:100%;box-sizing:border-box;padding-right:48px}
 .eye13{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:18px;padding:8px;line-height:1;cursor:pointer}
