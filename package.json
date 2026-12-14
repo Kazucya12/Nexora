@@ -8,9 +8,13 @@
   },
   "description": "ChatHub - Connect Beyond Limits",
   "scripts": {
-    "check": "for f in *.js api/*.js; do node --check \"$f\" || exit 1; done"
+    "check": "for f in *.js api/*.js; do node --check \"$f\" || exit 1; done",
+    "build": "node build.js"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
