@@ -29,7 +29,7 @@ textarea.fld{resize:none;min-height:80px;font:inherit}
 .sug{display:flex;flex-wrap:wrap;gap:8px;padding:6px 16px}.sug button{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px 14px}
 .dif{margin:6px 16px;padding:10px;border-radius:12px;background:var(--card);font-size:13px}.dif s{opacity:.6}
 /* panggilan */
-#call{z-index:10;background:radial-gradient(600px 400px at 50% 0,#0b4666,#070b1a);color:#fff}
+#call{z-index:10;background:radial-gradient(600px 400px at 50% 0,#0b4666,#000);color:#fff}
 .cht{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px}
 .cg{flex:1;display:grid;gap:8px;padding:8px 12px;min-height:0;align-content:center}
 .ct{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#ffffff14;border-radius:20px;padding:16px 6px;min-height:120px;border:2px solid transparent;transition:border-color .2s,box-shadow .2s}
