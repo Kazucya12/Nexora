@@ -7,6 +7,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed');
 
   const b = req.body || {};
+  if (b.phone) return require('./_phone').verify(req, res, b); // jalur nomor HP
   const email = String(b.email || '').trim().toLowerCase();
   const code = String(b.code || '').trim();
   const username = String(b.username || '').trim().toLowerCase();
