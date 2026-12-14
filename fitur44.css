@@ -1,12 +1,12 @@
-/* fitur44: tema premium "Slate & Champagne" */
-html:root,html:root[data-amoled][data-theme=dark]{--bg:#242833;--bg2:#1f232d;--card:#2d3240;--in:#343a49;--tx:#eceef3;--mu:#a7adbd;--bd:#ffffff12;--ac:#d6b98c;--on:#25211a;--gl:#2a2f3cf2;--hi:#ffffff0d;--glow:transparent;--sh:0 8px 24px #10121833}
-html:root[data-theme=light]{--bg:#e9e8e5;--bg2:#e1dfdb;--card:#f4f3f0;--in:#dedcd7;--tx:#272b36;--mu:#5f6472;--bd:#272b3614;--ac:#7d6035;--on:#fff;--gl:#f1f0ecf5;--hi:#fff6;--sh:0 8px 24px #272b3614}
+/* fitur44: tema "Hitam & Biru Laut" (gelap) dan "Putih & Biru Laut" (terang) */
+html:root,html:root[data-amoled][data-theme=dark]{--bg:#000;--bg2:#04090e;--card:#0b141d;--in:#111d29;--tx:#e9f4fb;--mu:#86a0b4;--bd:#ffffff14;--ac:#1fa3dd;--on:#021019;--gl:#0b141df2;--hi:#ffffff0d;--glow:#1fa3dd1f;--sh:0 8px 24px #000000aa;color-scheme:dark}
+html:root[data-theme=light]{--bg:#fff;--bg2:#f2f8fc;--card:#eaf3f9;--in:#e1edf5;--tx:#0a1a28;--mu:#52708a;--bd:#0a1a281a;--ac:#0a6ea8;--on:#fff;--gl:#ffffffee;--hi:#fff;--glow:#0a6ea812;--sh:0 8px 24px #0a1a2814;color-scheme:light}
 body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg2)}
 #app h1,#app h2,#app h3{letter-spacing:-.02em;font-weight:700}
 #app #main .top h3{font-size:26px}
 #app #p0 .top h3::before{display:none}
-#app .logo{background:var(--card);box-shadow:var(--sh);color:var(--ac);border:1px solid var(--bd)}
-#app .logo b{background:none;color:var(--ac)}
+#app .logo{background:linear-gradient(155deg,#27b0e8,#065a86 72%);box-shadow:0 14px 40px color-mix(in srgb,var(--ac) 40%,transparent);color:#fff;border:1px solid #ffffff3a}
+#app .logo b{background:none;color:#fff}
 #app .btn,#app #fab{background:var(--ac);color:var(--on);box-shadow:var(--sh);border:0}
 #app .btn{border-radius:14px;font-weight:600}
 #app .btn.g{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
@@ -36,3 +36,10 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg2)}
 #app .fda button[aria-pressed=true]{color:var(--ac)}
 #app .av{filter:saturate(.55) brightness(.92)}
 #app .nav sup{left:22px}
+/* onboarding + splash (animasi pembuka) mengikuti biru laut */
+#app .hero{background:linear-gradient(135deg,#0d6e9e,#031a2a);box-shadow:0 0 50px color-mix(in srgb,var(--ac) 30%,transparent)}
+#app #splash{background:radial-gradient(520px 420px at 50% 42%,color-mix(in srgb,var(--ac) 26%,transparent),transparent 70%),var(--bg)}
+#app #splash::before{background:radial-gradient(circle,color-mix(in srgb,var(--ac) 34%,transparent),transparent 68%)}
+#app #splash .logo::before,#app #splash .logo::after{border-color:var(--ac)}
+#app #splash .center::after{background:linear-gradient(90deg,transparent,var(--ac),#5fd0f2,transparent) 0 0/200% 100%,var(--bd)}
+@keyframes nxGlow{50%{box-shadow:0 0 70px color-mix(in srgb,var(--ac) 60%,transparent)}}
