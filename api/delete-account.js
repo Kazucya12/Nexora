@@ -87,6 +87,7 @@ module.exports = async (req, res) => {
       story_views: ['viewer'], story_watch: ['watcher', 'owner'], stories: ['owner'],
       friends: ['requester', 'addressee'], blocks: ['blocker', 'blocked'], reports: ['reporter'],
       post_likes: ['user_id'], post_comments: ['user_id'], posts: ['owner'],
+      e2e_keys: ['user_id'], e2e_backup: ['user_id'], user_phones: ['user_id'],
       push_tokens: ['user_id'], verify_requests: ['user_id'], status: ['id'], profiles: ['id'],
     };
     for (const [t, cols] of Object.entries(rows))
