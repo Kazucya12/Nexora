@@ -1,4 +1,4 @@
-// NEXORA: Masuk (username/email + password), Daftar & Lupa password (kode verifikasi lewat email)
+// NEXORA: Masuk (username/email/No. HP + password), Daftar & Lupa password (kode verifikasi lewat email atau WhatsApp)
 (()=>{
 if(!window.NX_SERVER||!NX_SERVER.url)return;
 let cl=null,mail='',tm=null,pend=null,lastId='';
@@ -23,7 +23,7 @@ css.textContent=`#login .pad>*:not(#l13):not(.logo){display:none!important}
 document.head.appendChild(css);
 const box=document.createElement('div');box.id='l13';$('#login .pad').appendChild(box);
 const val=i=>$('#'+i).value.trim();
-const EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,US=/^[a-z0-9_]{3,20}$/;
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/,TL=s=>NXOTP.isPhone(s),US=/^[a-z0-9_]{3,20}$/;
 const client=()=>supabase.createClient(NX_SERVER.url,NX_SERVER.key,{auth:{storageKey:'nx-sb-'+mail}});
 const stop=()=>{if(tm){clearInterval(tm);tm=null}};
 const mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -40,8 +40,8 @@ const wire=()=>{box.querySelectorAll('.eye13').forEach(e=>e.onclick=()=>{const i
 
 // ---------- Masuk ----------
 function login(){stop();pend=null;slide(-1);
- box.innerHTML=tabs('login')+`<h2>Masuk ke ChatHub</h2><p class="mu">Masuk dengan username atau email.</p>
-${fld('i13','Username atau email','user','placeholder="nama_kamu" autocapitalize="none" autocomplete="username"')}
+ box.innerHTML=tabs('login')+`<h2>Masuk ke ChatHub</h2><p class="mu">Masuk dengan username, email, atau nomor HP.</p>
+${fld('i13','Username, email, atau No. HP','user','placeholder="nama_kamu / email / 08xxxxxxxxxx" autocapitalize="none" autocomplete="username"')}
 ${pw('p13','Password','Masukkan password','current-password')}
 <button type="button" class="link13" id="f13">Lupa password?</button>
 <button class="btn" id="s13">Masuk</button>${guestBtn}`;
@@ -49,7 +49,7 @@ ${pw('p13','Password','Masukkan password','current-password')}
  $('#s13').onclick=doLogin;$('#f13').onclick=reset;$('#t13').onclick=()=>tamu();
  $('#p13').onkeydown=e=>{if(e.key=='Enter')doLogin()}}
 async function doLogin(){const id=val('i13').toLowerCase(),pass=$('#p13').value,b=$('#s13');
- if(!id)return T('Isi username atau email');
+ if(!id)return T('Isi username, email, atau nomor HP');
  if(!pass)return T('Isi password');
  lastId=id;b.disabled=true;
  try{const r=await NXOTP.login(id,pass);
@@ -59,8 +59,8 @@ async function doLogin(){const id=val('i13').toLowerCase(),pass=$('#p13').value,
 
 // ---------- Daftar ----------
 function register(){stop();pend=null;slide(1);
- box.innerHTML=tabs('register')+`<h2>Buat akun ChatHub</h2><p class="mu">Kode verifikasi akan dikirim ke emailmu.</p>
-${fld('m13','Email','mail','type="email" placeholder="kamu@email.com" autocomplete="email" autocapitalize="none"')}
+ box.innerHTML=tabs('register')+`<h2>Buat akun ChatHub</h2><p class="mu">Kode verifikasi dikirim ke email, atau lewat WhatsApp bila memakai nomor HP.</p>
+${fld('m13','Email atau No. HP','mail','type="text" placeholder="kamu@email.com atau 08xxxxxxxxxx" autocomplete="username" autocapitalize="none"')}
 ${fld('u13','Username','user','placeholder="huruf kecil, angka, _" autocapitalize="none" maxlength="20" autocomplete="off"')}
 <p class="us13" id="us13"></p>
 ${pw('p13','Password','Minimal 6 karakter','new-password')}
@@ -69,15 +69,15 @@ ${pw('p13','Password','Minimal 6 karakter','new-password')}
 
 // ---------- Lupa password (juga untuk akun lama yang belum punya password) ----------
 function reset(){stop();pend=null;slide(1);
- box.innerHTML=`<h2>Atur ulang password</h2><p class="mu">Kode dikirim ke emailmu. Akun lama yang belum punya password juga bisa memakai ini.</p>
-${fld('m13','Email','mail','type="email" placeholder="kamu@email.com" autocomplete="email" autocapitalize="none"')}
+ box.innerHTML=`<h2>Atur ulang password</h2><p class="mu">Kode dikirim ke email atau WhatsApp (nomor HP). Akun lama yang belum punya password juga bisa memakai ini.</p>
+${fld('m13','Email atau No. HP','mail','type="text" placeholder="kamu@email.com atau 08xxxxxxxxxx" autocomplete="username" autocapitalize="none"')}
 ${pw('p13','Password baru','Minimal 6 karakter','new-password')}
 <button class="btn" id="s13">Kirim kode</button><button class="btn g" id="b13">Kembali</button>`;
  wire();if(lastId.includes('@'))$('#m13').value=lastId;
  $('#s13').onclick=()=>ask('reset');$('#b13').onclick=login;$('#p13').onkeydown=e=>{if(e.key=='Enter')ask('reset')}}
 
 async function ask(mode){const email=val('m13').toLowerCase(),username=mode=='register'?val('u13').toLowerCase():'',password=$('#p13').value,b=$('#s13');
- if(!EM.test(email))return T('Email tidak valid');
+ if(!EM.test(email)&&!TL(email))return T('Isi email atau nomor HP yang benar');
  if(mode=='register'&&!US.test(username))return T('Username 3–20: huruf kecil, angka, _');
  if(password.length<6)return T('Password minimal 6 karakter');
  if(password.length>72)return T('Password maksimal 72 karakter');
@@ -102,7 +102,7 @@ function saran(a){const old=$('#sg13');if(old)old.remove();
 
 // ---------- Masukkan kode (countdown + kirim ulang) ----------
 function code(){stop();slide(1);$('#login .pad').classList.add('otp13');
- box.innerHTML=`<h2>Verifikasi</h2><p class="mu">Masukkan kode 6 digit yang dikirim ke<br><b id="e13"></b><br>Cek juga folder spam.</p>
+ box.innerHTML=`<h2>Verifikasi</h2><p class="mu">Masukkan kode 6 digit yang dikirim ke<br><b id="e13"></b><br><span id="h13"></span></p>
 <div class="ob13">${'<i></i>'.repeat(6)}<input id="c13" inputmode="none" autocomplete="one-time-code" aria-label="Kode 6 digit"></div>
 <p class="cd13" id="cd13"></p>
 <button class="btn" id="v13" disabled>Verifikasi</button>
@@ -114,7 +114,7 @@ function code(){stop();slide(1);$('#login .pad').classList.add('otp13');
  c.oninput=paint;
  box.querySelectorAll('.kp13 button').forEach(k=>k.onclick=()=>{const d=k.dataset.k;if(d=='x')c.value=c.value.slice(0,-1);else if(c.value.length<6)c.value+=d;else return;paint()});
  paint();
- $('#e13').textContent=pend.email;
+ $('#e13').textContent=pend.email;$('#h13').textContent=TL(pend.email)?'Cek WhatsApp-mu.':'Cek juga folder spam.';
  const tick=()=>{const c=$('#cd13');if(!c){stop();return}
   const left=Math.max(0,Math.ceil((NXOTP.endAt-Date.now())/1000));
   c.textContent=left?'Kode berlaku '+mm(left)+' menit':'Kode kedaluwarsa, kirim ulang kode';
