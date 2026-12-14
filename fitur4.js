@@ -106,7 +106,7 @@ function gmTap(id,i){if(selmode()||blk(cur))return;const m=fm(id);if(!m||m.del)r
  m.gm=g;save();keep(draw)}
 
 // ================= 3. AURA MOOD =================
-const MOODS=[['😄','Senang','#ffc83d','#ffc83d','#ffab2e','#241700'],['😌','Santai','#2ee0b0','#0f9f82','#0b7f6a','#ffffff'],['🔥','Semangat','#ff7a3d','#e85d1a','#c4470f','#ffffff'],['💖','Romantis','#ff5fa2','#e0357f','#b8236a','#ffffff'],['🌧️','Sendu','#4da3ff','#2f7fe0','#2160b8','#ffffff'],['🎯','Fokus','#a06bff','#7c4de0','#5f37b8','#ffffff'],['😴','Capek','#8e9ab8','#5b6788','#465170','#ffffff'],['🌙','Misterius','#6b5bff','#4a3fd6','#352ca8','#ffffff']];
+const MOODS=[['😄','Senang','#ffc83d','#ffc83d','#ffab2e','#241700'],['😌','Santai','#2ee0b0','#0f9f82','#0b7f6a','#ffffff'],['🔥','Semangat','#ff7a3d','#e85d1a','#c4470f','#ffffff'],['💖','Romantis','#ff5fa2','#e0357f','#b8236a','#ffffff'],['🌧️','Sendu','#5fd0f2','#1fa3dd','#0a6ea8','#ffffff'],['🎯','Fokus','#a06bff','#7c4de0','#5f37b8','#ffffff'],['😴','Capek','#8e9ab8','#5b6788','#465170','#ffffff'],['🌙','Misterius','#6b5bff','#4a3fd6','#352ca8','#ffffff']];
 const AD=[['1 jam',36e5],['6 jam',216e5],['24 jam',DAY],['Sampai diganti',0]];let AUDUR=216e5;
 function aura(){const a=S().aura;if(!a||typeof a!='object')return null;const i=a.i|0,m=MOODS[i];if(!m)return null;if(+a.u&&+a.u<=Date.now())return null;return{i,u:+a.u||0,m}}
 function applyAura(){const r=document.documentElement,a=aura();
@@ -130,9 +130,9 @@ function auraOffNow(){sS({aura:null});applyAura();T('Aura dimatikan')}
 setInterval(()=>{if(document.documentElement.classList.contains('aura-ring')&&!aura())applyAura()},15000);
 
 // ================= 4. PAPAN BERSAMA =================
-const BCOL=['i','#ff5c7a','#ffb02e','#37d67a','#4da3ff','#a06bff'],BWD=[5,10,22],NCOL=['#ffe27a','#ffb3c7','#b5f0c2','#b3d9ff'],GW=1000,GH=1250,HEX=/^#[0-9a-f]{6}$/i;
+const BCOL=['i','#ff5c7a','#ffb02e','#37d67a','#27b0e8','#a06bff'],BWD=[5,10,22],NCOL=['#ffe27a','#ffb3c7','#b5f0c2','#b3d9ff'],GW=1000,GH=1250,HEX=/^#[0-9a-f]{6}$/i;
 let BD=null,BP=null,BT='p',BCI=0,BSI=1,BDR=null,NEDC=0;
-const dark=()=>document.documentElement.dataset.theme!='light',ink=()=>dark()?'#eef1ff':'#111936',bgc=()=>dark()?'#0d1328':'#f6f8ff';
+const dark=()=>document.documentElement.dataset.theme!='light',ink=()=>dark()?'#eef1ff':'#111936',bgc=()=>dark()?'#04090e':'#f6f8ff';
 function bdClean(b){b=b&&typeof b=='object'?b:{};const s=(Array.isArray(b.s)?b.s:[]).slice(0,500).map(t=>{if(!t||!Array.isArray(t.p))return null;const c=t.c=='i'||t.c=='e'||HEX.test(t.c)?t.c:'i',p=t.p.slice(0,4000).map(v=>Math.round(num(v,0,GH,0)));if(p.length<2)return null;if(p.length%2)p.pop();return{i:IDOK.test(String(t.i))?String(t.i):rid(),c,w:num(t.w,2,60,10),p}}).filter(Boolean);
  const n=(Array.isArray(b.n)?b.n:[]).slice(0,30).map(t=>t&&typeof t=='object'?{id:IDOK.test(String(t.id))?String(t.id):rid(),x:Math.round(num(t.x,0,720,100)),y:Math.round(num(t.y,0,1100,100)),c:NCOL.includes(t.c)?t.c:NCOL[0],t:String(t.t||'').slice(0,140)}:null).filter(Boolean);return{s,n}}
 const bdGet=n=>bdClean((S().bd||{})['c:'+n]);
