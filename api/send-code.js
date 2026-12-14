@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
   const username = String(b.username || '').trim().toLowerCase();
   const mode = String(b.mode || 'legacy');
   if (!MODES.includes(mode)) return res.status(400).json({ error: 'Mode tidak valid' });
-  if (!isEmail(email)) return res.status(400).json({ error: 'Email tidak valid' });
+  if (!isEmail(email) || email.endsWith('@phone.chathub.app')) return res.status(400).json({ error: 'Email tidak valid' }); // domain itu khusus akun nomor HP
   if (username && !isUser(username)) return res.status(400).json({ error: 'Username 3–20: huruf kecil, angka, _' });
 
   const db = admin();
