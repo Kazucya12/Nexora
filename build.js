@@ -1,0 +1,85 @@
+// NEXORA build: gabung + minify semua CSS/JS lokal di index.html menjadi 1 file CSS dan 1 file JS.
+//
+// Pakai:  node build.js [folder-sumber=.] [folder-hasil=dist] [--apk]
+//   Vercel : dijalankan otomatis lewat "buildCommand" di vercel.json (hasil: dist/)
+//   APK    : dijalankan di build-apk.yml dengan --apk (tanpa sw.js)
+//
+// Urutan file mengikuti urutan <link>/<script> di index.html, jadi perilaku aplikasi tidak berubah.
+// Yang tidak ikut digabung: URL luar (Google Fonts, CDN) dan <script> inline.
+// Menambah fitur baru: cukup daftarkan di index.html seperti biasa. sw.js diisi otomatis saat build.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+let esbuild;
+try { esbuild = require('esbuild'); } catch (e) {
+  console.error('esbuild belum terpasang. Jalankan: npm install');
+  process.exit(1);
+}
+
+const args = process.argv.slice(2);
+const pos = args.filter(a => !a.startsWith('--'));
+const APK = args.includes('--apk');
+const SRC = path.resolve(pos[0] || '.');
+const OUT = path.resolve(pos[1] || 'dist');
+// library yang sudah minify: cukup digabung, tidak diproses ulang
+const RAW = new Set(['supabase.js']);
+const STATIC = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
+
+const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
+const kb = n => (n / 1024).toFixed(1) + ' KB';
+
+let html = read('index.html');
+const css = [], js = [];
+const LINK = /<link rel="stylesheet" href="([^":]+\.css)">[ \t]*\r?\n?/g;
+const SCRIPT = /<script src="([^":]+\.js)"><\/script>[ \t]*\r?\n?/g;
+for (const m of html.matchAll(LINK)) css.push(m[1]);
+for (const m of html.matchAll(SCRIPT)) js.push(m[1]);
+if (!css.length || !js.length) { console.error('index.html: tidak ada CSS/JS lokal yang ditemukan'); process.exit(1); }
+
+let rawBytes = 0;
+const mini = (file, code, loader) => {
+  rawBytes += Buffer.byteLength(code);
+  if (RAW.has(file)) return code;
+  try {
+    return esbuild.transformSync(code, {
+      loader, minify: true, legalComments: 'none', target: loader === 'js' ? 'es2020' : undefined, logLevel: 'silent',
+    }).code;
+  } catch (e) {
+    console.error('Gagal memproses ' + file + ':\n' + (e.errors ? e.errors.map(x => '  ' + x.text + (x.location ? ' (baris ' + x.location.line + ')' : '')).join('\n') : e.message));
+    process.exit(1);
+  }
+};
+
+const cssOut = css.map(f => mini(f, read(f), 'css')).join('\n');
+const jsOut = js.map(f => mini(f, read(f), 'js').replace(/\s+$/, '')).join('\n;\n') + '\n';
+
+const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
+const cssName = 'nx.' + hash(cssOut) + '.css';
+const jsName = 'nx.' + hash(jsOut) + '.js';
+
+// index.html: tag pertama diganti bundel, sisanya dihapus
+let ci = 0, si = 0;
+html = html.replace(LINK, () => ci++ ? '' : '<link rel="stylesheet" href="' + cssName + '">\n');
+html = html.replace(SCRIPT, () => si++ ? '' : '<script src="' + jsName + '"></script>\n');
+
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'index.html'), html);
+fs.writeFileSync(path.join(OUT, cssName), cssOut);
+fs.writeFileSync(path.join(OUT, jsName), jsOut);
+for (const f of STATIC) if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
+
+if (!APK) {
+  // service worker: daftar cache + versi otomatis mengikuti isi bundel
+  let sw = read('sw.js');
+  const files = ['./', 'index.html', cssName, jsName, ...STATIC];
+  const re = /const V='[^']*',F=\[[^\]]*\]/;
+  if (!re.test(sw)) { console.error('sw.js: baris "const V=...,F=[...]" tidak ditemukan'); process.exit(1); }
+  sw = sw.replace(re, "const V='nexora-" + hash(cssOut + jsOut) + "',F=" + JSON.stringify(files));
+  fs.writeFileSync(path.join(OUT, 'sw.js'), sw);
+}
+
+const outBytes = Buffer.byteLength(cssOut) + Buffer.byteLength(jsOut);
+console.log('Digabung: ' + css.length + ' CSS + ' + js.length + ' JS -> ' + cssName + ' + ' + jsName);
+console.log('Ukuran: ' + kb(rawBytes) + ' -> ' + kb(outBytes) + ' (' + Math.round((1 - outBytes / rawBytes) * 100) + '% lebih kecil)');
