@@ -20,7 +20,10 @@ module.exports = async (req, res) => {
   }
 
   let email = id;
-  if (id.includes('@')) {
+  const telEmail = id.includes('@') ? null : await require('./_phone').emailForLogin(db, id); // login dengan nomor HP
+  if (telEmail) {
+    email = telEmail;
+  } else if (id.includes('@')) {
     if (!isEmail(id)) return res.status(401).json({ ok: false, error: SALAH });
   } else {
     if (!isUser(id)) return res.status(401).json({ ok: false, error: SALAH });
