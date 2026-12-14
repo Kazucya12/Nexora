@@ -146,7 +146,7 @@ public class NxMessagingService extends MessagingService {
             ms.addMessage(text, t, who);
             t += 1000;
         }
-        if (notice != null) ms.addMessage(notice, System.currentTimeMillis(), "Nexora");
+        if (notice != null) ms.addMessage(notice, System.currentTimeMillis(), "ChatHub");
         return ms;
     }
 
@@ -167,7 +167,7 @@ public class NxMessagingService extends MessagingService {
             String txt = total + " pesan dari " + convos + " chat";
             Notification.Builder sb = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_CHAT) : new Notification.Builder(c);
             sb.setSmallIcon(R.drawable.ic_stat_nx)
-                    .setContentTitle("Nexora")
+                    .setContentTitle("ChatHub")
                     .setContentText(txt)
                     .setStyle(new Notification.InboxStyle().setSummaryText(txt))
                     .setGroup(GROUP)
