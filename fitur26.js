@@ -53,7 +53,7 @@ window.outAll=()=>sheet('<h3>Keluar dari semua perangkat?</h3><p class="mu" styl
 window.outAllOk=async()=>{const sb=await klien();if(!sb)return T('Server belum terhubung');try{const{error}=await sb.auth.signOut({scope:'global'});if(error)return T('Gagal: '+error.message);keluar()}catch(e){T('Tidak bisa menghubungi server')}};
 
 // ---------- pengaturan: tema langsung terlihat, tombol keluar ----------
-const WARNA=['#1fa3dd','#0a6ea8','#1fc8a5','#f5a524','#f0457a','#9b5cff'];
+const WARNA=['#12b5c2','#2f7bff','#1fc8a5','#f5a524','#f0457a','#9b5cff'];
 function tampil(){const c=$('#temaq');if(!c)return;const t=(baca('nexora_tema',{}).t)||'system',ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim().toLowerCase();
  c.innerHTML=`<div class="seg26">${[['light','Terang'],['dark','Gelap'],['system','Sistem']].map(x=>`<button class="${t==x[0]?'on':''}" data-t="${x[0]}">${x[1]}</button>`).join('')}</div><div class="ac26">${WARNA.map(w=>`<button class="${ac==w?'on':''}" style="background:${w}" data-a="${w}" aria-label="Warna aksen ${w}"></button>`).join('')}</div>`;
  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{tema(b.dataset.t?{t:b.dataset.t}:{ac:b.dataset.a});tampil()})}
