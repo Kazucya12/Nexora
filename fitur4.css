@@ -31,7 +31,7 @@
 .rps button:disabled,.tc:disabled{cursor:default}
 .rr{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}.rr span{background:#0003;border-radius:8px;padding:2px 6px}
 .gm.tod{border-left:4px solid var(--ac);padding-left:10px}
-.gm.tod.tj{border-color:#4da3ff}.gm.tod.tb{border-color:#ff7a3d}
+.gm.tod.tj{border-color:#27b0e8}.gm.tod.tb{border-color:#ff7a3d}
 .gm.tod p{font-weight:600;white-space:pre-wrap}
 .tcb{align-self:flex-start;background:#0003;border-radius:12px;padding:5px 12px;font-size:12px;font-weight:700}
 .gm .mu{color:inherit;opacity:.7}
@@ -54,7 +54,7 @@ html.aura-on .b.me:not(.stkb) a{color:inherit}
 .bdbar b{color:var(--ac)}.bdbar .mu{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #bd,#sk,#sv{z-index:4}
 .bdw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;background:var(--bg2)}
-#bds{position:relative;border-radius:14px;overflow:hidden;background:var(--bdbg,#0d1328);box-shadow:0 0 0 1px var(--bd);touch-action:none}
+#bds{position:relative;border-radius:14px;overflow:hidden;background:var(--bdbg,#04090e);box-shadow:0 0 0 1px var(--bd);touch-action:none}
 #bdc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .nt{position:absolute;width:28%;min-height:12%;padding:.5em;font-size:calc(var(--bw,360px)*.036);line-height:1.25;color:#1a1a2e;border-radius:6px;box-shadow:0 4px 10px #0005;cursor:grab;touch-action:none;word-break:break-word;white-space:pre-wrap;user-select:none;-webkit-user-select:none}
 .nt:active{cursor:grabbing}
