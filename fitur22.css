@@ -1,6 +1,6 @@
 /* ChatHub fitur22 — gaya iOS + Liquid Glass, terang & gelap */
-:root{--bg:#050914;--bg2:#0a1122;--card:#121b30;--tx:#eef2fa;--mu:#98a6c4;--bd:#ffffff17;--in:#141e35;--ac:#3d7bff;--gl:#16213ab3;--hi:#ffffff24;--sh:0 10px 30px #0008;--glow:#2f6bff55}
-:root[data-theme=light]{--bg:#fff;--bg2:#f2f3f7;--card:#f2f3f7;--tx:#0d1526;--mu:#6a7285;--bd:#0d152614;--in:#eef0f5;--gl:#ffffffb8;--hi:#fff;--sh:0 8px 28px #1b2a5522;--glow:#3d7bff33}
+:root{--bg:#050914;--bg2:#0a1122;--card:#121b30;--tx:#eef2fa;--mu:#98a6c4;--bd:#ffffff17;--in:#141e35;--ac:#1a9ad6;--gl:#16213ab3;--hi:#ffffff24;--sh:0 10px 30px #0008;--glow:#1a9ad655}
+:root[data-theme=light]{--bg:#fff;--bg2:#f2f3f7;--card:#f2f3f7;--tx:#0d1526;--mu:#6a7285;--bd:#0d152614;--in:#eef0f5;--gl:#ffffffb8;--hi:#fff;--sh:0 8px 28px #1b2a5522;--glow:#1a9ad633}
 body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.01em;background:var(--bg2)}
 #app .scr{background:radial-gradient(120% 55% at 50% -8%,var(--glow),transparent 70%),var(--bg)}
 #app #story{background:#000}
@@ -9,7 +9,7 @@ body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;lette
 #app .nav button{border-radius:26px;padding:6px 0;transition:background .25s,color .25s}
 #app .nav button.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
 #app .nav button.on span{background:none}
-#app #fab{bottom:104px;border-radius:50%;background:linear-gradient(160deg,#6ea2ff,var(--ac));box-shadow:inset 0 1px 0 #fff6,0 10px 26px var(--glow)}
+#app #fab{bottom:104px;border-radius:50%;background:linear-gradient(160deg,#5cc4ee,var(--ac));box-shadow:inset 0 1px 0 #fff6,0 10px 26px var(--glow)}
 #app #main .top h3{font-size:30px;font-weight:800;letter-spacing:-.035em}
 #app .top .ib{width:40px;height:40px;background:var(--gl);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi)}
 #app .srch{border-radius:14px;background:var(--in)}
@@ -23,13 +23,13 @@ body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;lette
 #app #chat .inp{margin:0 8px 8px;border-radius:30px;padding:6px 8px;gap:4px}
 #app #chat .inp input{background:var(--in);min-width:0}
 #sheet .sbox{border-radius:30px 30px 0 0}
-#app .btn{border-radius:18px;background:linear-gradient(160deg,#5c95ff,var(--ac) 55%,#2a55d8);box-shadow:inset 0 1px 0 #fff6,0 10px 26px var(--glow);transition:transform .15s}
+#app .btn{border-radius:18px;background:linear-gradient(160deg,#3bb0e6,var(--ac) 55%,#0b78b0);box-shadow:inset 0 1px 0 #fff6,0 10px 26px var(--glow);transition:transform .15s}
 #app .btn:active{transform:scale(.97)}
 #app .btn.g{background:var(--gl);color:var(--tx);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi)}
 #app .fld{border-radius:16px;background:var(--in)}
 #app #l13 .tb13 button.on{background:var(--ac)}
 /* logo, splash, onboarding */
-#app .logo{background:linear-gradient(155deg,#2b4a9e,#0a1230 70%);border:1px solid #ffffff40;box-shadow:inset 0 1px 0 #fff5,0 14px 44px var(--glow);font-style:normal}
+#app .logo{background:linear-gradient(155deg,#0d7ab0,#031a2a 70%);border:1px solid #ffffff40;box-shadow:inset 0 1px 0 #fff5,0 14px 44px var(--glow);font-style:normal}
 #app .logo svg{width:62%;height:62%;fill:none;stroke:url(#nxs);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
 #app .logo path{stroke-dasharray:220;animation:nxdraw 1.2s ease both}
 @keyframes nxdraw{from{stroke-dashoffset:220}}
@@ -49,7 +49,7 @@ body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;lette
 #app #p0 .top h3::before{content:"";width:32px;height:32px;border-radius:10px;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23142a6b"/><path d="M22 28h56v38H46L32 78V66H22ZM37 47h.1M50 47h.1M63 47h.1" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>') center/cover;box-shadow:0 4px 14px var(--glow)}
 #app #p0 .hs{padding:10px 16px 6px;gap:14px;scrollbar-width:none}
 #app #p0 .hs>div{width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-#app #p0 .hs .ring{background:conic-gradient(#7fb0ff,#3d7bff,#d5deef,#7fb0ff);padding:2.5px}
+#app #p0 .hs .ring{background:conic-gradient(#7fb0ff,#1a9ad6,#d5deef,#7fb0ff);padding:2.5px}
 #app #p0 .hs .ring.no{background:var(--bd)}
 #app #cl .row .av{width:56px!important;height:56px!important;font-size:22px!important}
 #app #cl .row{gap:14px}#app #cl .row::after{left:86px}
@@ -60,7 +60,7 @@ body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;lette
 #app #chat .who b{font-size:16px}#app #chat .who .mu,#app #chat .who small{font-size:12px}
 #app #chat .who[data-on] :is(.mu,small){color:#2fd58a}
 #app #chat .b{padding:9px 13px 6px;line-height:1.45}
-#app #chat .b.me:not(.stkb){background:linear-gradient(145deg,var(--ac),#4457e6 60%,#3140a8);box-shadow:inset 0 1px 0 #ffffff55,0 6px 16px var(--glow)}
+#app #chat .b.me:not(.stkb){background:linear-gradient(145deg,var(--ac),#128ac4 60%,#0b6a9a);box-shadow:inset 0 1px 0 #ffffff55,0 6px 16px var(--glow)}
 #app #chat .b:not(.me):not(.stkb){background:var(--card);box-shadow:inset 0 1px 0 var(--hi)}
 #app #chat .b small{opacity:.45;font-size:9.5px;margin-top:1px}
 #app #chat .inp{gap:2px;padding:6px}
@@ -68,7 +68,7 @@ body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;lette
 #app #chat .inp [aria-label="Lampiran"]{order:1}
 #app #chat .inp #mi{order:2;flex:1}
 #app #chat .inp [aria-label="Stiker"]{display:grid!important;order:4}
-#app #chat .inp [aria-label="Pesan suara"],#app #chat .inp .send{order:5;width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,#6ea2ff,var(--ac));color:#fff}
+#app #chat .inp [aria-label="Pesan suara"],#app #chat .inp .send{order:5;width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,#5cc4ee,var(--ac));color:#fff}
 #app #chat .inp:has(#mi:not(:placeholder-shown)) [aria-label="Stiker"]{display:none!important}
 #app #chat .inp:has(#mi:not(:placeholder-shown)) [aria-label="Pesan suara"]{display:none}
 /* menu pesan: bottom sheet iOS */
