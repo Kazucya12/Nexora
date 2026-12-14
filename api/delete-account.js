@@ -62,6 +62,20 @@ module.exports = async (req, res) => {
     await wipe(db, 'media', id);
     await wipe(db, 'stories', id);
     await wipe(db, 'avatars', id);
+    // feed: hapus foto di bucket posts (folder <user id>/ + path yang tercatat di tabel posts)
+    await wipe(db, 'posts', id);
+    const mine = await run(db.from('posts').select('id,media_path').eq('owner', id));
+    const paths = mine.map(p => p.media_path).filter(Boolean);
+    // suka & komentar orang lain di postingan ini ikut dihapus (jaga-jaga bila FK tidak cascade)
+    for (let i = 0; i < mine.length; i += 100) {
+      const ids = mine.slice(i, i + 100).map(p => p.id);
+      await run(db.from('post_likes').delete().in('post_id', ids));
+      await run(db.from('post_comments').delete().in('post_id', ids));
+    }
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await db.storage.from('posts').remove(paths.slice(i, i + 100));
+      if (error) throw new Error(error.message);
+    }
     for (const g of groups) await wipe(db, 'media', `g/${g.group_id}/${id}`);
 
     await handOver(db, 'groups', 'group_members', 'group_id', id, 'group_messages');
@@ -72,6 +86,7 @@ module.exports = async (req, res) => {
       group_members: ['user_id'], space_posts: ['sender'], space_members: ['user_id'],
       story_views: ['viewer'], story_watch: ['watcher', 'owner'], stories: ['owner'],
       friends: ['requester', 'addressee'], blocks: ['blocker', 'blocked'], reports: ['reporter'],
+      post_likes: ['user_id'], post_comments: ['user_id'], posts: ['owner'],
       push_tokens: ['user_id'], verify_requests: ['user_id'], status: ['id'], profiles: ['id'],
     };
     for (const [t, cols] of Object.entries(rows))
