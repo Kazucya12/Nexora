@@ -27,13 +27,17 @@ async function media(r,o){const x=r.meta||{};
  if(r.kind=='loc'){const lat=+x.lat,lng=+x.lng;if(isFinite(lat)&&isFinite(lng))o.loc={lat,lng};return}
  let d=await sb.storage.from('media').download(`${r.sender}/${r.recipient}/${r.client_id}`);
  if(d.error)d=await sb.storage.from('media').download(`${r.sender}/${r.recipient}/${r.client_id}`);
- const b=d.data;if(!b){o.x='📎 Media tidak tersedia';return}
+ let b=d.data;if(!b){o.x='📎 Media tidak tersedia';return}
+ if(x.e2b){if(!window.NXE){o.x='🔒 Media terenkripsi';return}
+  try{b=await NXE.openBlob(b,r,mine.id)}catch(e){o.x='🔒 Media terenkripsi — tidak bisa dibuka di perangkat ini';return}
+  if(x.k=='img'||x.k=='stk'||x.k=='once'){const u=await toData(b);if(IMG.test(u)){o[x.k=='once'?'img':x.k]=u;if(x.k=='once')o.once=1}else o.x='📎 Media tidak tersedia';return}}
  if(r.kind=='vn'){const u=await toData(b);if(/^data:audio\/[\w.+-]+(;codecs=[\w.,]+)?;base64,[A-Za-z0-9+\/=]*$/.test(u))o.vn=u;return}
  const name=safe(x.name),fid=await bPut(b);
  if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size}}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}
 
 async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=owner;
  try{for(;;){const{data,error}=await sb.from('messages').select('*').gt('id',O().last||0).order('id').limit(50);if(error||!data.length||who!=uid)break;
+  if(window.NXE)await NXE.open(data,mine.id);
   const miss=[...new Set(data.map(r=>r.sender==mine.id?r.recipient:r.sender))];const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);if(!P)break;
   for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username)||!ID.test(r.client_id))continue;const n=contact(p.username,p.id);if(!out&&blk(n))continue;
    const pm=r.meta||{};
@@ -81,12 +85,14 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   else{row.kind='text';row.body=plain(m.x||'')}
   if(m.q){const p=m.q.split('<br>'),h={qt:plain((p[1]!==undefined?p.slice(1).join(' '):p[0]).replace(/<[^>]*>/g,'')).slice(0,150)};
    if(m.rid){h.rid=m.rid.replace(/^r/,'');h.qm=!m.rid.startsWith('r')}if(m.sth&&IMG.test(m.sth)&&m.sth.length<30000)h.st=m.sth;row.meta={...row.meta,...h}}
+  if(window.NXE){const sl=await NXE.seal(row,id,blob);if(sl)blob=sl.blob||null}
   if(blob){if(blob.size>20971520){m.net=2;save();T('Maksimal 20 MB per file');continue}
    const{error}=await sb.storage.from('media').upload(`${mine.id}/${id}/${m.id}`,blob,{contentType:blob.type||'application/octet-stream'});
    if(error&&!/exist|Duplicate/i.test(error.message)){if(temp(error))return;fail(m,error,n);continue}}
   const{error}=await sb.from('messages').insert(row);
   if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(m.sth&&error.code=='23514'){delete m.sth;save();setTimeout(flush,60)}else if(temp(error))return;else fail(m,error,n)}
-  for(const e of [...(O().ev||[])]){const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
+  for(const e of [...(O().ev||[])]){if(window.NXE&&e.kind=='edit'&&!(e.meta&&e.meta.e2)){const sl=await NXE.seal(e,e.recipient,null);if(sl)put({ev:(O().ev||[]).map(x=>x.client_id==e.client_id?e:x)})}
+  const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
 const tb0=window.tambah;window.tambah=(n,m,label)=>{if(!(n==='Catatan Saya'||(O().ids||{})[n]||(C.find(c=>c.n==n)||{}).gid)){T(guest?'Daftar atau masuk dulu untuk mengirim pesan':'Kontak ini belum terhubung online. Cari dan tambahkan lewat username (✏️ › Cari teman).');return null}const o=tb0(n,m,label);if(o&&(O().ids||{})[n]){if(o.once||o.x||o.img||o.stk||o.vn||o.vid||o.file||o.loc||o.poll||o.gm){o.net=0;save();flush()}else T(o.once?'Sekali lihat belum didukung online, tidak dikirim':'Jenis ini belum terkirim online')}return o};
@@ -197,4 +203,3 @@ const dr0=window.draw;window.draw=()=>{const on=(O().ids||{})[cur];if(on)for(con
 const op0=window.openChat;window.openChat=n=>{op0(n);if((O().ids||{})[n])draw()};
 let starting=0;setInterval(async()=>{if(!sb||mine||starting||owner!=uid)return;starting=1;try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user.id);else err='SESI'}catch(e){err='Jaringan: '+e.message}starting=0},8000);
 })();
-                          
