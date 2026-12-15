@@ -33,3 +33,26 @@ html #app #login #gate48{position:absolute!important}
 
 .vi48{width:56px;height:56px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:8px}.note48 a{color:inherit;word-break:break-all}
 #yt iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px}.yc48{display:flex;gap:8px;margin-top:8px}
+
+/* layar loading: warna mengikuti aksen aplikasi */
+html #app #splash{display:none;position:absolute;inset:0;overflow:hidden;background:radial-gradient(70% 45% at 50% 38%,color-mix(in srgb,var(--ac) 22%,#031620),#020d14 75%);color:#eafcff}
+html #app #splash.on{display:flex;flex-direction:column;align-items:center;justify-content:center}
+html #app #splash::before,html #app #splash::after{display:none}
+html #app #splash>.sky49{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.sky49 .star{fill:var(--ac);animation:tw49 2.4s ease-in-out infinite alternate}@keyframes tw49{from{opacity:.35}}
+.sky49 .mini{fill:color-mix(in srgb,var(--ac) 14%,#06202c);stroke:color-mix(in srgb,var(--ac) 45%,transparent)}.sky49 .fl{fill:color-mix(in srgb,var(--ac) 60%,#9bc)}
+.sky49 .arc{fill:none;stroke:var(--ac);stroke-width:2.5;filter:drop-shadow(0 0 8px var(--ac));opacity:.8}.sky49 .thin{stroke-width:1;opacity:.45}
+.sky49 .planet{fill:color-mix(in srgb,var(--ac) 14%,#020d14);stroke:var(--ac);stroke-width:2;filter:drop-shadow(0 0 16px var(--ac))}
+html #app #splash>.c49{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:6vh}
+.mark49{width:min(280px,74vw);overflow:visible;animation:up49 3s ease-in-out infinite alternate}@keyframes up49{to{translate:0 -8px}}
+.mark49 .s1{stop-color:color-mix(in srgb,var(--ac) 65%,#fff)}.mark49 .s2{stop-color:color-mix(in srgb,var(--ac) 70%,#022b45)}
+.mark49 .back{fill:var(--ac);opacity:.75}.mark49 .front{fill:url(#g49);stroke:#ffffff80;stroke-width:2;filter:drop-shadow(0 0 14px var(--ac))}.mark49 .dot{fill:#eafcff}
+.mark49 .ring{fill:none;stroke:color-mix(in srgb,var(--ac) 70%,#fff);stroke-width:2.5;stroke-dasharray:82 18;filter:drop-shadow(0 0 6px var(--ac));animation:orb49 2.6s linear infinite}@keyframes orb49{to{stroke-dashoffset:-100}}
+html #app #splash h1{margin:14px 0 6px;font:800 46px/1.1 "Plus Jakarta Sans",sans-serif;letter-spacing:0;text-indent:0;color:#fff;background:none;-webkit-text-fill-color:currentColor;animation:none}
+#splash h1 em{font-style:italic;color:var(--ac);-webkit-text-fill-color:var(--ac)}
+#splash .tag{margin:0;letter-spacing:.14em;font-size:14px;color:#b8d4da}
+.bar49{width:180px;height:5px;margin:30px 0 24px;border-radius:9px;background:#ffffff1f;overflow:hidden}.bar49 i{display:block;height:100%;border-radius:9px;background:var(--ac);box-shadow:0 0 10px var(--ac);animation:bar49 1.8s ease-out forwards}@keyframes bar49{from{width:0}to{width:100%}}
+.safe49{display:flex;align-items:center;gap:14px;text-align:left;font-size:13px;color:#b8d4da}
+.safe49 svg{width:34px;height:34px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html #app :is(#onb,#login) h1,#gate48 h1,#hero48 h1{letter-spacing:0!important;text-indent:0!important}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-iteration-count:1!important}}
