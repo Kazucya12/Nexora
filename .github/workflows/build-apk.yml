@@ -158,6 +158,17 @@ jobs:
           if 'NxCallService' not in x:
               x = x.replace('</application>', svc + '    </application>', 1)
           x = x.replace('</manifest>', add + '</manifest>', 1)
+          # terima "Bagikan" dari aplikasi lain (teks & gambar) ke MainActivity
+          if 'android.intent.action.SEND' not in x:
+              flt = ''
+              for mt in ('text/plain', 'image/*'):
+                  flt += ('            <intent-filter>\n'
+                          '                <action android:name="android.intent.action.SEND" />\n'
+                          '                <category android:name="android.intent.category.DEFAULT" />\n'
+                          '                <data android:mimeType="%s" />\n'
+                          '            </intent-filter>\n' % mt)
+              assert '</activity>' in x
+              x = x.replace('</activity>', flt + '        </activity>', 1)
           open(m, 'w').write(x)
           PY
           grep -n "NxCallService\|FOREGROUND_SERVICE\|WAKE_LOCK" cap/android/app/src/main/AndroidManifest.xml
