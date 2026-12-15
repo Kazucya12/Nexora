@@ -1,4 +1,4 @@
-// ChatHub fitur28: pop up pesan ala liquid glass + notifikasi sistem dengan tombol Balas / Tandai Sudah Dibaca.
+// Nexora fitur28: pop up pesan ala liquid glass + notifikasi sistem dengan tombol Balas / Tandai Sudah Dibaca.
 (()=>{
 const O=()=>({pop:1,isi:1,...(S().nf28||{})}),set=o=>sS({nf28:{...O(),...o}});
 const teks=h=>{const t=document.createElement('template');t.innerHTML=String(h||'');return t.content.textContent};
@@ -27,7 +27,7 @@ function popup(n,isi){if(!wadah){wadah=document.createElement('div');wadah.id='p
  [...wadah.children].filter(e=>e.dataset.n==n).forEach(e=>{clearTimeout(e._t);e.remove()});
  while(wadah.children.length>1)wadah.lastChild.remove();
  const e=document.createElement('div');e.className='pc28';e.dataset.n=n;
- e.innerHTML=`<div class="ph28" role="button" tabindex="0"><span class="pi28"><img src="icon-192.png" alt=""><sup></sup></span><span class="pm28"><span class="pa28"><b>ChatHub</b><i aria-label="Terverifikasi">✔</i><small>sekarang</small></span><strong></strong><span class="pt28"></span></span><span class="pg28">›</span></div>
+ e.innerHTML=`<div class="ph28" role="button" tabindex="0"><span class="pi28"><img src="icon-192.png" alt=""><sup></sup></span><span class="pm28"><span class="pa28"><b>Nexora</b><i aria-label="Terverifikasi">✔</i><small>sekarang</small></span><strong></strong><span class="pt28"></span></span><span class="pg28">›</span></div>
  <div class="pb28"><button class="br28">💬 Balas</button><button class="rd28">🔕 Tandai Sudah Dibaca</button></div>
  <div class="pr28" hidden><input placeholder="Ketik balasan…" maxlength="1000" aria-label="Balasan"><button aria-label="Kirim">➤</button></div>`;
  const q=s=>e.querySelector(s);q('strong').textContent=n;q('.pt28').textContent=isi;q('sup').textContent=hitung[n]||1;
@@ -67,11 +67,11 @@ const NP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifica
 const izin=async()=>{const P=NP();
  if(P){try{const c=await P.checkPermissions(),r=c.receive==='granted'?c:await P.requestPermissions();
   if(r.receive==='granted'){await P.register();try{localStorage.nxPushOk=1}catch(e){}T('Notifikasi diizinkan')}
-  else T('Izin ditolak. Buka Pengaturan HP > Aplikasi > ChatHub > Notifikasi')}catch(e){T('Gagal meminta izin notifikasi')}return sub('not')}
+  else T('Izin ditolak. Buka Pengaturan HP > Aplikasi > Nexora > Notifikasi')}catch(e){T('Gagal meminta izin notifikasi')}return sub('not')}
  if(!('Notification'in window))return T(window.Capacitor?'APK ini dibuild tanpa Firebase (google-services.json), notifikasi belum tersedia':'Perangkat ini tidak mendukung notifikasi');const p=await Notification.requestPermission();T(p=='granted'?'Notifikasi diizinkan':'Izin ditolak. Ubah di pengaturan browser.');sub('not')};
 window.nfIzin=izin;
 window.nfTog=k=>{set({[k]:O()[k]?0:1});sub('not')};
-window.nfCoba=()=>{const n=Object.keys(M).find(x=>x!='Catatan Saya')||'ChatHub';hitung[n]=1;popup(n,'Kita ketemu nanti ya? 😊');
+window.nfCoba=()=>{const n=Object.keys(M).find(x=>x!='Catatan Saya')||'Nexora';hitung[n]=1;popup(n,'Kita ketemu nanti ya? 😊');
  if(bolehNotif()){T('Notifikasi sistem muncul 5 detik lagi. Kunci layar untuk mencobanya.');setTimeout(()=>sistem(n,'Kita ketemu nanti ya? 😊'),5000)}else T('Izinkan notifikasi dulu untuk mencoba di layar kunci')};
 const su=window.sub;window.sub=k=>{su(k);const b=$('#sub.on .body');if(k!='not'||!b)return;const o=O();
  const sak=(t,d,k)=>`<div class="row" style="cursor:default"><span class="m"><b>${t}</b><span class="mu">${d}</span></span><button class="tg ${o[k]?'on':''}" role="switch" aria-checked="${!!o[k]}" aria-label="${t}" onclick="nfTog('${k}')"></button></div>`;
