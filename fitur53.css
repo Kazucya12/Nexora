@@ -1,0 +1,23 @@
+/* NEXORA fitur53: viewer story ala WhatsApp — media layar penuh (header/footer menimpa), teks di tengah */
+body:has(#story.on) #nxmode{display:none!important}
+
+#app #story .sv:not(.ed){background-clip:border-box}
+#app #story .sv:not(.ed)>.svb{position:absolute!important;inset:0;z-index:1;display:grid;place-items:center;min-height:0}
+#app #story .sv:not(.ed)>.sp2{position:absolute;top:0;left:0;right:0;z-index:4}
+#app #story .sv:not(.ed)>.svt{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));left:0;right:0;z-index:4}
+#app #story .sv:not(.ed)>.svf{position:absolute;left:0;right:0;bottom:0;z-index:4}
+#app #story .sv:not(.ed)>.dm{z-index:4}
+#app #story .sv:not(.ed)::before,#app #story .sv:not(.ed)::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none}
+#app #story .sv:not(.ed)::before{top:0;height:150px;background:linear-gradient(#000a,transparent)}
+#app #story .sv:not(.ed)::after{bottom:0;height:210px;background:linear-gradient(transparent,#000b)}
+#app #story .sv:not(.ed)>.svf{background:none}
+
+/* foto & video: muat utuh; bila rasio mirip layar, penuhi layar (fill52) */
+#app #story .sv:not(.ed) .svb .sm{width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;position:absolute;inset:0}
+#app #story .sv:not(.ed) .svb .sm.fill52{object-fit:cover}
+#app #story .sv:not(.ed) .svb .cap{bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:3}
+
+/* story teks: di tengah layar (horizontal & vertikal) */
+#app #story .sv:not(.ed) .stx{box-sizing:border-box;width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;
+ padding:150px 28px 150px;font-size:var(--fs53,28px);line-height:1.25;overflow-wrap:anywhere}
+@media(min-width:900px){#app #story .sv:not(.ed) .stx{padding-left:max(28px,calc(50% - 380px));padding-right:max(28px,calc(50% - 380px))}}
