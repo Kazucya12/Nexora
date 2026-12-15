@@ -16,3 +16,13 @@
  ::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
  ::-webkit-scrollbar-track{background:transparent}
 }
+#chat.drop49{outline:2px dashed var(--ac);outline-offset:-8px}
+
+/* tab Explore & Komunitas di layar lebar: isi melebar & rata tengah, chat disembunyikan */
+@media(min-width:900px){
+ #app:has(#nav button.on[data-t="5"]) #main,#app:has(#nav button.on[data-t="2"]) #main{width:100%;border-right:0}
+ #app:has(#nav button.on[data-t="5"]) #chat,#app:has(#nav button.on[data-t="2"]) #chat{display:none!important}
+ #app:has(#nav button.on[data-t="5"]) #sub,#app:has(#nav button.on[data-t="2"]) #sub{width:100%;border-right:0}
+ #app:has(#nav button.on[data-t="5"]) #main .pane>*,#app:has(#nav button.on[data-t="5"]) #sub>*,#app:has(#nav button.on[data-t="5"]) #main .nav,#app:has(#nav button.on[data-t="2"]) #main .pane>*,#app:has(#nav button.on[data-t="2"]) #sub>*,#app:has(#nav button.on[data-t="2"]) #main .nav{width:100%;max-width:760px;margin-inline:auto}
+ #app:has(#nav button.on[data-t="5"]) .g48,#app:has(#nav button.on[data-t="2"]) .g48{grid-template-columns:repeat(4,1fr)}
+}
