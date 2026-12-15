@@ -146,7 +146,7 @@ window.rlDel2=async id=>{
 window.rlNew=()=>{
  if(!SB()||!ME())return T('Masuk dengan akun dulu untuk membuat Reel');
  pick=null;
- sheet(`<h3>Reel baru</h3><div class="fdf"><input type="file" accept="video/*" onchange="rlPick(this)"><video id="rlpv" playsinline muted controls hidden style="width:100%;max-height:260px;border-radius:12px;background:#000"></video><textarea class="fld" id="rlcap" maxlength="500" rows="2" placeholder="Tulis caption…"></textarea><p class="mu">Maks. ${MAXMB} MB dan ${MAXSEC} detik. Terlihat oleh semua pengguna Nexora.</p><button class="btn" id="rlgo" onclick="rlPost()">Bagikan</button></div>`)};
+ sheet(`<h3>Reel baru</h3><div class="fdf"><input type="file" accept="video/*" onchange="rlPick(this)"><video id="rlpv" playsinline muted controls hidden style="width:100%;max-height:260px;border-radius:12px;background:#000"></video><textarea class="fld" id="rlcap" maxlength="500" rows="2" placeholder="Tulis caption…"></textarea><p class="mu">Maks. ${MAXMB} MB dan ${MAXSEC} detik. Terlihat oleh semua pengguna ChatHub.</p><button class="btn" id="rlgo" onclick="rlPost()">Bagikan</button></div>`)};
 window.rlPick=el=>{
  const f=el.files[0];if(!f)return;pick=null;
  if(!/^video\//.test(f.type))return T('Pilih file video');
