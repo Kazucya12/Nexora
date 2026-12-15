@@ -1,7 +1,7 @@
-// Nexora fitur47 — logo N, tombol menu mengambang, tema variasi, warna aksen baru
+// ChatHub fitur47 — logo N, tombol menu mengambang, tema variasi, warna aksen baru
 (()=>{
 const r=document.documentElement,q=s=>document.querySelector(s);
-const NSVG='<svg viewBox="0 0 100 100" aria-label="Nexora"><path d="M16 22h68v46H46L28 82V68H16ZM34 45h.1M50 45h.1M66 45h.1"/></svg>';
+const NSVG='<svg viewBox="0 0 100 100" aria-label="ChatHub"><path d="M16 22h68v46H46L28 82V68H16ZM34 45h.1M50 45h.1M66 45h.1"/></svg>';
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="nx47" gradientUnits="userSpaceOnUse" x1="20" y1="80" x2="80" y2="20"><stop stop-color="#7ff6f0"/><stop offset=".5" stop-color="#19c6c9"/><stop offset="1" stop-color="#2f7bff"/></linearGradient></svg>');
 
 // aksen biru lama (bawaan) diganti teal; pilihan warna lain milik pengguna tidak disentuh
