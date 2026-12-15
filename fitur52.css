@@ -1,0 +1,67 @@
+/* NEXORA fitur52: panggilan masuk geser + animasi tombol panggilan */
+#app #call .cc .cb{position:relative;overflow:hidden}
+#app #call .cc.rise52 .cb{animation:cbin52 .45s cubic-bezier(.2,1.2,.4,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes cbin52{from{opacity:0;transform:translateY(22px) scale(.6)}}
+#app #call .cc .cb.pop52{animation:pop52 .38s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop52{40%{transform:scale(1.2) rotate(-8deg)}}
+.rp52{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;opacity:.45;pointer-events:none;animation:rp52 .6s ease-out forwards}
+@keyframes rp52{to{transform:scale(9);opacity:0}}
+#app #call .cc{transition:opacity .3s,transform .3s}
+#app #call.hide52 .cc{opacity:0;transform:translateY(34px);pointer-events:none}
+#app #call.hide52 .cself{bottom:calc(24px + env(safe-area-inset-bottom,0px));transition:bottom .3s}
+
+/* ===== panggilan masuk: geser ===== */
+#app #call .cc.in52{display:block;width:calc(100% - 36px);max-width:380px;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.sw52{position:relative;height:76px;border-radius:38px;background:#0007;border:1px solid #ffffff26;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.sw52::before,.sw52::after{content:"";position:absolute;inset:0;pointer-events:none}
+.sw52::before{background:linear-gradient(90deg,transparent 15%,#22c55e);opacity:var(--g,0)}
+.sw52::after{background:linear-gradient(270deg,transparent 15%,#ff3b5c);opacity:var(--r,0)}
+.end52{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;display:grid;place-items:center;color:#fff;z-index:1}
+.end52.l{left:14px;background:#ff3b5c}.end52.r{right:14px;background:#22c55e}
+.end52.l svg{transform:rotate(135deg)}
+.end52 svg,.kn52 svg{width:24px;height:24px;fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.hint52{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 72px;pointer-events:none;z-index:1;color:#fff}
+.hint52 .ch{display:flex;font-size:26px;line-height:1;font-weight:300}
+.hint52 .ch i{font-style:normal;opacity:.25;animation:ch52 1.4s infinite}
+.hint52 .ch.r i:nth-child(1),.hint52 .ch.l i:nth-child(3){animation-delay:0s}
+.hint52 .ch i:nth-child(2){animation-delay:.18s}
+.hint52 .ch.r i:nth-child(3),.hint52 .ch.l i:nth-child(1){animation-delay:.36s}
+@keyframes ch52{40%{opacity:.95}}
+.kn52{position:absolute;top:7px;left:50%;width:62px;height:62px;margin-left:-31px;border-radius:50%;background:#fff;color:#22c55e;display:grid;place-items:center;z-index:2;cursor:grab;
+ transform:translateX(var(--x,0));transition:transform .28s cubic-bezier(.2,1.2,.4,1),color .15s;box-shadow:0 6px 18px #0006;animation:pulse52 1.8s ease-out infinite,shake52 2.6s ease-in-out infinite}
+.kn52 svg{transform:rotate(var(--rot,0deg))}
+.sw52[data-s=l] .kn52{color:#ff3b5c}
+.sw52.drag .kn52{transition:none;animation:none;cursor:grabbing;box-shadow:0 8px 24px #0008}
+.sw52.drag .hint52{opacity:.5}
+.sw52.done .kn52{animation:none}
+.kn52:focus-visible{outline:3px solid #fff8;outline-offset:2px}
+@keyframes pulse52{from{box-shadow:0 6px 18px #0006,0 0 0 0 #22c55e99}to{box-shadow:0 6px 18px #0006,0 0 0 20px #22c55e00}}
+@keyframes shake52{0%,70%,100%{rotate:0deg}76%{rotate:-10deg}82%{rotate:9deg}88%{rotate:-6deg}94%{rotate:4deg}}
+.cap52{display:flex;justify-content:space-between;padding:10px 22px 0;font-size:12.5px;color:#fff;opacity:.7}
+@media (prefers-reduced-motion:reduce){.kn52,.hint52 .ch i,#app #call .cc.rise52 .cb{animation:none}.hint52 .ch i{opacity:.6}}
+
+/* ===== tombol layar penuh ===== */
+#call .fs52{margin-left:auto}
+#call .cht>.mu{margin-left:8px}
+#call .fs52 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== layout PC / layar lebar ===== */
+@media(min-width:900px) and (hover:hover){
+ #app #call .cht{padding:22px 28px 8px}
+ #app #call .cht b{font-size:18px}
+ #app #call .cc:not(.in52){max-width:none;width:max-content;flex-wrap:nowrap;padding:16px 28px;gap:20px;border-radius:40px;margin-bottom:30px}
+ #app #call .cc .cb{width:66px;height:66px;font-size:26px}
+ #app #call .cc .cb svg{width:28px;height:28px}
+ #app #call .cself{width:230px;height:300px;right:28px;bottom:130px;border-radius:24px}
+ #app #call.hide52 .cself{bottom:30px}
+ #app #call.solo .ct .av{width:210px!important;height:210px!important;font-size:84px!important}
+ #app #call.solo .ct b{font-size:34px}
+ #app #call .cg{padding:12px 28px}
+ #app #call .cc.in52{max-width:480px;margin-bottom:46px}
+ .sw52{height:88px;border-radius:44px}
+ .end52{width:56px;height:56px;margin-top:-28px}.end52.l{left:16px}.end52.r{right:16px}
+ .kn52{top:9px;width:70px;height:70px;margin-left:-35px}
+ .kn52 svg,.end52 svg{width:28px;height:28px}
+ .hint52{padding:0 84px}
+ .cap52{font-size:14px}
+}
