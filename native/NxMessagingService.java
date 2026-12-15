@@ -234,6 +234,8 @@ public class NxMessagingService extends MessagingService {
         channels(nm);
         int id = ((story ? "s:" : group ? "g:" : "c:") + from).hashCode() & 0x7fffffff;
         id = (id % 900000) + 1000;
+        // notifikasi lokal (NxBridge.notify) untuk chat yang sama diganti versi ini, supaya tidak dobel
+        nm.cancel(((("w:" + from).hashCode() & 0x7fffffff) % 900000) + 1000);
         String all = notice == null ? addLine(c, id, body) : lines(c, id);
         if (all.isEmpty()) all = body;
 
