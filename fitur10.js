@@ -1,4 +1,4 @@
-// NEXORA fitur10 — Emoji & GIF, dikte & baca pesan, daftar siaran, ekspor chat, kelola penyimpanan, QR & username, bahasa Indonesia/Inggris, lokasi langsung.
+// ChatHub fitur10 — Emoji & GIF, dikte & baca pesan, daftar siaran, ekspor chat, kelola penyimpanan, QR & username, bahasa Indonesia/Inggris, lokasi langsung.
 // Dimuat setelah fitur9.js. Data lokal.
 (()=>{
 'use strict';
@@ -32,7 +32,7 @@ function blDel(id){sv({bl:BL().filter(b=>b.id!=id)});sheetX();blPage()}
 
 // ---------- 12. Ekspor chat ----------
 function expChat(){const n=cur,L=(M[n]||[]).filter(m=>!m.sch).map(m=>{const w=m.sys?'':m.me?'Kamu':n,c=m.del?'(pesan dihapus)':m.sys?pl(m.x):m.x?pl(m.x):m.img?'[Foto]':m.vid?'[Video]':m.vn?'[Pesan suara]':m.file?'[Dokumen: '+m.file.name+']':m.loc?'[Lokasi]':m.poll?'[Polling: '+pl(m.poll.q)+']':m.stk?'[Stiker]':'[Lampiran]';return`[${m.t}] ${w?w+': ':''}${c.replace(/<[^>]*>/g,'')}`});
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`Chat NEXORA dengan ${n}\n\n`+L.join('\n')],{type:'text/plain'}));a.download='chat-'+n.replace(/\s+/g,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);T('Chat diekspor')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`Chat ChatHub dengan ${n}\n\n`+L.join('\n')],{type:'text/plain'}));a.download='chat-'+n.replace(/\s+/g,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);T('Chat diekspor')}
 
 // ---------- 13. Kelola penyimpanan ----------
 const med=m=>m.img||m.vid||m.vn||m.file;
