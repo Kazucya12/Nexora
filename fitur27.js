@@ -1,4 +1,4 @@
-// ChatHub fitur27: animasi perpindahan tab, daftar, navigasi, dan pergantian tema.
+// NEXORA fitur27: animasi perpindahan tab, daftar, navigasi, dan pergantian tema.
 (()=>{
 const URUT=[0,4,2,1,3],diam=matchMedia('(prefers-reduced-motion: reduce)');
 const sw0=window.sw;window.sw=i=>{const dari=tab;sw0(i);if(i===dari||diam.matches)return;
