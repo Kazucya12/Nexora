@@ -20,7 +20,7 @@ async function load(){
  const box=$f('#fdp');if(box&&!P.length)box.innerHTML='<p class="mu fdc">Memuat…</p>';
  try{
   const sb=SB(),m=ME();
-  let q=sb.from('posts').select('*,post_likes(count),post_comments(count)').order('created_at',{ascending:false}).limit(N);
+  let q=sb.from('posts').select('*,post_likes(count),post_comments(count)').not('media_path','like','%.reel').order('created_at',{ascending:false}).limit(N);
   if(P.length)q=q.lt('created_at',P[P.length-1].created_at);
   const{data,error}=await q;if(error)throw error;
   end=data.length<N;
