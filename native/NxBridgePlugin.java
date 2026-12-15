@@ -6,6 +6,8 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import java.util.Map;
 import android.os.Build;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -79,6 +81,12 @@ public class NxBridgePlugin extends Plugin {
             String title = call.getString("title", "ChatHub");
             String body = call.getString("body", "Pesan baru");
             String tag = call.getString("tag", title);
+            String rt = call.getString("rt", ""), api = call.getString("api", "");
+            boolean grp = Boolean.TRUE.equals(call.getBoolean("group", false));
+            if (c.getSharedPreferences("nx_mute", Context.MODE_PRIVATE).getLong("m:" + title, 0) > System.currentTimeMillis()) {
+                call.resolve(); // chat ini disenyapkan
+                return;
+            }
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (!androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled()) {
                 call.reject("izin");
@@ -107,22 +115,60 @@ public class NxBridgePlugin extends Plugin {
                     .setAutoCancel(true)
                     .setShowWhen(true)
                     .setWhen(System.currentTimeMillis())
-                    .setColor(0xFF4F6BFF);
+                    .setColor(0xFF12B5C2);
             if (Build.VERSION.SDK_INT < 26) {
                 b.setPriority(Notification.PRIORITY_HIGH);
                 b.setDefaults(Notification.DEFAULT_ALL);
             }
+            int id = nid("w:", tag);
+            int imm = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
             Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if (open != null) {
                 open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                int imm = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0;
-                b.setContentIntent(PendingIntent.getActivity(c, nid("w:", tag), open, PendingIntent.FLAG_UPDATE_CURRENT | imm));
+                b.setContentIntent(PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | imm));
             }
-            nm.notify(nid("w:", tag), b.build());
+            // Tombol: Balas + Tandai Sudah Dibaca (butuh token dari server), Senyapkan. Ditangani NxActionReceiver (kelas dicari lewat nama).
+            String recv = c.getPackageName() + ".NxActionReceiver";
+            if (rt.length() > 0 && api.startsWith("https://")) {
+                Intent r = new Intent().setClassName(c, recv).setAction("nx.reply");
+                r.putExtra("id", id).putExtra("rt", rt).putExtra("api", api).putExtra("from", title).putExtra("group", grp);
+                int mut = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+                PendingIntent rp = PendingIntent.getBroadcast(c, id, r, PendingIntent.FLAG_UPDATE_CURRENT | mut);
+                android.app.RemoteInput ri = new android.app.RemoteInput.Builder("nx_reply").setLabel("Ketik balasan…").build();
+                b.addAction(new Notification.Action.Builder(R.drawable.ic_stat_nx, "Balas", rp).addRemoteInput(ri).build());
+                Intent rd = new Intent().setClassName(c, recv).setAction(grp ? "nx.dismiss" : "nx.read");
+                rd.putExtra("id", id).putExtra("rt", rt).putExtra("api", api).putExtra("from", title);
+                PendingIntent dp = PendingIntent.getBroadcast(c, id + 1, rd, PendingIntent.FLAG_UPDATE_CURRENT | imm);
+                b.addAction(new Notification.Action.Builder(R.drawable.ic_stat_nx, "Tandai Sudah Dibaca", dp).build());
+            }
+            Intent mu = new Intent().setClassName(c, recv).setAction("nx.mute");
+            mu.putExtra("id", id).putExtra("from", title);
+            PendingIntent mp = PendingIntent.getBroadcast(c, id + 2, mu, PendingIntent.FLAG_UPDATE_CURRENT | imm);
+            b.addAction(new Notification.Action.Builder(R.drawable.ic_stat_nx, "Senyapkan", mp).build());
+            nm.notify(id, b.build());
             call.resolve();
         } catch (Exception e) {
             call.reject("gagal menampilkan notifikasi");
         }
+    }
+
+    /** Daftar chat yang sedang disenyapkan lewat tombol notifikasi: { judul: waktuSelesaiMs }. */
+    @PluginMethod
+    public void getMutes(PluginCall call) {
+        JSObject r = new JSObject(), m = new JSObject();
+        try {
+            SharedPreferences sp = getContext().getSharedPreferences("nx_mute", Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            for (Map.Entry<String, ?> e : sp.getAll().entrySet()) {
+                if (e.getKey().startsWith("m:") && e.getValue() instanceof Long && (Long) e.getValue() > now) {
+                    m.put(e.getKey().substring(2), (Long) e.getValue());
+                }
+            }
+        } catch (Exception e) {
+            // abaikan
+        }
+        r.put("mutes", m);
+        call.resolve(r);
     }
 
     @PluginMethod
