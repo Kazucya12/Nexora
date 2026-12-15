@@ -28,7 +28,7 @@ function trAuto(b){b.classList.toggle('on');b.setAttribute('aria-checked',b.clas
 function trTo(c){setTR({to:c});trSheet();draw()}
 
 // ============ 2. BAGIKAN LAYAR & BALIK KAMERA ============
-async function csh(){if(!CL)return;if(CL.sh)return csx();if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return T('Berbagi layar tidak didukung di perangkat/browser ini');
+async function csh(){if(!CL)return;if(CL.sh)return csx();if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)return T('Berbagi layar hanya bisa dikirim dari browser PC/laptop. Di HP kamu tetap bisa melihat layar lawan bicara.');
  try{CL.sh=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});CL.sh.getVideoTracks()[0].onended=csx;ui();T('Layar dibagikan')}catch(e){T('Berbagi layar dibatalkan')}}
 function csx(){if(!CL||!CL.sh)return;CL.sh.getTracks().forEach(t=>t.stop());CL.sh=null;ui();T('Berbagi layar dihentikan')}
 async function cflip(){if(!CL||!CL.s)return T('Kamera belum aktif');try{CL.fm=CL.fm=='environment'?'user':'environment';const n=(await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:CL.fm}}})).getVideoTracks()[0];CL.s.getVideoTracks().forEach(t=>{t.stop();CL.s.removeTrack(t)});n.enabled=CL.cam;CL.s.addTrack(n);const v=$('#cv');if(v)v.srcObject=CL.s}catch(e){T('Tidak bisa membalik kamera')}}
