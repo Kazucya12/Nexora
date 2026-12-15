@@ -4,7 +4,13 @@ const O=()=>({pop:1,isi:1,...(S().nf28||{})}),set=o=>sS({nf28:{...O(),...o}});
 const teks=h=>{const t=document.createElement('template');t.innerHTML=String(h||'');return t.content.textContent};
 const label=m=>m.once?'👁️ Foto sekali lihat':teks(m.x)||(m.vn?'🎤 Pesan suara':m.img?'📷 Foto':m.vid?'🎬 Video':m.file?'📎 File':m.loc?'📍 Lokasi':m.stk?'Stiker':'Pesan baru');
 const terkunci=()=>!!document.querySelector('#lk.on');
-const bolehNotif=()=>'Notification'in window&&Notification.permission=='granted';
+// APK (Capacitor WebView) tidak punya Notification API / service worker: pakai jembatan native NxBridge.
+const NB=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NxBridge||null}catch(e){return null}};
+let nOk=null,nNo=0;
+const nat=()=>!nNo&&!!NB();
+const cekN=async()=>{const b=NB();if(!b||nNo)return;try{nOk=!!(await b.notifState()).enabled}catch(e){nNo=1}};
+cekN();setInterval(cekN,4000);
+const bolehNotif=()=>nat()?nOk===true:'Notification'in window&&Notification.permission=='granted';
 
 // ---------- aksi ----------
 function balas(n,v){v=v.trim();if(!v||!M[n])return;const lama=cur;let i=$('#mi'),temp=!i;
@@ -20,7 +26,7 @@ function buka(n){tutup(n);document.querySelectorAll('#sub.on,#story.on').forEach
 // ---------- pop up di dalam aplikasi ----------
 let wadah;
 const hitung={};
-function tutup(n){hitung[n]=0;navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'chat:'+n})).then(l=>l.forEach(x=>x.close())).catch(()=>{});
+function tutup(n){hitung[n]=0;try{nat()&&NB().clear({tag:n}).catch(()=>{})}catch(e){}navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'chat:'+n})).then(l=>l.forEach(x=>x.close())).catch(()=>{});
  wadah&&[...wadah.children].filter(e=>e.dataset.n==n).forEach(hilang)}
 function hilang(e){if(e.classList.contains('out'))return;clearTimeout(e._t);e.classList.add('out');setTimeout(()=>e.remove(),320)}
 function popup(n,isi){if(!wadah){wadah=document.createElement('div');wadah.id='pop28';wadah.setAttribute('aria-live','polite');$('#app').appendChild(wadah)}
@@ -42,7 +48,8 @@ function popup(n,isi){if(!wadah){wadah=document.createElement('div');wadah.id='p
  wadah.prepend(e);jadwal();navigator.vibrate&&navigator.vibrate(60)}
 
 // ---------- notifikasi sistem (layar kunci / bilah notifikasi) ----------
-async function sistem(n,isi){if(!bolehNotif()||!navigator.serviceWorker)return false;
+async function sistem(n,isi){if(nat()){if(!bolehNotif())return false;try{await NB().notify({title:n,body:isi,tag:n});return true}catch(e){return false}}
+ if(!bolehNotif()||!navigator.serviceWorker)return false;
  try{const r=await navigator.serviceWorker.ready;await r.showNotification(n,{body:isi,icon:'icon-192.png',badge:'badge-96.png',tag:'chat:'+n,renotify:true,vibrate:[120,60,120],data:{n},
   actions:[{action:'reply',type:'text',title:'Balas',placeholder:'Ketik balasan…'},{action:'read',title:'Tandai Sudah Dibaca'}]});return true}catch(e){return false}}
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.nx!='notif'||!M[d.n])return;
@@ -71,10 +78,22 @@ const izin=async()=>{const P=NP();
  if(!('Notification'in window))return T(window.Capacitor?'APK ini dibuild tanpa Firebase (google-services.json), notifikasi belum tersedia':'Perangkat ini tidak mendukung notifikasi');const p=await Notification.requestPermission();T(p=='granted'?'Notifikasi diizinkan':'Izin ditolak. Ubah di pengaturan browser.');sub('not')};
 window.nfIzin=izin;
 window.nfTog=k=>{set({[k]:O()[k]?0:1});sub('not')};
-window.nfCoba=()=>{const n=Object.keys(M).find(x=>x!='Catatan Saya')||'Nexora';hitung[n]=1;popup(n,'Kita ketemu nanti ya? 😊');
+window.nfCoba=async()=>{const n=Object.keys(M).find(x=>x!='Catatan Saya')||'Nexora';hitung[n]=1;popup(n,'Kita ketemu nanti ya? 😊');
+ await cekN();
  if(bolehNotif()){T('Notifikasi sistem muncul 5 detik lagi. Kunci layar untuk mencobanya.');setTimeout(()=>sistem(n,'Kita ketemu nanti ya? 😊'),5000)}else T('Izinkan notifikasi dulu untuk mencoba di layar kunci')};
+const nfTulis=t=>{const e=document.getElementById('nfst');if(e)e.textContent=t};
+function nfStatus(){const s=window.nxPushState?window.nxPushState():null;if(!s)return nfTulis('');
+ nfTulis('Status HP ini: izin '+(nOk===false?'✖':'✔')+' · token FCM '+(s.tok?'✔':'✖')+' · tersimpan di server '+(s.saved?'✔':'✖')+(s.err?'\nMasalah: '+s.err:''))}
+window.nfServer=async()=>{const X=window.NXO,sb=X&&X.sb&&X.sb();if(!sb||!window.NXOTP)return T('Belum tersambung ke server');
+ let jwt='';try{const{data}=await sb.auth.getSession();jwt=data.session?data.session.access_token:''}catch(e){}
+ if(!jwt)return T('Masuk dulu untuk mencoba');
+ nfStatus();T('Mengirim… tutup aplikasi sekarang');nfTulis('Mengirim tes ke server… Tutup aplikasi (kembali ke layar utama) dan tunggu beberapa detik.');
+ const r=await NXOTP.post('/api/push-test',{jwt,delay:6});
+ nfTulis((r.d&&r.d.msg)||(r.ok?'Terkirim.':'Gagal menghubungi server'));T(r.ok?'Tes terkirim':'Tes gagal, lihat keterangan')};
 const su=window.sub;window.sub=k=>{su(k);const b=$('#sub.on .body');if(k!='not'||!b)return;const o=O();
  const sak=(t,d,k)=>`<div class="row" style="cursor:default"><span class="m"><b>${t}</b><span class="mu">${d}</span></span><button class="tg ${o[k]?'on':''}" role="switch" aria-checked="${!!o[k]}" aria-label="${t}" onclick="nfTog('${k}')"></button></div>`;
  b.innerHTML='<div class="sec">Pesan masuk</div>'+sak('Pop up di aplikasi','Kartu di atas layar dengan tombol balas','pop')+sak('Tampilkan isi pesan','Matikan agar hanya tertulis “Pesan baru”','isi')
-  +'<div class="sec">Notifikasi HP</div>'+rw('🔔','Izin notifikasi',(bolehNotif()||(()=>{try{return NP()&&localStorage.nxPushOk}catch(e){}})())?'Sudah diizinkan':'Ketuk untuk mengizinkan','nfIzin()')+rw('🧪','Coba pop up & notifikasi','Lihat contohnya','nfCoba()')};
+  +'<div class="sec">Notifikasi HP</div>'+rw('🔔','Izin notifikasi',(nat()?bolehNotif():(bolehNotif()||(()=>{try{return NP()&&localStorage.nxPushOk}catch(e){}})()))?'Sudah diizinkan':'Ketuk untuk mengizinkan','nfIzin()')+rw('🧪','Coba pop up & notifikasi','Lihat contohnya','nfCoba()')
+  +(NP()?rw('📡','Tes notifikasi saat aplikasi tertutup','Dikirim lewat server (FCM)','nfServer()')+'<div class="mu" id="nfst" style="padding:6px 20px 16px;font-size:13px;line-height:1.5"></div>':'');
+ if(NP())nfStatus()};
 })();
