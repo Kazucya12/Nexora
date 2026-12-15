@@ -63,7 +63,11 @@ public class NxActionReceiver extends BroadcastReceiver {
                 boolean ok = false;
                 try {
                     String apiAct = decline ? "decline" : reply ? (group ? "greply" : "reply") : "read";
-                    ok = post(api, rt, apiAct, text, cid);
+                    JSONObject x = null;
+                    if (reply && !group) {
+                        x = seal(c, from, text); // gagal = tidak dikirim, tidak pernah teks polos
+                        ok = x != null && post(api, rt, apiAct, "", x.getString("cid"), x.getJSONObject("e2"));
+                    } else ok = post(api, rt, apiAct, text, cid, null);
                 } catch (Exception e) {
                     ok = false;
                 }
@@ -95,7 +99,7 @@ public class NxActionReceiver extends BroadcastReceiver {
                         d.put("from", from);
                         d.put("rt", rt);
                         d.put("api", api);
-                        NxMessagingService.show(c, d, "⚠ Balasan gagal terkirim, coba lagi");
+                        NxMessagingService.show(c, d, "⚠ Balasan gagal terkirim. Buka chat ini di aplikasi, lalu coba lagi");
                     }
                 } catch (Exception e) {
                     // abaikan
@@ -106,7 +110,29 @@ public class NxActionReceiver extends BroadcastReceiver {
         }).start();
     }
 
+    static JSONObject seal(Context c, String from, String text) throws Exception {
+        String raw = c.getSharedPreferences("nxe2e", 0).getString(from, "");
+        if (raw.isEmpty()) return null;
+        JSONObject k = new JSONObject(raw);
+        byte[] iv = new byte[12], id = new byte[10];
+        java.security.SecureRandom rnd = new java.security.SecureRandom();
+        rnd.nextBytes(iv); rnd.nextBytes(id);
+        StringBuilder cid = new StringBuilder();
+        for (byte v : id) cid.append(String.format("%02x", v));
+        javax.crypto.Cipher ci = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        ci.init(1, new javax.crypto.spec.SecretKeySpec(android.util.Base64.decode(k.getString("key"), 0), "AES"), new javax.crypto.spec.GCMParameterSpec(128, iv));
+        ci.updateAAD((k.getString("me") + "|" + k.getString("peer") + "|" + cid + "|text").getBytes("UTF-8"));
+        byte[] ct = ci.doFinal(new JSONObject().put("b", text).put("m", new JSONObject()).toString().getBytes("UTF-8"));
+        JSONObject e2 = new JSONObject().put("v", 1).put("sp", k.getJSONObject("sp")).put("rp", k.getJSONObject("rp"))
+                .put("iv", android.util.Base64.encodeToString(iv, 2)).put("ct", android.util.Base64.encodeToString(ct, 2));
+        return new JSONObject().put("cid", cid.toString()).put("e2", e2);
+    }
+
     static boolean post(String api, String rt, String act, String text, String cid) throws Exception {
+        return post(api, rt, act, text, cid, null);
+    }
+
+    static boolean post(String api, String rt, String act, String text, String cid, JSONObject e2) throws Exception {
         if (!api.startsWith("https://") || rt.isEmpty()) return false;
         HttpURLConnection h = (HttpURLConnection) new URL(api + "/api/reply").openConnection();
         try {
@@ -115,7 +141,7 @@ public class NxActionReceiver extends BroadcastReceiver {
             h.setRequestMethod("POST");
             h.setDoOutput(true);
             h.setRequestProperty("Content-Type", "application/json");
-            String json = new JSONObject().put("rt", rt).put("act", act).put("text", text).put("cid", cid).toString();
+            String json = new JSONObject().put("rt", rt).put("act", act).put("text", text).put("cid", cid).put("e2", e2).toString();
             OutputStream o = h.getOutputStream();
             o.write(json.getBytes("UTF-8"));
             o.close();
