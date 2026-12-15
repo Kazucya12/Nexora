@@ -2,7 +2,7 @@ Nexora (dulu ChatHub) - Connect Beyond Limits
 Messenger berbahasa Indonesia: web/PWA (Vercel) + APK (Capacitor lewat GitHub Actions). Backend: Supabase + fungsi serverless di /api.
 
 === STATUS FITUR ===
-Online (lewat Supabase): chat 1-1, grup, story (foto/video/teks/suara/musik), panggilan suara/video (WebRTC), komunitas & saluran,
+Online (lewat Supabase): Reels (video pendek, fitur54), chat 1-1, grup, story (foto/video/teks/suara/musik), panggilan suara/video (WebRTC), komunitas & saluran,
   feed, foto profil, perangkat tertaut (QR), polling, mini game, kapsul waktu, papan bersama, stiker, pesan suara, hapus akun.
 Login: username, email, atau nomor HP + kata sandi. Daftar & lupa sandi memakai kode OTP lewat email (Gmail) atau lewat WhatsApp/SMS bila memakai nomor HP.
 Enkripsi ujung-ke-ujung (fitur45.js): chat 1-lawan-1 online. Terenkripsi: teks, edit, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
@@ -37,6 +37,7 @@ Cadangan chat belum menyertakan paket stiker pribadi.
 Urutan jalan = urutan di index.html (fitur yang lebih baru boleh menimpa fungsi yang lama).
 Inti & chat lokal : app.js, fitur.js, fitur2-10 (chat lanjutan, privasi, kapsul waktu, game, dll.)
 Akun & online     : fitur12 (Supabase), 13 (masuk/daftar), 14, 16 (teman), 40 (hapus akun), 41 (perangkat tertaut), 42 (foto profil)
+Reels             : fitur54 (memakai tabel posts + bucket posts; file video berakhiran .reel)
 Panggilan         : fitur15 (1-1), 23 (tampilan), 34 (grup), 39 (layanan latar APK)
 Story             : fitur17 (online), 24, 36 (musik), 38 (menu), 46 (pemilih modern)
 Grup & komunitas  : fitur19, 20, 21
