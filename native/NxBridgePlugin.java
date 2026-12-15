@@ -22,6 +22,35 @@ public class NxBridgePlugin extends Plugin {
     static volatile String pendText;
     static volatile String pendImg;
 
+    private static NxBridgePlugin me;
+    @Override public void load() { me = this; }
+    static void screen(String ev, String data) {
+        if (me != null) me.notifyListeners(ev, new JSObject().put("data", data));
+    }
+    @PluginMethod
+    public void screenStart(PluginCall call) {
+        android.media.projection.MediaProjectionManager m = (android.media.projection.MediaProjectionManager) getContext().getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE);
+        startActivityForResult(call, m.createScreenCaptureIntent(), "onScreen");
+    }
+    @com.getcapacitor.annotation.ActivityCallback
+    private void onScreen(PluginCall call, androidx.activity.result.ActivityResult r) {
+        if (call == null) return;
+        if (r.getResultCode() != android.app.Activity.RESULT_OK) { call.reject("batal"); return; }
+        android.content.Intent i = new android.content.Intent(getContext(), NxScreenService.class).putExtra("code", r.getResultCode()).putExtra("data", r.getData());
+        androidx.core.content.ContextCompat.startForegroundService(getContext(), i);
+        call.resolve();
+    }
+    @PluginMethod
+    public void screenStop(PluginCall call) {
+        getContext().stopService(new android.content.Intent(getContext(), NxScreenService.class));
+        call.resolve();
+    }
+    @PluginMethod
+    public void e2eKey(PluginCall call) {
+        getContext().getSharedPreferences("nxe2e", 0).edit().putString(call.getString("from", ""), call.getString("data", "")).apply();
+        call.resolve();
+    }
+
     @PluginMethod
     public void takeShare(PluginCall call) {
         JSObject r = new JSObject();
