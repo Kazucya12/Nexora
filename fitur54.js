@@ -166,7 +166,7 @@ window.rlPost=async()=>{
   if(error){await sb.storage.from('posts').remove([path]);throw error}
   sheetX();T('Reel dibagikan');
   if($r('#rl'))rlOpen(mineOnly);else rlOpen()}
- catch(e){btn.disabled=false;btn.textContent='Bagikan';T('Gagal mengunggah. Pastikan bucket "posts" mengizinkan video')}};
+ catch(e){btn.disabled=false;btn.textContent='Bagikan';T('Gagal mengunggah: '+((e&&e.message)||'tidak diketahui'))}};
 
 document.addEventListener('visibilitychange',()=>{if(!$r('#rl'))return;const e=vids()[cur],v=e&&e.querySelector('video');
  if(!v)return;if(document.hidden)v.pause();else if(!e.classList.contains('paused'))play(v)});
