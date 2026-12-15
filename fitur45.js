@@ -51,6 +51,16 @@ async function shared(mk,otherPub){
  const hk=await SU.importKey('raw',bits,'HKDF',false,['deriveKey']);
  const key=await SU.deriveKey({name:'HKDF',hash:'SHA-256',salt:te.encode('nexora-e2e-v1'),info:te.encode([mk.fp,ofp].sort().join('|'))},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
  kc.set(id,key);return key}
+// salin kunci pesan ke Android agar balasan dari notifikasi ikut terenkripsi
+async function toNative(peerId,peer,mk){
+ const N=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NxBridge,ids=NXO().ids&&NXO().ids(),me=ME();
+ const n=ids&&Object.keys(ids).find(k=>ids[k]==peerId);if(!N||!n||!me)return;
+ const sk=await SU.importKey('jwk',mk.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+ const pk=await SU.importKey('jwk',cleanPub(peer.pub),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const hk=await SU.importKey('raw',await SU.deriveBits({name:'ECDH',public:pk},sk,256),'HKDF',false,['deriveBits']);
+ const key=await SU.deriveBits({name:'HKDF',hash:'SHA-256',salt:te.encode('nexora-e2e-v1'),info:te.encode([mk.fp,peer.fp].sort().join('|'))},hk,256);
+ const xy=p=>({x:p.x,y:p.y});
+ await N.e2eKey({from:n.replace(/^@/,''),data:JSON.stringify({me:me.id,peer:peerId,sp:xy(mk.pub),rp:xy(peer.pub),key:b64(key)})})}
 const curKey=()=>st.state=='ready'?(st.ring.find(k=>k.fp==st.srv)||null):null;
 
 async function getPeer(id,force){
@@ -74,6 +84,7 @@ async function seal(row,peerId,blob){
   const peer=await getPeer(peerId),mk=curKey(),me=ME();if(!peer||!mk||!me)return;
   if(!row.client_id)return;
   note(peerId,peer.fp);
+  toNative(peerId,peer,mk).catch(()=>{});
   const m={...(row.meta||{})},keep={};
   for(const f of['rid','qm','ref'])if(f in m){keep[f]=m[f];delete m[f]}
   delete m.e2;delete m.e2b;
@@ -106,7 +117,7 @@ async function openOne(r,me){
  const key=await shared(mk,mine?e.rp:e.sp);
  const pt=await SU.decrypt({name:'AES-GCM',iv:unb64(e.iv),additionalData:aad(r.sender,r.recipient,r.client_id,r.kind)},key,unb64(e.ct));
  const p=JSON.parse(td.decode(pt));
- if(!mine)note(r.sender,sf);
+ if(!mine){note(r.sender,sf);const q=await getPeer(r.sender),k=curKey();if(q&&k)toNative(r.sender,q,k).catch(()=>{})}
  const m=p.m&&typeof p.m=='object'?p.m:{};delete m.e2;delete m.e2b;
  r.body=typeof p.b=='string'?p.b:'';
  r.meta={...(r.meta||{}),...m}}
