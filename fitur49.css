@@ -1,0 +1,18 @@
+/* fitur49 — penyesuaian layar lebar (PC/laptop) */
+:root{--sw:390px}
+@media(min-width:900px){
+ #app{max-width:min(1480px,98vw);height:min(920px,96vh)}
+ #main,#sub{width:var(--sw)}
+ #chat{left:var(--sw)}
+ #sheet.dock{left:var(--sw)!important}
+ .msgs{padding:18px clamp(14px,4%,56px)}
+ .b{max-width:68%}
+}
+@media(min-width:1400px){:root{--sw:440px}}
+@media(min-width:760px) and (max-width:899px){#sheet.dock{left:0!important}}
+@media(hover:hover) and (pointer:fine){
+ *{scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+ ::-webkit-scrollbar{width:8px;height:8px}
+ ::-webkit-scrollbar-thumb{background:var(--bd);border-radius:8px}
+ ::-webkit-scrollbar-track{background:transparent}
+}
