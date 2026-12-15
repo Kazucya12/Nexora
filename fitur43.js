@@ -79,7 +79,7 @@ window.fdCDel=async(c,id)=>{
 
 window.fdNew=()=>{
  pick=null;
- sheet('<h3>Postingan baru</h3><div class="fdf"><input type="file" accept="image/*" onchange="fdPick(this)"><img id="fdpv" alt="Pratinjau" hidden><textarea class="fld" id="fdcap" maxlength="1000" rows="3" placeholder="Tulis caption…"></textarea><p class="mu">Terlihat oleh semua pengguna ChatHub.</p><button class="btn" id="fdgo" onclick="fdPost()">Bagikan</button></div>')};
+ sheet('<h3>Postingan baru</h3><div class="fdf"><input type="file" accept="image/*" onchange="fdPick(this)"><img id="fdpv" alt="Pratinjau" hidden><textarea class="fld" id="fdcap" maxlength="1000" rows="3" placeholder="Tulis caption…"></textarea><p class="mu">Terlihat oleh semua pengguna NEXORA.</p><button class="btn" id="fdgo" onclick="fdPost()">Bagikan</button></div>')};
 window.fdPick=async el=>{
  const f=el.files[0];if(!f)return;pick=null;
  try{const b=await createImageBitmap(f),k=Math.min(1,1440/Math.max(b.width,b.height)),c=document.createElement('canvas');
@@ -107,6 +107,5 @@ window.fdDel2=async id=>{
 function btn(){const n=$f('#nav');if(!n||n.querySelector('[data-fd]'))return;
  const b=document.createElement('button');b.dataset.fd=1;b.innerHTML='<span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="M5 19l5.5-6 4 4 2.5-2.5 4 4"/></svg></span>Feed';b.onclick=fdOpen;
  n.insertBefore(b,n.querySelector('[data-t="3"]'))}
-const nav=$f('#nav');if(nav)new MutationObserver(btn).observe(nav,{childList:true});
-btn();
+// Feed dibuka dari Explore
 })();
