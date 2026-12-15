@@ -8,7 +8,8 @@ const terkunci=()=>!!document.querySelector('#lk.on');
 const NB=()=>{try{return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NxBridge||null}catch(e){return null}};
 let nOk=null,nNo=0;
 const nat=()=>!nNo&&!!NB();
-const cekN=async()=>{const b=NB();if(!b||nNo)return;try{nOk=!!(await b.notifState()).enabled}catch(e){nNo=1}};
+let mutes={};
+const cekN=async()=>{const b=NB();if(!b||nNo)return;try{nOk=!!(await b.notifState()).enabled}catch(e){nNo=1;return}try{mutes=(await b.getMutes()).mutes||{}}catch(e){}};
 cekN();setInterval(cekN,4000);
 const bolehNotif=()=>nat()?nOk===true:'Notification'in window&&Notification.permission=='granted';
 
@@ -48,7 +49,16 @@ function popup(n,isi){if(!wadah){wadah=document.createElement('div');wadah.id='p
  wadah.prepend(e);jadwal();navigator.vibrate&&navigator.vibrate(60)}
 
 // ---------- notifikasi sistem (layar kunci / bilah notifikasi) ----------
-async function sistem(n,isi){if(nat()){if(!bolehNotif())return false;try{await NB().notify({title:n,body:isi,tag:n});return true}catch(e){return false}}
+// token balasan dari server (untuk tombol Balas / Tandai Sudah Dibaca di notifikasi); kosong = tombol itu tidak dipasang
+const rtC={};
+async function rtUntuk(n){const X=window.NXO,id=X&&X.ids&&(X.ids()||{})[n],sb=X&&X.sb&&X.sb();
+ if(!id||!sb||!window.NXOTP||!window.NX_API_BASE)return'';
+ const c=rtC[n];if(c&&c.e>Date.now())return c.t;
+ try{const r0=await sb.auth.getSession(),jwt=r0.data&&r0.data.session&&r0.data.session.access_token;if(!jwt)return'';
+  const r=await Promise.race([NXOTP.post('/api/rt',{jwt,peer:String(id)}),new Promise(k=>setTimeout(()=>k(null),2500))]);
+  const t=(r&&r.ok&&r.d&&r.d.rt)||'';if(t)rtC[n]={t,e:Date.now()+36e5};return t}catch(e){return''}}
+async function sistem(n,isi){if(nat()){if(!bolehNotif())return false;if((mutes[n]||0)>Date.now())return false;
+  try{const rt=await rtUntuk(n);await NB().notify({title:n,body:isi,tag:n,rt,api:rt?String(window.NX_API_BASE):'',group:false});return true}catch(e){return false}}
  if(!bolehNotif()||!navigator.serviceWorker)return false;
  try{const r=await navigator.serviceWorker.ready;await r.showNotification(n,{body:isi,icon:'icon-192.png',badge:'badge-96.png',tag:'chat:'+n,renotify:true,vibrate:[120,60,120],data:{n},
   actions:[{action:'reply',type:'text',title:'Balas',placeholder:'Ketik balasan…'},{action:'read',title:'Tandai Sudah Dibaca'}]});return true}catch(e){return false}}
@@ -56,7 +66,7 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{
  if(terkunci())return;if(d.act=='reply'&&d.text)balas(d.n,d.text);else if(d.act=='read')dibaca(d.n);else buka(d.n)});
 
 // ---------- deteksi pesan masuk ----------
-function masuk(n,m){if(typeof isDnd=='function'&&isDnd())return;if(((S().f8||{}).mu||{})[n]>Date.now()||(S().hid||[]).includes(n))return;
+function masuk(n,m){if(typeof isDnd=='function'&&isDnd())return;if((mutes[n]||0)>Date.now())return;if(((S().f8||{}).mu||{})[n]>Date.now()||(S().hid||[]).includes(n))return;
  const rahasia=((S().f8||{}).cl||[]).includes(n),isi=!O().isi||rahasia||terkunci()?'Pesan baru':label(m);
  hitung[n]=(hitung[n]||0)+1;
  if(document.hidden)return sistem(n,isi);
