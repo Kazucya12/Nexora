@@ -16,7 +16,9 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+' jt':n>=1e4?(n/1e3).toFixed(1)+' rb':Str
 const vids=()=>[...document.querySelectorAll('#rlf .rls')];
 const vid=id=>{const e=$r('#rl-'+id);return e&&e.querySelector('video')};
 
+let only=null,FL=new Set(),AV={};
 window.rlOpen=(mine,startId)=>{
+ only=window.rlWho||null;window.rlWho=null;
  if(!SB()||!ME())return T('Masuk dengan akun dulu untuk membuka Reels');
  rlClose();mineOnly=!!mine;R=[];end=false;cur=-1;
  const o=document.createElement('div');o.id='rl';o.className='on';
@@ -36,11 +38,16 @@ async function load(startId){
  try{
   const sb=SB(),m=ME();
   let q=sb.from('posts').select('*,post_likes(count),post_comments(count)').like('media_path','%.reel').order('created_at',{ascending:false}).limit(N);
-  if(mineOnly)q=q.eq('owner',m.id);
+  if(only)q=q.eq('owner',only);
+  else if(mineOnly)q=q.eq('owner',m.id);
   else if(window.rlTab=='ikut'){const f=await sb.from('follows').select('following').eq('follower',m.id);q=q.in('owner',(f.data||[]).map(x=>x.following))}
   if(R.length)q=q.lt('created_at',R[R.length-1].created_at);
   const{data,error}=await q;if(error)throw error;
   end=data.length<N;
+  if(startId&&!R.length&&!data.some(p=>p.id==startId)){const one=await sb.from('posts').select('*,post_likes(count),post_comments(count)').eq('id',startId).like('media_path','%.reel').maybeSingle();if(one.data)data.unshift(one.data)}
+  if(data.length){const ow=[...new Set(data.map(p=>p.owner))];
+   const[fo,av]=await Promise.all([sb.from('follows').select('following').eq('follower',m.id).in('following',ow),sb.from('profiles').select('id,avatar').in('id',ow)]);
+   FL=new Set([...FL,...(fo.data||[]).map(x=>x.following)]);(av.data||[]).forEach(x=>AV[x.id]=x.avatar)}
   if(window.rlTab=='trend'&&!mineOnly){data.sort((a,b)=>((b.post_likes[0]||{}).count||0)-((a.post_likes[0]||{}).count||0));end=true}
   const fresh=[];
   if(data.length){
@@ -67,15 +74,30 @@ const item=p=>`<section class="rls" id="rl-${p.id}">
 <div class="rler">Video tidak bisa diputar</div>
 <div class="rlp"><i></i></div>
 <div class="rlr">
+ <div class="rlav"><button class="rlph" aria-label="Lihat Reels pengguna" onclick="rlUser('${p.owner}')">${AV[p.owner]?`<img alt="" src="${h(NX_SERVER.url+'/storage/v1/object/public/avatars/'+AV[p.owner])}">`:h(String(who(p.owner)).charAt(0).toUpperCase())}</button>${p.owner==ME().id?'':`<button class="rlfo" data-o="${p.owner}" aria-label="Ikuti" onclick="rlFollow('${p.owner}')">${FL.has(p.owner)?'✓':'+'}</button>`}</div>
  <button class="rlk" aria-pressed="${p.liked}" aria-label="Suka" onclick="rlLike('${p.id}')"><span>${p.liked?'❤️':'🤍'}</span><small>${fmt(p.nl)}</small></button>
  <button class="rlc" aria-label="Komentar" onclick="rlCom('${p.id}')"><span>💬</span><small>${fmt(p.nc)}</small></button>
+ <button aria-label="Bagikan" onclick="rlShare('${p.id}')"><span>↗️</span><small>Bagikan</small></button>
  ${p.owner==ME().id?`<button aria-label="Hapus Reel" onclick="rlDel('${p.id}')"><span>🗑️</span><small>Hapus</small></button>`:''}
 </div>
-<div class="rlcap"><b>@${h(who(p.owner))}</b>${p.caption?`<p>${h(p.caption)}</p>`:''}</div>
+<div class="rlcap"><b onclick="rlUser('${p.owner}')">@${h(who(p.owner))}</b><small class="rlw"></small>${p.caption?`<p>${h(p.caption)}</p>`:''}</div>
 <div class="rlpa">▶</div></section>`;
 
 window.rlMeta=v=>{v.parentNode.classList.toggle('wide',v.videoWidth>v.videoHeight)};
-window.rlTime=v=>{const i=v.parentNode.querySelector('.rlp i');if(i&&v.duration)i.style.width=(v.currentTime/v.duration*100)+'%'};
+window.rlUser=id=>{window.rlWho=id;rlOpen()};
+window.rlFollow=async id=>{
+ const t=SB().from('follows'),on=FL.has(id);
+ const{error}=on?await t.delete().eq('follower',ME().id).eq('following',id):await t.insert({following:id});
+ if(error)return T('Gagal, coba lagi');
+ on?FL.delete(id):FL.add(id);
+ document.querySelectorAll('.rlfo[data-o="'+id+'"]').forEach(b=>b.textContent=on?'+':'✓')};
+window.rlShare=async id=>{
+ const url=(window.NX_API_BASE||location.origin)+'/?reel='+id;
+ try{if(navigator.share)await navigator.share({title:'Reel di ChatHub',url});else{await navigator.clipboard.writeText(url);T('Tautan disalin')}}
+ catch(e){if(e.name!='AbortError')T('Tidak bisa membagikan')}};
+const jam=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+window.rlTime=v=>{const w=v.parentNode.querySelector('.rlw');if(w&&v.duration)w.textContent=jam(v.currentTime)+' / '+jam(v.duration);
+ const i=v.parentNode.querySelector('.rlp i');if(i&&v.duration)i.style.width=(v.currentTime/v.duration*100)+'%'};
 
 function win(i){vids().forEach((el,j)=>{const v=el.querySelector('video'),d=Math.abs(j-i);
  if(d<=1){if(!v.getAttribute('src')&&v.dataset.s){v.muted=M;v.src=v.dataset.s}}
