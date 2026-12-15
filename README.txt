@@ -1,4 +1,4 @@
-NEXORA (dulu NEXORA) - Connect Beyond Limits
+ChatHub (dulu ChatHub) - Connect Beyond Limits
 Messenger berbahasa Indonesia: web/PWA (Vercel) + APK (Capacitor lewat GitHub Actions). Backend: Supabase + fungsi serverless di /api.
 
 === STATUS FITUR ===
