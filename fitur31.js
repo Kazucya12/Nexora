@@ -24,7 +24,7 @@ async function mulai(){
  if(asked)return;asked=1;
  try{const r=await P.requestPermissions();
   if(r&&r.receive==='granted')await P.register();
-  else err='izin notifikasi ditolak (Pengaturan HP > Aplikasi > Nexora > Notifikasi)'}catch(e){asked=0}}
+  else err='izin notifikasi ditolak (Pengaturan HP > Aplikasi > ChatHub > Notifikasi)'}catch(e){asked=0}}
 setInterval(()=>{const u=uid();if(u&&doneUid!==u)mulai()},4000);
 window.nxPushState=()=>({tok:!!tok,saved:!!doneUid&&doneUid===uid(),err});
 })();
