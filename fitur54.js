@@ -37,9 +37,11 @@ async function load(startId){
   const sb=SB(),m=ME();
   let q=sb.from('posts').select('*,post_likes(count),post_comments(count)').like('media_path','%.reel').order('created_at',{ascending:false}).limit(N);
   if(mineOnly)q=q.eq('owner',m.id);
+  else if(window.rlTab=='ikut'){const f=await sb.from('follows').select('following').eq('follower',m.id);q=q.in('owner',(f.data||[]).map(x=>x.following))}
   if(R.length)q=q.lt('created_at',R[R.length-1].created_at);
   const{data,error}=await q;if(error)throw error;
   end=data.length<N;
+  if(window.rlTab=='trend'&&!mineOnly){data.sort((a,b)=>((b.post_likes[0]||{}).count||0)-((a.post_likes[0]||{}).count||0));end=true}
   const fresh=[];
   if(data.length){
    const[l,u]=await Promise.all([
