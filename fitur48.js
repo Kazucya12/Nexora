@@ -1,4 +1,4 @@
-// ChatHub fitur48 — Beranda, Explore, profil premium, Vault, Living Messages, Together, Theme Studio, AI
+// Nexora fitur48 — Beranda, Explore, profil premium, Vault, Living Messages, Together, Theme Studio, AI
 (()=>{
 const q=s=>document.querySelector(s),X=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P={
@@ -21,7 +21,7 @@ const P={
 const ico=(d,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const card=(i,t,d,f)=>`<button class="c48" onclick="${f}"><i>${P[i]?ico(P[i]):i}</i><b>${t}</b><small>${d}</small></button>`;
 const grid=a=>`<div class="g48">${a.map(x=>card(...x)).join('')}</div>`;
-const F=[['🤖','ChatHub AI','Asisten pintar','ai48()'],['🗄️','Vault','Catatan terenkripsi','vault48()'],['✨','Living Messages','Pesan beranimasi','live48()'],['🎬','Together','Nonton bareng','tg48()'],['🔎','Smart Search','Cari semua chat','gsOpen()'],['🎨','Theme Studio','Tema buatanmu','studio48()']];
+const F=[['🤖','Nexora AI','Asisten pintar','ai48()'],['🗄️','Vault','Catatan terenkripsi','vault48()'],['✨','Living Messages','Pesan beranimasi','live48()'],['🎬','Together','Nonton bareng','tg48()'],['🔎','Smart Search','Cari semua chat','gsOpen()'],['🎨','Theme Studio','Tema buatanmu','studio48()']];
 
 // Trending: urut dari data komunitas yang benar-benar ada
 let KM=[];
@@ -30,7 +30,7 @@ const tren=()=>{const L=KM.slice().sort((a,b)=>(b.baru||0)-(a.baru||0)||((b.mem|
 const kom0=window.NXKOM;if(kom0)window.NXKOM=(items,buat)=>{KM=items;kom0(items,buat);const t=q('#tr48');if(t)t.innerHTML=tren()};
 // Explore
 window.exp48=()=>`<div class="top"><h3 style="flex:1">Eksplore</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button></div><div class="body">
-<div class="ban48"><div><b>ChatHub AI</b><small>Asisten cerdas, siap membantu</small><button onclick="ai48()">Mulai</button></div><svg class="bot48" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 20V8" stroke="#8ff" stroke-width="4"/><circle cx="50" cy="8" r="5" fill="#5ff"/><rect x="18" y="20" width="64" height="48" rx="22" fill="#e8fbff"/><rect x="27" y="31" width="46" height="26" rx="13" fill="#052b3a"/><circle cx="40" cy="44" r="5" fill="#4ff5e8"/><circle cx="60" cy="44" r="5" fill="#4ff5e8"/><path d="M30 72h40l-6 24H36z" fill="#bfeaf5"/><circle cx="50" cy="82" r="6" fill="#19c6d1"/></svg></div>
+<div class="ban48"><div><b>Nexora AI</b><small>Asisten cerdas, siap membantu</small><button onclick="ai48()">Mulai</button></div><svg class="bot48" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 20V8" stroke="#8ff" stroke-width="4"/><circle cx="50" cy="8" r="5" fill="#5ff"/><rect x="18" y="20" width="64" height="48" rx="22" fill="#e8fbff"/><rect x="27" y="31" width="46" height="26" rx="13" fill="#052b3a"/><circle cx="40" cy="44" r="5" fill="#4ff5e8"/><circle cx="60" cy="44" r="5" fill="#4ff5e8"/><path d="M30 72h40l-6 24H36z" fill="#bfeaf5"/><circle cx="50" cy="82" r="6" fill="#19c6d1"/></svg></div>
 <h4>Untuk kamu</h4>${grid([['👥','Komunitas','Teman baru','sw(2)'],['📢','Channel','Info terkini','sw(2)'],['🎮','Mini Game','Di dalam chat','game48()'],['⭕','Status','Cerita 24 jam','sw(4)'],['📞','Panggilan','Riwayat telepon','sw(1)'],['🖼️','Feed','Foto teman','fdOpen()']])}
 <h4>Trending</h4><div id="tr48">${tren()}</div>
 <h4>Fitur unggulan</h4>${grid(F)}</div>`;
@@ -84,14 +84,14 @@ window.tgl48=()=>{const u=q('#tu').value.trim();if(!ch)return T('Gabung ruang du
 window.studio48=()=>hal2('Theme Studio',`<div class="p48"><label>Warna aksen <input type="color" value="#12b5c2" onchange="tema({ac:this.value})"></label><label>Latar chat dari foto <input type="file" accept="image/*" onchange="wp48(this)"></label><button class="btn g" onclick="tema({ac:'',wp:''});document.documentElement.style.removeProperty('--ac')">Kembalikan bawaan</button></div>`);
 window.wp48=async el=>{try{const b=await createImageBitmap(el.files[0]),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);tema({wp:`url(${c.toDataURL('image/jpeg',.7)}) center/cover`});T('Latar dipakai')}catch(e){T('Foto tidak bisa dipakai')}};
 
-// ChatHub AI
-window.ai48=()=>hal2('ChatHub AI',`<div class="p48"><div id="al"><p class="mu">Tanya apa saja. Pertanyaanmu dikirim ke server AI.</p></div><input class="fld" id="ai" maxlength="1500" placeholder="Tulis pertanyaan…" onkeydown="if(event.key=='Enter')ask48()"><button class="btn" onclick="ask48()">Kirim</button></div>`);
+// Nexora AI
+window.ai48=()=>hal2('Nexora AI',`<div class="p48"><div id="al"><p class="mu">Tanya apa saja. Pertanyaanmu dikirim ke server AI.</p></div><input class="fld" id="ai" maxlength="1500" placeholder="Tulis pertanyaan…" onkeydown="if(event.key=='Enter')ask48()"><button class="btn" onclick="ask48()">Kirim</button></div>`);
 window.ask48=async()=>{const i=q('#ai'),t=i.value.trim(),l=q('#al');if(!t)return;i.value='';l.insertAdjacentHTML('beforeend',`<div class="note48 me">${X(t)}</div><div class="note48">Mengetik…</div>`);const o=l.lastElementChild;
  const r=await NXOTP.post('/api/ai',{q:t});o.textContent=r.ok?r.d.a:(r.d.error||'AI belum bisa dihubungi')};
 
 // Premium, bantuan
-window.prem48=()=>hal2('ChatHub Premium',`<div class="p48"><p class="mu">Semua fitur unggulan saat ini gratis.</p></div>${grid(F)}`);
-window.help48=()=>hal2('Bantuan & Tentang','<div class="p48">'+[['Bagaimana menambah teman?','Buka tombol menu, lalu Cari pengguna dan ketik username.'],['Apakah chat terenkripsi?','Chat 1-lawan-1 online terenkripsi. Grup, lokasi, dan reaksi belum.'],['Lupa sandi Vault?','Isi Vault tidak bisa dipulihkan.'],['Tentang ChatHub','Chat. Connect. Together..']].map(x=>`<details><summary>${x[0]}</summary><p class="mu">${x[1]}</p></details>`).join('')+'</div>');
+window.prem48=()=>hal2('Nexora Premium',`<div class="p48"><p class="mu">Semua fitur unggulan saat ini gratis.</p></div>${grid(F)}`);
+window.help48=()=>hal2('Bantuan & Tentang','<div class="p48">'+[['Bagaimana menambah teman?','Buka tombol menu, lalu Cari pengguna dan ketik username.'],['Apakah chat terenkripsi?','Chat 1-lawan-1 online terenkripsi. Grup, lokasi, dan reaksi belum.'],['Lupa sandi Vault?','Isi Vault tidak bisa dipulihkan.'],['Tentang Nexora','Chat. Connect. Together..']].map(x=>`<details><summary>${x[0]}</summary><p class="mu">${x[1]}</p></details>`).join('')+'</div>');
 const sub0=window.sub;window.sub=k=>k=='bnt'?help48():sub0(k);
 
 let FW={in:0,out:new Set(),t:0};
@@ -112,9 +112,9 @@ function pasang(){
  if(src&&cl){let r=q('#st48');if(!r){r=document.createElement('div');r.id='st48';r.dataset.noswipe=1;const w=cl.parentElement;w.before(r)}
   if(r.dataset.h!=src.innerHTML){r.dataset.h=src.innerHTML;const c=src.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[onclick]').forEach(e=>e.removeAttribute('onclick'));c.onclick=e=>{let n=e.target;while(n.parentElement!==c&&n!==c)n=n.parentElement;const o=src.children[[...c.children].indexOf(n)];o&&(o.querySelector('button')||o).click()};r.replaceChildren(c)}}
  const pro=q('#pro32');
- if(pro&&!pro.querySelector('.x48'))(pro.querySelector('.p32act')||pro.lastElementChild).insertAdjacentHTML('afterend',`<div class="x48"><button class="pr48" onclick="prem48()">${ico('M3 7l5 4 4-7 4 7 5-4-2 12H5z','crown48')}<span><b>ChatHub Premium</b><small>Gratis · semua fitur terbuka</small></span><em>›</em></button>${grid([['📚','Koleksi','Berbintang',"sub('fav')"],['🏅','Badge','Pencapaian','badge48()'],['🎨','Tema','Tampilan','studio48()'],['🗄️','Vault','Rahasia','vault48()'],['❓','Bantuan','FAQ','help48()'],['⚙️','Pengaturan','Akun','nxSet()']])}</div>`);
+ if(pro&&!pro.querySelector('.x48'))(pro.querySelector('.p32act')||pro.lastElementChild).insertAdjacentHTML('afterend',`<div class="x48"><button class="pr48" onclick="prem48()">${ico('M3 7l5 4 4-7 4 7 5-4-2 12H5z','crown48')}<span><b>Nexora Premium</b><small>Gratis · semua fitur terbuka</small></span><em>›</em></button>${grid([['📚','Koleksi','Berbintang',"sub('fav')"],['🏅','Badge','Pencapaian','badge48()'],['🎨','Tema','Tampilan','studio48()'],['🗄️','Vault','Rahasia','vault48()'],['❓','Bantuan','FAQ','help48()'],['⚙️','Pengaturan','Akun','nxSet()']])}</div>`);
  const b=q('#p3 .body');
- if(b&&!pro?.offsetParent&&q('#p3 .card')&&!b.querySelector('.f48'))b.insertAdjacentHTML('beforeend',`<button class="row f48" onclick="prem48()"><span class="ico">👑</span><span class="m"><b>Fitur Premium</b></span></button><button class="row f48" onclick="help48()"><span class="ico">ℹ️</span><span class="m"><b>Bantuan & Tentang ChatHub</b></span></button>`);
+ if(b&&!pro?.offsetParent&&q('#p3 .card')&&!b.querySelector('.f48'))b.insertAdjacentHTML('beforeend',`<button class="row f48" onclick="prem48()"><span class="ico">👑</span><span class="m"><b>Fitur Premium</b></span></button><button class="row f48" onclick="help48()"><span class="ico">ℹ️</span><span class="m"><b>Bantuan & Tentang Nexora</b></span></button>`);
  hidup();angka();if(tab==3)muat();
 }
 window.badge48=()=>{const n=Object.values(M).flat().filter(m=>m&&m.me).length;hal2('Badge','<div class="p48">'+[['🌱 Sapaan pertama',1],['💬 Aktif mengobrol',50],['🏆 Legenda chat',500]].map(x=>`<div class="note48"><span>${x[0]}</span><b>${Math.min(n,x[1])}/${x[1]}</b></div>`).join('')+'</div>')};
@@ -124,10 +124,10 @@ let raf=0;new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimati
 
 // layar pembuka Masuk / Daftar
 const lg=q('#login');
-lg.insertAdjacentHTML('beforeend',`<div id="gate48"><div class="logo"><b>C</b></div><h1>ChatHub</h1><p class="mu">Chat. Connect. Together.</p><button class="btn" data-m="in">Masuk</button><button class="btn g" data-m="up">Daftar</button></div>`);
+lg.insertAdjacentHTML('beforeend',`<div id="gate48"><div class="logo"><b>N</b></div><h1>Nexora</h1><p class="mu">Chat. Connect. Together.</p><button class="btn" data-m="in">Masuk</button><button class="btn g" data-m="up">Daftar</button></div>`);
 q('#gate48').onclick=e=>{const m=e.target.dataset.m;if(m){mode(m);q('#gate48').hidden=true}};
 // layar sambutan sekali saja
-if(!localStorage.getItem('nexora_hero')){lg.insertAdjacentHTML('beforeend',`<div id="hero48"><h1>ChatHub</h1><h2>Chat. Connect.<br>Together.</h2><div class="logo"><b>C</b></div><svg class="pl48" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="pl48" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#19b8cc"/><stop offset=".25" stop-color="#075069"/><stop offset="1" stop-color="#02121c"/></radialGradient></defs><circle cx="200" cy="360" r="300" fill="url(#pl48)" stroke="#6ff6ff" stroke-width="2"/></svg><button class="btn">Gabung Sekarang →</button></div>`);
+if(!localStorage.getItem('nexora_hero')){lg.insertAdjacentHTML('beforeend',`<div id="hero48"><h1>Nexora</h1><h2>Chat. Connect.<br>Together.</h2><div class="logo"><b>C</b></div><svg class="pl48" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="pl48" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#19b8cc"/><stop offset=".25" stop-color="#075069"/><stop offset="1" stop-color="#02121c"/></radialGradient></defs><circle cx="200" cy="360" r="300" fill="url(#pl48)" stroke="#6ff6ff" stroke-width="2"/></svg><button class="btn">Gabung Sekarang →</button></div>`);
  q('#hero48 button').onclick=()=>{localStorage.setItem('nexora_hero','1');q('#hero48').remove()}}
 if(q('#main').classList.contains('on'))render();
 })();
