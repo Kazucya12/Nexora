@@ -1,4 +1,4 @@
-ChatHub (dulu ChatHub) - Connect Beyond Limits
+Nexora (dulu ChatHub) - Connect Beyond Limits
 Messenger berbahasa Indonesia: web/PWA (Vercel) + APK (Capacitor lewat GitHub Actions). Backend: Supabase + fungsi serverless di /api.
 
 === STATUS FITUR ===
@@ -32,3 +32,16 @@ Tanpa TURN, panggilan bisa gagal di jaringan seluler tertentu (lihat langkah 3).
 === CATATAN ===
 Panggilan butuh lawan bicara online (punya akun, aplikasi terbuka atau notifikasi aktif).
 Cadangan chat belum menyertakan paket stiker pribadi.
+
+=== PETA FILE (supaya mudah dirawat) ===
+Urutan jalan = urutan di index.html (fitur yang lebih baru boleh menimpa fungsi yang lama).
+Inti & chat lokal : app.js, fitur.js, fitur2-10 (chat lanjutan, privasi, kapsul waktu, game, dll.)
+Akun & online     : fitur12 (Supabase), 13 (masuk/daftar), 14, 16 (teman), 40 (hapus akun), 41 (perangkat tertaut), 42 (foto profil)
+Panggilan         : fitur15 (1-1), 23 (tampilan), 34 (grup), 39 (layanan latar APK)
+Story             : fitur17 (online), 24, 36 (musik), 38 (menu), 46 (pemilih modern)
+Grup & komunitas  : fitur19, 20, 21
+Tampilan & tema   : fitur11, 22, 25, 26, 27, 28, 32, 47, 48
+Keamanan          : fitur45 (E2EE)
+APK/Native        : fitur30, 31, folder native/
+Library           : supabase.js DIBUAT OTOMATIS dari npm (npm run vendor). Ganti versi di package.json lalu npm install.
+Catatan: sw.js tidak perlu diisi manual; daftar cache dibuat build.js saat deploy.
