@@ -1,4 +1,4 @@
-// Nexora service worker — network-first, cadangan offline
+// ChatHub service worker — network-first, cadangan offline
 const V='nexora-dev',F=['./','index.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(F.map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
