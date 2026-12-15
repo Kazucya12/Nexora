@@ -76,7 +76,7 @@ public class NxBridgePlugin extends Plugin {
     public void notify(PluginCall call) {
         try {
             Context c = getContext();
-            String title = call.getString("title", "Nexora");
+            String title = call.getString("title", "ChatHub");
             String body = call.getString("body", "Pesan baru");
             String tag = call.getString("tag", title);
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -85,7 +85,7 @@ public class NxBridgePlugin extends Plugin {
                 return;
             }
             // kalau notifikasi dari server (FCM, lengkap dengan tombol Balas) untuk chat ini sudah tampil, jangan dobel
-            if (Build.VERSION.SDK_INT >= 23 && !"Nexora".equals(tag)) {
+            if (Build.VERSION.SDK_INT >= 23 && !"ChatHub".equals(tag)) {
                 int a = nid("c:", title), g = nid("g:", title);
                 for (android.service.notification.StatusBarNotification sbn : nm.getActiveNotifications()) {
                     if (sbn.getId() == a || sbn.getId() == g) {
