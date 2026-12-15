@@ -1,4 +1,4 @@
-// Nexora fitur38: menu ⋮ di penonton story (Pesan, Telepon, Lihat kontak, Notifikasi, Sembunyikan, Laporkan,
+// ChatHub fitur38: menu ⋮ di penonton story (Pesan, Telepon, Lihat kontak, Notifikasi, Sembunyikan, Laporkan,
 // Simpan, Salin teks; untuk story sendiri: Penonton, Sorotan, Hapus) + tombol suka ♥.
 (()=>{
 const q=s=>document.querySelector(s),A=window.NXO||{};
@@ -117,7 +117,7 @@ async function poll(){
   last=data[data.length-1].created_at;
   data.forEach(r=>{if(told.has(r.id))return;told.add(r.id);const n=(own.find(x=>x[1]==r.owner)||[])[0];if(!n)return;
    T('🔔 '+n+' membagikan story baru');try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
-   try{window.Notification&&Notification.permission=='granted'&&new Notification('Nexora',{body:n+' membagikan story baru'})}catch(e){}});
+   try{window.Notification&&Notification.permission=='granted'&&new Notification('ChatHub',{body:n+' membagikan story baru'})}catch(e){}});
   window.sbar&&sbar()}catch(e){}}
 setInterval(poll,45000);
 })();
