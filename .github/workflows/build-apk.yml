@@ -138,7 +138,7 @@ jobs:
           D="cap/android/app/src/main/java/$(echo "$APP_ID" | tr . /)"
           mkdir -p "$D" cap/android/app/src/main/res/drawable
           # MainActivity bawaan Capacitor diganti versi yang mendaftarkan plugin NxBridge
-          for f in MainActivity NxBridgePlugin NxCallService; do
+          for f in MainActivity NxBridgePlugin NxCallService NxScreenService; do
             sed "s/__APP_ID__/${APP_ID}/g" native/$f.java > "$D/$f.java"
           done
           cp native/ic_stat_nx.xml cap/android/app/src/main/res/drawable/ic_stat_nx.xml
@@ -155,6 +155,10 @@ jobs:
           add = ''.join('    <uses-permission android:name="%s" />\n' % p for p in perms if p not in x)
           svc = '        <service android:name=".NxCallService" android:exported="false" android:foregroundServiceType="microphone|camera" />\n'
           assert '</application>' in x and '</manifest>' in x
+          if 'NxScreenService' not in x:
+              x = x.replace('</application>', '        <service android:name=".NxScreenService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n    </application>', 1)
+              perms_s = '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />'
+              x = x.replace('</manifest>', '    ' + perms_s + '\n</manifest>', 1)
           if 'NxCallService' not in x:
               x = x.replace('</application>', svc + '    </application>', 1)
           x = x.replace('</manifest>', add + '</manifest>', 1)
