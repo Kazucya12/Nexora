@@ -8,8 +8,16 @@ document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="
 try{const t=baca('nexora_tema',{});if(t.ac&&['#1fa3dd','#0a6ea8','#27b0e8'].includes(String(t.ac).toLowerCase())){tema({ac:''});r.style.removeProperty('--ac')}}catch(e){}
 
 const TV=[['Aqua Dream','#12b5c2','linear-gradient(180deg,#06384a,#031620)'],['Ocean Minimal','#2f9bd6','linear-gradient(180deg,#0a2a44,#04121f)'],['Forest Night','#2fbf8a','linear-gradient(180deg,#0b3326,#03120e)'],['Galaxy Blue','#6b7cff','radial-gradient(120% 80% at 70% 0,#2b2a7a,#070a24 70%)']];
-const GN='url("data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='xMidYMax slice'><path d='M0 90 22 62 40 80 66 50 100 86V130H0Z' fill='#000' opacity='.3'/><path d='M0 108 30 88 55 104 80 90 100 102V130H0Z' fill='#000' opacity='.45'/></svg>")+'") center bottom/cover no-repeat,';
-TV.forEach(x=>x[2]=GN+x[2]);
+// pemandangan tiap tema (SVG buatan sendiri)
+const bin=Array.from({length:40},(_,i)=>`<circle cx='${i*47%100}' cy='${i*29%85}' r='${i%5?.25:.55}' fill='#dff' opacity='.8'/>`).join('');
+const gunung=(a,b)=>`<path d='M0 112 24 82 40 100 68 70 100 108V150H0Z' fill='${a}'/><path d='M0 126 100 124V150H0Z' fill='${b}'/><path d='M20 132h30M55 138h35M10 144h22' stroke='#9ef' stroke-width='.5' opacity='.5'/>`;
+const pinus=Array.from({length:14},(_,i)=>{const x=i*8-2,h=24+i*13%20;return`<path d='M${x} 150V${150-h-14}l7 ${h*.6}h-3l6 ${h*.5}H${x-10}l6 -${h*.5}h-3z' fill='#02140f'/>`}).join('');
+const adegan=(atas,bawah,isi)=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='l' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${atas}'/><stop offset='1' stop-color='${bawah}'/></linearGradient></defs><rect width='100' height='150' fill='url(#l)'/>${isi}</svg>`)+'") center bottom/cover no-repeat';
+[adegan('#03222f','#0b6070',bin+"<path d='M15 70 80 20' stroke='#8ff' stroke-width='.8' opacity='.7'/><circle cx='80' cy='20' r='2' fill='#fff'/>"+gunung('#063445','#042635')),
+ adegan('#0b2b47','#3d7294',"<circle cx='74' cy='38' r='7' fill='#dcefff' opacity='.8'/>"+gunung('#1b476a','#0c2b47')),
+ adegan('#052019','#1d5c48',bin+pinus),
+ adegan('#070a24','#2b2a7a',bin+"<path d='M-10 100C30 60 55 75 110 10' stroke='#9b7bff' stroke-width='16' fill='none' opacity='.28'/><path d='M-10 104C30 64 55 79 110 14' stroke='#6fe0ff' stroke-width='3' fill='none' opacity='.5'/>"+gunung('#10123a','#090b28'))
+].forEach((w,i)=>TV[i][2]=w);
 function meta(){const m=q('meta[name=theme-color]');if(m)m.content=r.dataset.theme=='light'?'#f3fcfd':'#031620'}
 function pasang(){
  document.querySelectorAll('.logo:not([data-n])').forEach(l=>{l.dataset.n=1;l.innerHTML=NSVG});
@@ -20,7 +28,8 @@ function pasang(){
  const c=q('#temaq');
  if(c&&!c.querySelector('.tv47')){
   const d=document.createElement('div');d.className='tv47';
-  d.innerHTML=TV.map((x,i)=>`<button data-i="${i}"><i style="background:${x[2]}"></i>${x[0]}</button>`).join('');
+  d.innerHTML=TV.map((x,i)=>`<button data-i="${i}"><i></i>${x[0]}</button>`).join('');
+  d.querySelectorAll("i").forEach((e,i)=>e.style.background=TV[i][2]);
   d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=TV[b.dataset.i];tema({ac:x[1],wp:x[2]});if(window.T)T('Tema '+x[0]+' dipakai')};
   c.appendChild(d)}
 }
