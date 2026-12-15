@@ -11,9 +11,9 @@
 
  // kecilkan seperti pilihFoto (maks 800px, JPEG 70%)
  const kecil=(f,cb)=>{const g=new Image(),u=URL.createObjectURL(f);
-  g.onload=()=>{const s=Math.min(1,800/Math.max(g.width,g.height)),c=document.createElement('canvas');
+  g.onload=()=>{const hm=(typeof S=='function'&&S().hemat),s=Math.min(1,(hm?480:800)/Math.max(g.width,g.height)),c=document.createElement('canvas');
    c.width=Math.round(g.width*s);c.height=Math.round(g.height*s);c.getContext('2d').drawImage(g,0,0,c.width,c.height);
-   URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.7))};
+   URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',hm?.5:.7))};
   g.onerror=()=>{URL.revokeObjectURL(u);T('Foto tidak bisa dibuka')};g.src=u};
 
  // pratinjau dulu, kirim hanya jika dikonfirmasi
@@ -25,6 +25,7 @@
    sheet(`<h3>Kirim foto ini?</h3><div class="pad" style="gap:10px"><img src="${d}" alt="Pratinjau" style="max-width:100%;max-height:50vh;object-fit:contain;border-radius:12px;align-self:center"><button class="btn" id="kf49">Kirim</button><button class="btn g" onclick="sheetX()">Batal</button></div>`);
    const b=$('#kf49');if(b)b.onclick=()=>{sheetX();tambah(n,{img:d},'📷 Foto')}})};
 
+ window.nxFotoKirim=tanya; // dipakai fitur51 (terima share)
  document.addEventListener('paste',e=>{
   if(!siap())return;const f=gambar(e.clipboardData&&e.clipboardData.files);
   if(!f)return;e.preventDefault();tanya(f)});
