@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
     await Promise.all(tokens.map(async (token) => {
       const r = await fetch(url, {
         method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: { token, data: { nx: '1', type: 'chat', from: 'Nexora', body: '✅ Tes notifikasi berhasil' }, android: { priority: 'HIGH', ttl: '120s' } } }),
+        body: JSON.stringify({ message: { token, data: { nx: '1', type: 'chat', from: 'ChatHub', body: '✅ Tes notifikasi berhasil' }, android: { priority: 'HIGH', ttl: '120s' } } }),
       });
       if (r.ok) sent++;
       else {
@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
       }
     }));
     if (!sent) return res.status(200).json({ ok: false, msg: 'FCM menolak pengiriman: ' + last + '. Biasanya google-services.json (APK) dan FIREBASE_SERVICE_ACCOUNT (Vercel) berasal dari proyek Firebase yang berbeda, atau token lama. Buka ulang aplikasi lalu coba lagi.' });
-    return res.status(200).json({ ok: true, msg: 'Terkirim ke ' + sent + ' perangkat. Kalau notifikasi tidak muncul dalam ±10 detik padahal aplikasi sudah ditutup: server beres, penyebabnya ada di HP (penghemat baterai / "Mulai otomatis" untuk Nexora) atau APK lama yang belum ada notifikasi native.' });
+    return res.status(200).json({ ok: true, msg: 'Terkirim ke ' + sent + ' perangkat. Kalau notifikasi tidak muncul dalam ±10 detik padahal aplikasi sudah ditutup: server beres, penyebabnya ada di HP (penghemat baterai / "Mulai otomatis" untuk ChatHub) atau APK lama yang belum ada notifikasi native.' });
   } catch (e) {
     return res.status(200).json({ ok: false, msg: 'Gagal kirim ke FCM: ' + (e && e.message ? e.message : 'tidak diketahui') });
   }
