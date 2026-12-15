@@ -1,0 +1,87 @@
+// NEXORA fitur48 — Beranda, Explore, profil premium, Vault, Living Messages, Together, Theme Studio, AI
+(()=>{
+const q=s=>document.querySelector(s),X=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const card=(i,t,d,f)=>`<button class="c48" onclick="${f}"><i>${i}</i><b>${t}</b><small>${d}</small></button>`;
+const grid=a=>`<div class="g48">${a.map(x=>card(...x)).join('')}</div>`;
+const F=[['🤖','NEXORA AI','Asisten pintar','ai48()'],['🗄️','Vault','Catatan terenkripsi','vault48()'],['✨','Living Messages','Pesan beranimasi','live48()'],['🎬','Together','Nonton bareng','tg48()'],['🔎','Smart Search','Cari semua chat','gsOpen()'],['🎨','Theme Studio','Tema buatanmu','studio48()']];
+
+// Explore
+window.exp48=()=>`<div class="top"><h3 style="flex:1">Eksplore</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button></div><div class="body">
+<div class="ban48"><div><b>NEXORA AI</b><small>Asisten cerdas, siap membantu</small><button onclick="ai48()">Mulai</button></div><span>🤖</span></div>
+<h4>Untuk kamu</h4>${grid([['👥','Komunitas','Teman baru','sw(2)'],['📢','Channel','Info terkini','sw(2)'],['🎮','Mini Game','Di dalam chat','game48()'],['⭕','Status','Cerita 24 jam','sw(4)'],['📞','Panggilan','Riwayat telepon','sw(1)'],['🖼️','Feed','Foto teman','fdOpen()']])}
+<h4>Fitur unggulan</h4>${grid(F)}</div>`;
+window.game48=()=>{sw(0);T('Buka obrolan, lalu pilih Game di menu lampiran')};
+
+// Vault: AES-GCM, kunci dari sandi (PBKDF2), hanya di perangkat ini
+let vk=null,vn=[];
+const b64=a=>{let s='';new Uint8Array(a).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const VK=()=>'nexora_vault_'+(uid||'tamu');
+const vsave=async salt=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=await crypto.subtle.encrypt({name:'AES-GCM',iv},vk,new TextEncoder().encode(JSON.stringify(vn)));localStorage.setItem(VK(),JSON.stringify({s:salt,i:b64(iv),d:b64(d)}))};
+let vs='';
+window.vault48=()=>{vk=null;const ada=localStorage.getItem(VK());hal2('Vault',`<div class="p48"><p class="mu">${ada?'Masukkan sandi Vault.':'Buat sandi Vault (min. 6 karakter). Jika lupa, isi tidak bisa dipulihkan.'}</p><input class="fld" type="password" id="vp"><button class="btn" onclick="vopen48()">Buka Vault</button></div>`)};
+window.vopen48=async()=>{const p=q('#vp').value;if(p.length<6)return T('Minimal 6 karakter');
+ const o=JSON.parse(localStorage.getItem(VK())||'null');vs=o?o.s:b64(crypto.getRandomValues(new Uint8Array(16)));
+ const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
+ vk=await crypto.subtle.deriveKey({name:'PBKDF2',salt:un(vs),iterations:210000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ try{vn=o?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(o.i)},vk,un(o.d)))):[];if(!o)await vsave(vs);vdraw()}catch(e){vk=null;T('Sandi salah')}};
+const vdraw=()=>hal2('Vault',`<div class="p48"><textarea class="fld" id="vt" rows="3" placeholder="Catatan rahasia…"></textarea><button class="btn" onclick="vadd48()">Simpan</button>${vn.map((t,i)=>`<div class="note48"><span>${X(t)}</span><button aria-label="Hapus" onclick="vdel48(${i})">✕</button></div>`).join('')}</div>`);
+window.vadd48=async()=>{const t=q('#vt').value.trim();if(!t||!vk)return;vn.unshift(t);await vsave(vs);vdraw()};
+window.vdel48=async i=>{vn.splice(i,1);await vsave(vs);vdraw()};
+
+// Living Messages
+const on=()=>localStorage.getItem('nexora_live')!='0';
+window.live48=()=>{localStorage.setItem('nexora_live',on()?'0':'1');T('Living Messages '+(on()?'aktif: coba kirim ❤️ 🎉 🔥':'mati'))};
+let last='';
+function hidup(){const a=document.querySelectorAll('#chat.on #ms .b'),b=a[a.length-1];if(!b||!on())return;const k=cur+'|'+b.textContent;if(k==last)return;last=k;
+ const e=(b.textContent.match(/❤️|🎉|🔥|😂|👍/)||[])[0];b.classList.add('in48');if(!e||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<14;i++){const s=document.createElement('span');s.className='fx48';s.textContent=e;s.style.cssText=`left:${Math.random()*92}vw;animation-delay:${Math.random()*.5}s`;document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+
+// Together: putar video bersama lewat Supabase Realtime
+let ch=null,diam=0;
+window.tg48=()=>{if(!(window.NXO&&NXO.sb&&NXO.sb()&&NXO.mine()))return T('Masuk dengan akun dulu');
+ hal2('Together',`<div class="p48"><p class="mu">Pakai kode ruang yang sama dengan temanmu.</p><input class="fld" id="tc" placeholder="Kode ruang"><button class="btn" onclick="tgj48()">Gabung ruang</button><input class="fld" id="tu" placeholder="Tautan video .mp4 (https)"><button class="btn g" onclick="tgl48()">Putar untuk semua</button><video id="tv" controls playsinline></video></div>`)};
+const load=u=>{const v=q('#tv');if(v&&/^https:\/\//.test(u)&&v.src!=u)v.src=u};
+const kirim=(t,d)=>ch&&ch.send({type:'broadcast',event:t,payload:d});
+window.tgj48=()=>{const c=q('#tc').value.trim();if(c.length<4)return T('Kode minimal 4 karakter');const sb=NXO.sb();if(ch)sb.removeChannel(ch);
+ ch=sb.channel('together-'+c).on('broadcast',{event:'v'},({payload:p})=>{const v=q('#tv');if(!v)return;load(p.u);diam=Date.now()+800;if(Math.abs(v.currentTime-p.t)>1)v.currentTime=p.t;p.p?v.pause():v.play().catch(()=>T('Ketuk putar pada video'))}).subscribe(s=>s=='SUBSCRIBED'&&T('Terhubung ke ruang'));
+ const v=q('#tv');['play','pause','seeked'].forEach(e=>v.addEventListener(e,()=>{if(Date.now()>diam)kirim('v',{u:v.src,t:v.currentTime,p:v.paused})}))};
+window.tgl48=()=>{const u=q('#tu').value.trim();if(!ch)return T('Gabung ruang dulu');if(!/^https:\/\//.test(u))return T('Tautan harus https');load(u);kirim('v',{u,t:0,p:true})};
+
+// Theme Studio
+window.studio48=()=>hal2('Theme Studio',`<div class="p48"><label>Warna aksen <input type="color" value="#12b5c2" onchange="tema({ac:this.value})"></label><label>Latar chat dari foto <input type="file" accept="image/*" onchange="wp48(this)"></label><button class="btn g" onclick="tema({ac:'',wp:''});document.documentElement.style.removeProperty('--ac')">Kembalikan bawaan</button></div>`);
+window.wp48=async el=>{try{const b=await createImageBitmap(el.files[0]),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);tema({wp:`url(${c.toDataURL('image/jpeg',.7)}) center/cover`});T('Latar dipakai')}catch(e){T('Foto tidak bisa dipakai')}};
+
+// NEXORA AI
+window.ai48=()=>hal2('NEXORA AI',`<div class="p48"><div id="al"><p class="mu">Tanya apa saja. Pertanyaanmu dikirim ke server AI.</p></div><input class="fld" id="ai" maxlength="1500" placeholder="Tulis pertanyaan…" onkeydown="if(event.key=='Enter')ask48()"><button class="btn" onclick="ask48()">Kirim</button></div>`);
+window.ask48=async()=>{const i=q('#ai'),t=i.value.trim(),l=q('#al');if(!t)return;i.value='';l.insertAdjacentHTML('beforeend',`<div class="note48 me">${X(t)}</div><div class="note48">Mengetik…</div>`);const o=l.lastElementChild;
+ const r=await NXOTP.post('/api/ai',{q:t});o.textContent=r.ok?r.d.a:(r.d.error||'AI belum bisa dihubungi')};
+
+// Premium, bantuan
+window.prem48=()=>hal2('NEXORA Premium',`<div class="p48"><p class="mu">Semua fitur unggulan saat ini gratis.</p></div>${grid(F)}`);
+window.help48=()=>hal2('Bantuan & Tentang','<div class="p48">'+[['Bagaimana menambah teman?','Buka tombol menu, lalu Cari pengguna dan ketik username.'],['Apakah chat terenkripsi?','Chat 1-lawan-1 online terenkripsi. Grup, lokasi, dan reaksi belum.'],['Lupa sandi Vault?','Isi Vault tidak bisa dipulihkan.'],['Tentang NEXORA','Connect More, Beyond Limits.']].map(x=>`<details><summary>${x[0]}</summary><p class="mu">${x[1]}</p></details>`).join('')+'</div>');
+const sub0=window.sub;window.sub=k=>k=='bnt'?help48():sub0(k);
+
+// sisipkan ke Beranda, profil, pengaturan (aman dipanggil berulang)
+function pasang(){
+ const top=q('#p0 .top');
+ if(top&&!top.querySelector('.me48')){const h=top.querySelector('h3');if(h){h.className='me48';h.innerHTML=`${av(me,42)}<span>${X(me)}<small>Online</small></span>`}}
+ const src=q('#p4 .stories'),cl=q('#p0 .chip');
+ if(src&&cl){let r=q('#st48');if(!r){r=document.createElement('div');r.id='st48';r.dataset.noswipe=1;const w=cl.parentElement;w.before(r)}
+  if(r.dataset.h!=src.innerHTML){r.dataset.h=src.innerHTML;const c=src.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[onclick]').forEach(e=>e.removeAttribute('onclick'));c.onclick=e=>{let n=e.target;while(n.parentElement!==c&&n!==c)n=n.parentElement;const o=src.children[[...c.children].indexOf(n)];o&&(o.querySelector('button')||o).click()};r.replaceChildren(c)}}
+ const pro=q('#pro32');
+ if(pro&&!pro.querySelector('.x48'))(pro.querySelector('.p32act')||pro.lastElementChild).insertAdjacentHTML('afterend',`<div class="x48"><button class="pr48" onclick="prem48()">👑 <b>NEXORA Premium</b><small>Lihat fitur unggulan</small></button>${grid([['📚','Koleksi','Berbintang',"sub('fav')"],['🏅','Badge','Pencapaian','badge48()'],['🎨','Tema','Tampilan','studio48()'],['🗄️','Vault','Rahasia','vault48()'],['❓','Bantuan','FAQ','help48()'],['⚙️','Pengaturan','Akun','nxSet()']])}</div>`);
+ const b=q('#p3 .body');
+ if(b&&!pro?.offsetParent&&q('#p3 .card')&&!b.querySelector('.f48'))b.insertAdjacentHTML('beforeend',`<button class="row f48" onclick="prem48()"><span class="ico">👑</span><span class="m"><b>Fitur Premium</b></span></button><button class="row f48" onclick="help48()"><span class="ico">ℹ️</span><span class="m"><b>Bantuan & Tentang NEXORA</b></span></button>`);
+ hidup();
+}
+window.badge48=()=>{const n=Object.values(M).flat().filter(m=>m&&m.me).length;hal2('Badge','<div class="p48">'+[['🌱 Sapaan pertama',1],['💬 Aktif mengobrol',50],['🏆 Legenda chat',500]].map(x=>`<div class="note48"><span>${x[0]}</span><b>${Math.min(n,x[1])}/${x[1]}</b></div>`).join('')+'</div>')};
+
+const rd=window.render;window.render=()=>{rd();let p=q('#p5');if(!p){p=document.createElement('div');p.id='p5';p.className='pane';q('#nav').before(p)}p.style.cssText=`display:${tab==5?'flex':'none'};flex-direction:column;flex:1;min-height:0`;if(tab==5)p.innerHTML=exp48();pasang()};
+let raf=0;new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(pasang)}).observe(q('#app'),{childList:true,subtree:true});
+
+// layar pembuka Masuk / Daftar
+const lg=q('#login');
+lg.insertAdjacentHTML('beforeend',`<div id="gate48"><div class="logo"><b>N</b></div><h1>NEXORA</h1><p class="mu">Connect More, Beyond Limits</p><button class="btn" data-m="in">Masuk</button><button class="btn g" data-m="up">Daftar</button></div>`);
+q('#gate48').onclick=e=>{const m=e.target.dataset.m;if(m){mode(m);q('#gate48').hidden=true}};
+if(q('#main').classList.contains('on'))render();
+})();
