@@ -1,0 +1,26 @@
+/* ChatHub fitur56: hanya memakai warna tema bawaan */
+#nav .plus56 i,.nav56 .plus56 i{display:grid;place-items:center;width:52px;height:52px;margin:-10px auto 0;border-radius:50%;background:var(--ac);color:#fff;font:400 30px/1 sans-serif;box-shadow:0 6px 20px color-mix(in srgb,var(--ac) 50%,transparent)}
+#nav svg,.nav56 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#p5 .top h3 em{font-style:normal;color:var(--ac)}
+.av56{width:40px;height:40px;border-radius:50%;background:var(--card);border:2px solid var(--ac);color:var(--tx);font-weight:700;margin-right:10px}
+.crown56{font-size:64px;filter:drop-shadow(0 0 18px var(--ac))}
+#p5 .ban48{display:flex;align-items:center;justify-content:space-between}
+#p5 .g48{grid-template-columns:repeat(3,1fr);gap:10px}
+.h56{display:flex;justify-content:space-between;align-items:center}.h56 button{color:var(--mu);font-size:13px}
+.pop56{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pop56 button{position:relative;padding:0;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--card)}
+.pop56 video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pop56 small{position:absolute;left:8px;bottom:6px;color:#fff;text-shadow:0 1px 4px #000}
+.pop56 p{grid-column:1/-1}
+#rl{display:flex;flex-direction:column}#rl #rlf{flex:1;min-height:0}
+#rl .nav56{position:relative;z-index:5;flex:none;background:var(--bg)}
+.tab56{display:flex;gap:8px;padding:0 14px 10px;position:relative;z-index:5}
+.tab56 button{padding:7px 14px;border-radius:99px;border:1px solid var(--bd);color:#fff;font-size:13px}
+.tab56 button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 30%,transparent)}
+.tulis56{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:14px;background:var(--card);border:1px solid var(--bd);color:var(--mu)}
+.fdk header b::before{content:"👤";display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;margin-right:10px;background:var(--in);border:2px solid var(--ac)}
+.judul56{margin:12px 16px 4px}
+.bar49{width:34px!important;height:34px!important;border-radius:50%!important;border:3px solid var(--bd);border-top-color:var(--ac);background:none!important;animation:putar56 .9s linear infinite}
+.bar49 i{display:none}
+@keyframes putar56{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bar49{animation:none}}
