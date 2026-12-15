@@ -79,7 +79,7 @@ window.fdCDel=async(c,id)=>{
 
 window.fdNew=()=>{
  pick=null;
- sheet('<h3>Postingan baru</h3><div class="fdf"><input type="file" accept="image/*" onchange="fdPick(this)"><img id="fdpv" alt="Pratinjau" hidden><textarea class="fld" id="fdcap" maxlength="1000" rows="3" placeholder="Tulis caption…"></textarea><p class="mu">Terlihat oleh semua pengguna Nexora.</p><button class="btn" id="fdgo" onclick="fdPost()">Bagikan</button></div>')};
+ sheet('<h3>Postingan baru</h3><div class="fdf"><input type="file" accept="image/*" onchange="fdPick(this)"><img id="fdpv" alt="Pratinjau" hidden><textarea class="fld" id="fdcap" maxlength="1000" rows="3" placeholder="Tulis caption…"></textarea><p class="mu">Terlihat oleh semua pengguna ChatHub.</p><button class="btn" id="fdgo" onclick="fdPost()">Bagikan</button></div>')};
 window.fdPick=async el=>{
  const f=el.files[0];if(!f)return;pick=null;
  try{const b=await createImageBitmap(f),k=Math.min(1,1440/Math.max(b.width,b.height)),c=document.createElement('canvas');
