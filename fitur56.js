@@ -39,3 +39,7 @@ async function populer(){
 const rd=window.render;window.render=()=>{rd();pasang()};
 let raf=0;new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(pasang)}).observe(q('#app'),{childList:true,subtree:true});
 })();
+// tautan Reel yang dibagikan: ?reel=<id>
+(()=>{const id=new URLSearchParams(location.search).get('reel');if(!/^[\w-]{1,40}$/.test(id||''))return;
+let n=0;const t=setInterval(()=>{const ok=window.NXO&&NXO.mine&&NXO.mine();if(!ok&&++n<60)return;clearInterval(t);
+ if(ok){rlOpen(false,id);history.replaceState(null,'',location.pathname)}else T('Masuk dulu untuk membuka Reel')},500)})();
