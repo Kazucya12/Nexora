@@ -28,7 +28,12 @@ const RAW = new Set(['supabase.js']);
 // diganti saat build. Ubah lewat env var BRAND (mis. BRAND=Nexora untuk kembali ke nama lama). Kunci penyimpanan
 // (huruf kecil: nexora_v1, nexora_tema, dst.) sengaja tidak disentuh supaya data pengguna lama tetap terbaca.
 const BRAND = process.env.BRAND || 'ChatHub';
-const brand = s => BRAND === 'Nexora' ? s : s.replace(/Nexora/g, BRAND).replace(/NEXORA/g, BRAND.toUpperCase());
+const HALF = Math.ceil(BRAND.length / 2);
+// judul splash dipecah jadi <h1>Nex<em>ora</em></h1> (dua warna), logo memakai huruf awal "N"
+const brand = s => BRAND === 'Nexora' ? s : s
+  .replace(/Nex<em>ora<\/em>/g, BRAND.slice(0, HALF) + '<em>' + BRAND.slice(HALF) + '</em>')
+  .replace(/<b>N<\/b>/g, '<b>' + BRAND[0].toUpperCase() + '</b>')
+  .replace(/Nexora/g, BRAND).replace(/NEXORA/g, BRAND.toUpperCase());
 const STATIC = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
