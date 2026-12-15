@@ -31,3 +31,8 @@ body:has(#rl) #nxmode{display:none!important}
 .rlpill{background:var(--ac,#1fa3dd);color:#fff;padding:12px 22px;border-radius:24px;font-weight:700;justify-self:center}
 @media (min-width:700px){.rls video{object-fit:contain}}
 @media (prefers-reduced-motion:reduce){.rlhrt{animation-duration:.01s}}
+.rlav{position:relative;margin-bottom:6px}
+.rlr .rlph{width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;border:2px solid #fff;overflow:hidden;background:var(--ac);font-weight:700;justify-content:center}
+.rlph img{width:100%;height:100%;object-fit:cover}
+.rlr .rlfo{position:absolute;bottom:-9px;left:12px;min-width:24px;width:24px;height:24px;padding:0;justify-content:center;border-radius:50%;background:var(--ac)}
+.rlcap b{cursor:pointer}.rlw{margin-left:10px;opacity:.8}
