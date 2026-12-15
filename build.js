@@ -24,12 +24,17 @@ const SRC = path.resolve(pos[0] || '.');
 const OUT = path.resolve(pos[1] || 'dist');
 // library yang sudah minify: cukup digabung, tidak diproses ulang
 const RAW = new Set(['supabase.js']);
+// Nama merek yang tampil di aplikasi (judul, teks, manifest, notifikasi web). Kode sumber tetap memakai kata "Nexora";
+// diganti saat build. Ubah lewat env var BRAND (mis. BRAND=Nexora untuk kembali ke nama lama). Kunci penyimpanan
+// (huruf kecil: nexora_v1, nexora_tema, dst.) sengaja tidak disentuh supaya data pengguna lama tetap terbaca.
+const BRAND = process.env.BRAND || 'ChatHub';
+const brand = s => BRAND === 'Nexora' ? s : s.replace(/Nexora/g, BRAND).replace(/NEXORA/g, BRAND.toUpperCase());
 const STATIC = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 const kb = n => (n / 1024).toFixed(1) + ' KB';
 
-let html = read('index.html');
+let html = brand(read('index.html'));
 const css = [], js = [];
 const LINK = /<link rel="stylesheet" href="([^":]+\.css)">[ \t]*\r?\n?/g;
 const SCRIPT = /<script src="([^":]+\.js)"><\/script>[ \t]*\r?\n?/g;
@@ -51,8 +56,8 @@ const mini = (file, code, loader) => {
   }
 };
 
-const cssOut = css.map(f => mini(f, read(f), 'css')).join('\n');
-let jsOut = js.map(f => mini(f, read(f), 'js').replace(/\s+$/, '')).join('\n;\n') + '\n';
+const cssOut = brand(css.map(f => mini(f, read(f), 'css')).join('\n'));
+let jsOut = brand(js.map(f => mini(f, read(f), 'js').replace(/\s+$/, '')).join('\n;\n') + '\n');
 // TURN untuk web: isi env var TURN_URL, TURN_USER, TURN_PASS di Vercel (APK memakai secret GitHub lewat build-apk.yml)
 if (!APK && process.env.TURN_URL && process.env.TURN_USER && process.env.TURN_PASS) {
   const e = process.env;
@@ -74,7 +79,11 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 fs.writeFileSync(path.join(OUT, cssName), cssOut);
 fs.writeFileSync(path.join(OUT, jsName), jsOut);
-for (const f of STATIC) if (fs.existsSync(path.join(SRC, f))) fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
+for (const f of STATIC) {
+  if (!fs.existsSync(path.join(SRC, f))) continue;
+  if (f.endsWith('.webmanifest')) fs.writeFileSync(path.join(OUT, f), brand(read(f)));
+  else fs.copyFileSync(path.join(SRC, f), path.join(OUT, f));
+}
 
 if (!APK) {
   // service worker: daftar cache + versi otomatis mengikuti isi bundel
@@ -83,9 +92,10 @@ if (!APK) {
   const re = /const V='[^']*',F=\[[^\]]*\]/;
   if (!re.test(sw)) { console.error('sw.js: baris "const V=...,F=[...]" tidak ditemukan'); process.exit(1); }
   sw = sw.replace(re, "const V='nexora-" + hash(cssOut + jsOut) + "',F=" + JSON.stringify(files));
-  fs.writeFileSync(path.join(OUT, 'sw.js'), sw);
+  fs.writeFileSync(path.join(OUT, 'sw.js'), brand(sw));
 }
 
 const outBytes = Buffer.byteLength(cssOut) + Buffer.byteLength(jsOut);
+console.log('Merek: ' + BRAND);
 console.log('Digabung: ' + css.length + ' CSS + ' + js.length + ' JS -> ' + cssName + ' + ' + jsName);
 console.log('Ukuran: ' + kb(rawBytes) + ' -> ' + kb(outBytes) + ' (' + Math.round((1 - outBytes / rawBytes) * 100) + '% lebih kecil)');
