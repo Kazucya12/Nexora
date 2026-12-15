@@ -13,7 +13,8 @@ const ad0=gAddOk;window.gAddOk=async k=>{const c=on();if(!c)return ad0(k);const 
  const{error}=await SB().from('group_members').insert({group_id:c.gid,user_id:id});if(error&&!/duplicate/i.test(error.message))return T(OWN);sheetX();ad0(k)};
 const kk0=gKick;window.gKick=async k=>{const c=on();if(!c)return kk0(k);const id=IDS()[k];if(!id)return kk0(k);
  const{data,error}=await SB().from('group_members').delete().eq('group_id',c.gid).eq('user_id',id).select('user_id');if(error||!data||!data.length)return T(OWN);kk0(k)};
-const lv0=gLeaveOk;window.gLeaveOk=async()=>{const c=on();if(c){const{error}=await SB().from('group_members').delete().eq('group_id',c.gid).eq('user_id',ME().id);if(error)return T('Gagal keluar: '+error.message)}lv0()};
+const lv0=gLeaveOk;window.gLeaveOk=async()=>{const c=on();if(c){const{data,error}=await SB().from('group_members').delete().eq('group_id',c.gid).eq('user_id',ME().id).select('user_id');if(error)return T('Gagal keluar: '+error.message);
+ window.nxLeft&&nxLeft.add(c.gid);if(!data||!data.length)T('Keluar dari grup hanya di perangkat ini. Jalankan grup-keluar.sql di Supabase agar keluar di server juga')}lv0()};
 const am0=gAdm;window.gAdm=k=>{if(on())return T('Admin grup online = pembuat grup');am0(k)};
 
 // tarik perubahan dari server: nama, deskripsi, anggota, dikeluarkan
