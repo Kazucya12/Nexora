@@ -1,8 +1,8 @@
 // NEXORA fitur 11: penataan ulang UI/UX
 (()=>{
-const I={chat:'M4 5h16v11H9l-5 4z',st:'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M17 3v6M14 6h6',kom:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 19c0-6 12-6 12 0M16 5a3 3 0 0 1 0 6M18 14c3 1 3 3 3 5',tel:'M5 4h4l2 5-2 1c1 3 3 4 5 5l1-2 5 2v4c-9 2-17-8-15-15',cam:'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'};
+const I={home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',cari:'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4 4',chat:'M4 5h16v11H9l-5 4z',st:'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M17 3v6M14 6h6',kom:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M3 19c0-6 12-6 12 0M16 5a3 3 0 0 1 0 6M18 14c3 1 3 3 3 5',tel:'M5 4h4l2 5-2 1c1 3 3 4 5 5l1-2 5 2v4c-9 2-17-8-15-15',cam:'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7'};
 const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
-const TABS=[[0,'chat','Chat'],[4,'st','Status'],[2,'kom','Komunitas'],[1,'tel','Panggilan']];
+const TABS=[[0,'home','Beranda'],[5,'cari','Explore'],[2,'kom','Komunitas']];
 const D=()=>S().f11||{},put=o=>sS({f11:{...D(),...o}}),has=(k,n)=>(D()[k]||[]).includes(n),flip=(k,n)=>put({[k]:has(k,n)?D()[k].filter(x=>x!=n):[...(D()[k]||[]),n]});
 const nameOf=r=>((r.getAttribute('onclick')||'').match(/openChat\('(.*)'\)/)||[])[1];
 
@@ -25,7 +25,7 @@ window.rowMenu=n=>{sheet(`<h3>${esc(n)}</h3>`+[['📌',has('pin',n)?'Lepas semat
 window.rowDo=(k,n)=>{if(k=='pin'||k=='fav')flip(k,n);else if(k=='u'){const c=C.find(x=>x.n==n);if(c){c.u=c.u?0:1;save()}}else{cur=n;return k=='ar'?arT():muSheet()}list()};
 
 // ---------- navigasi, header, FAB ----------
-function badge(){const b=$('#nav [data-t="0"] span');if(!b)return;const u=C.filter(c=>c.u).length;b.innerHTML=ic('chat')+(u?`<sup>${u}</sup>`:'')}
+function badge(){const b=$('#nav [data-t="0"] span');if(!b)return;const u=C.filter(c=>c.u).length;b.innerHTML=ic('home')+(u?`<sup>${u}</sup>`:'')}
 const fab=document.createElement('button');fab.id='fab';fab.textContent='＋';fab.setAttribute('aria-label','Buat baru');$('#main').appendChild(fab);
 fab.onclick=()=>sheet('<h3>Buat baru</h3>'+sr('👤','Cari pengguna','',"sub('kon')")+sr('👥','Grup baru','',"sub('grup')")+sr('🔳','Pindai / Kode QR','','qrOpen()')+sr('📣','Daftar siaran','','blPage()')+sr('🌐','Komunitas & saluran','','sw(2)')+sr('📁','Folder baru','','foNew()'));
 window.tap11=l=>{const b=$(`#p0 .top [aria-label="${l}"]`)||[...document.querySelectorAll('#p0 .top .ib:not(.n11)')].find(x=>x.textContent==l);b&&b.click()};
