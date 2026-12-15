@@ -1,14 +1,38 @@
 // NEXORA fitur48 — Beranda, Explore, profil premium, Vault, Living Messages, Together, Theme Studio, AI
 (()=>{
 const q=s=>document.querySelector(s),X=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const card=(i,t,d,f)=>`<button class="c48" onclick="${f}"><i>${i}</i><b>${t}</b><small>${d}</small></button>`;
+const P={
+'🤖':'M5 9h14v10H5zM12 9V5M9 14h.01M15 14h.01M2 13v3M22 13v3',
+'🗄️':'M4 7h16v13H4zM9 7V4h6v3M12 12v3',
+'✨':'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4M17 19h4',
+'🎬':'M4 5h16v14H4zM10 9l5 3-5 3z',
+'🔎':'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5',
+'🎨':'M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3c5 0 2-12-6-12M7.5 11h.01M10 7.5h.01M15 7.5h.01',
+'👥':'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M3 20c0-8 12-8 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14c2 1 3 3 3 6',
+'📢':'M4 10v4h3l9 5V5l-9 5zM19 9v6M8 14l1 6h3',
+'🎮':'M7 7h10c5 0 6 12 2 11l-3-3H8l-3 3C1 19 2 7 7 7M8 9v4M6 11h4M16 11h.01',
+'⭕':'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8',
+'📞':'M5 4h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c-10 2-18-6-16-16',
+'🖼️':'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01',
+'📚':'M6 3h12v18l-6-4-6 4z',
+'🏅':'M12 3a6 6 0 1 0 0 12a6 6 0 0 0 0-12M9 14l-2 7 5-3 5 3-2-7',
+'❓':'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M9 9c0-4 7-3 5 1l-2 2v2M12 17h.01',
+'⚙️':'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3'};
+const ico=(d,c='')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const card=(i,t,d,f)=>`<button class="c48" onclick="${f}"><i>${P[i]?ico(P[i]):i}</i><b>${t}</b><small>${d}</small></button>`;
 const grid=a=>`<div class="g48">${a.map(x=>card(...x)).join('')}</div>`;
 const F=[['🤖','NEXORA AI','Asisten pintar','ai48()'],['🗄️','Vault','Catatan terenkripsi','vault48()'],['✨','Living Messages','Pesan beranimasi','live48()'],['🎬','Together','Nonton bareng','tg48()'],['🔎','Smart Search','Cari semua chat','gsOpen()'],['🎨','Theme Studio','Tema buatanmu','studio48()']];
 
+// Trending: urut dari data komunitas yang benar-benar ada
+let KM=[];
+const tren=()=>{const L=KM.slice().sort((a,b)=>(b.baru||0)-(a.baru||0)||((b.mem||[]).length-(a.mem||[]).length)).slice(0,3);
+ return L.length?L.map((c,i)=>`<button class="tr48" onclick="${c.open}">${av(c.n,46)}<span><b>${X(c.n)}</b><small>${c.mem?c.mem.length+(c.sal?' pengikut':' anggota'):X(c.info||'Komunitas')}</small></span><em>${c.join?'Buka':'Lihat'}</em></button>`).join(''):'<p class="mu" style="padding:0 16px">Belum ada komunitas.</p>'};
+const kom0=window.NXKOM;if(kom0)window.NXKOM=(items,buat)=>{KM=items;kom0(items,buat);const t=q('#tr48');if(t)t.innerHTML=tren()};
 // Explore
 window.exp48=()=>`<div class="top"><h3 style="flex:1">Eksplore</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button></div><div class="body">
-<div class="ban48"><div><b>NEXORA AI</b><small>Asisten cerdas, siap membantu</small><button onclick="ai48()">Mulai</button></div><span>🤖</span></div>
+<div class="ban48"><div><b>NEXORA AI</b><small>Asisten cerdas, siap membantu</small><button onclick="ai48()">Mulai</button></div><svg class="bot48" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 20V8" stroke="#8ff" stroke-width="4"/><circle cx="50" cy="8" r="5" fill="#5ff"/><rect x="18" y="20" width="64" height="48" rx="22" fill="#e8fbff"/><rect x="27" y="31" width="46" height="26" rx="13" fill="#052b3a"/><circle cx="40" cy="44" r="5" fill="#4ff5e8"/><circle cx="60" cy="44" r="5" fill="#4ff5e8"/><path d="M30 72h40l-6 24H36z" fill="#bfeaf5"/><circle cx="50" cy="82" r="6" fill="#19c6d1"/></svg></div>
 <h4>Untuk kamu</h4>${grid([['👥','Komunitas','Teman baru','sw(2)'],['📢','Channel','Info terkini','sw(2)'],['🎮','Mini Game','Di dalam chat','game48()'],['⭕','Status','Cerita 24 jam','sw(4)'],['📞','Panggilan','Riwayat telepon','sw(1)'],['🖼️','Feed','Foto teman','fdOpen()']])}
+<h4>Trending</h4><div id="tr48">${tren()}</div>
 <h4>Fitur unggulan</h4>${grid(F)}</div>`;
 window.game48=()=>{sw(0);T('Buka obrolan, lalu pilih Game di menu lampiran')};
 
@@ -69,7 +93,7 @@ function pasang(){
  if(src&&cl){let r=q('#st48');if(!r){r=document.createElement('div');r.id='st48';r.dataset.noswipe=1;const w=cl.parentElement;w.before(r)}
   if(r.dataset.h!=src.innerHTML){r.dataset.h=src.innerHTML;const c=src.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[onclick]').forEach(e=>e.removeAttribute('onclick'));c.onclick=e=>{let n=e.target;while(n.parentElement!==c&&n!==c)n=n.parentElement;const o=src.children[[...c.children].indexOf(n)];o&&(o.querySelector('button')||o).click()};r.replaceChildren(c)}}
  const pro=q('#pro32');
- if(pro&&!pro.querySelector('.x48'))(pro.querySelector('.p32act')||pro.lastElementChild).insertAdjacentHTML('afterend',`<div class="x48"><button class="pr48" onclick="prem48()">👑 <b>NEXORA Premium</b><small>Lihat fitur unggulan</small></button>${grid([['📚','Koleksi','Berbintang',"sub('fav')"],['🏅','Badge','Pencapaian','badge48()'],['🎨','Tema','Tampilan','studio48()'],['🗄️','Vault','Rahasia','vault48()'],['❓','Bantuan','FAQ','help48()'],['⚙️','Pengaturan','Akun','nxSet()']])}</div>`);
+ if(pro&&!pro.querySelector('.x48'))(pro.querySelector('.p32act')||pro.lastElementChild).insertAdjacentHTML('afterend',`<div class="x48"><button class="pr48" onclick="prem48()">${ico('M3 7l5 4 4-7 4 7 5-4-2 12H5z','crown48')}<span><b>NEXORA Premium</b><small>Gratis · semua fitur terbuka</small></span><em>›</em></button>${grid([['📚','Koleksi','Berbintang',"sub('fav')"],['🏅','Badge','Pencapaian','badge48()'],['🎨','Tema','Tampilan','studio48()'],['🗄️','Vault','Rahasia','vault48()'],['❓','Bantuan','FAQ','help48()'],['⚙️','Pengaturan','Akun','nxSet()']])}</div>`);
  const b=q('#p3 .body');
  if(b&&!pro?.offsetParent&&q('#p3 .card')&&!b.querySelector('.f48'))b.insertAdjacentHTML('beforeend',`<button class="row f48" onclick="prem48()"><span class="ico">👑</span><span class="m"><b>Fitur Premium</b></span></button><button class="row f48" onclick="help48()"><span class="ico">ℹ️</span><span class="m"><b>Bantuan & Tentang NEXORA</b></span></button>`);
  hidup();
