@@ -32,6 +32,17 @@ public class NxActionReceiver extends BroadcastReceiver {
             NxMessagingService.clear(c, id);
             return;
         }
+        if ("nx.mute".equals(act)) {
+            NxMessagingService.mute(c, from, 8L * 3600 * 1000);
+            nm.cancel(id);
+            NxMessagingService.clear(c, id);
+            try {
+                android.widget.Toast.makeText(c, from + " disenyapkan 8 jam", android.widget.Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                // abaikan
+            }
+            return;
+        }
         String t = "";
         final boolean reply = "nx.reply".equals(act);
         final boolean decline = "nx.decline".equals(act);
