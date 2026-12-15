@@ -114,7 +114,7 @@ async function streamOf(b, id, t, a, br) {
   return '';
 }
 
-// Nexora: info lagu + alamat audio dalam satu panggilan (dipakai Musik Story)
+// ChatHub: info lagu + alamat audio dalam satu panggilan (dipakai Musik Story)
 async function infoOf(b, id, br) {
   const e = encodeURIComponent;
   const tries = [b + '/song/get/?id=' + e(id), b + '/api/songs/' + e(id), b + '/songs/' + e(id)];
