@@ -1,4 +1,4 @@
-/* ChatHub fitur47: tema "Aqua Dream" mengikuti mockup (teal laut, kaca, tombol menu mengambang) */
+/* Nexora fitur47: tema "Aqua Dream" mengikuti mockup (teal laut, kaca, tombol menu mengambang) */
 html:root,html:root[data-amoled][data-theme=dark]{--bg:#031620;--bg2:#052230;--card:#0b2f3d;--in:#0d3646;--tx:#e8fbfd;--mu:#7fb3bf;--bd:#5ee9e72b;--ac:#12b5c2;--on:#fff;--gl:#082a38cc;--hi:#7ff6f020;--glow:#12b5c240;--sh:0 10px 30px #00080cb0;color-scheme:dark}
 html:root[data-theme=light]{--bg:#f3fcfd;--bg2:#e6f6f8;--card:#dff2f5;--in:#d3ecf0;--tx:#062a33;--mu:#4a7f8b;--bd:#06303a1a;--ac:#0a8f9b;--on:#fff;--gl:#ffffffd9;--hi:#fff;--glow:#0a8f9b2e;--sh:0 8px 24px #06303a1a;color-scheme:light}
 html body{background:var(--bg2)}
@@ -37,7 +37,7 @@ html #app .nav button.on svg{filter:drop-shadow(0 0 6px var(--ac))}
 html #app #fab{right:18px;bottom:104px;width:60px;height:60px;padding:0;border-radius:50%;color:#fff;background:radial-gradient(circle at 35% 25%,#6ff3ea,var(--ac) 55%,#0b6f94);border:2px solid #ffffff40;box-shadow:0 10px 28px var(--glow),0 4px 14px #0006,inset 0 1px 0 #fff8}
 html #app #fab svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
 
-/* logo N, kata ChatHub, pemandangan gunung & danau */
+/* logo N, kata Nexora, pemandangan gunung & danau */
 html #app .logo{background:linear-gradient(155deg,#0b4f66,#031a24 75%);border:1px solid #7ff6f055;box-shadow:inset 0 1px 0 #7ff6f055,0 14px 44px var(--glow)}
 html #app .logo svg{stroke:url(#nx47);stroke-width:8;fill:none}
 html #app #splash h1,html #app #onb h1,html #app #login h1{font-family:Montserrat,"Plus Jakarta Sans",sans-serif;font-weight:500;letter-spacing:.34em;text-indent:.34em}
