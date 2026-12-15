@@ -60,7 +60,7 @@ async function send(req, res, b) {
   const code = String(crypto.randomInt(100000, 1000000));
   const exp = Date.now() + TTL_MS;
   const sig = sign(subj(phone, mode), exp, code);
-  const er = await sendOtpMessage(phone, `Kode verifikasi Nexora untuk ${LABEL[mode]}: ${code}\nBerlaku 10 menit. Jangan bagikan ke siapa pun.`);
+  const er = await sendOtpMessage(phone, `Kode verifikasi ChatHub untuk ${LABEL[mode]}: ${code}\nBerlaku 10 menit. Jangan bagikan ke siapa pun.`);
   if (er) return res.status(500).json({ error: er });
   res.status(200).json({ ok: true, exp, now: Date.now(), sig });
 }
