@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0",
+    "@supabase/supabase-js": "2.45.4",
     "nodemailer": "^6.9.16"
   },
-  "description": "ChatHub - Connect Beyond Limits",
+  "description": "Nexora - Connect Beyond Limits",
   "scripts": {
     "check": "for f in *.js api/*.js; do node --check \"$f\" || exit 1; done",
-    "build": "node build.js"
+    "build": "node vendor.js && node build.js",
+    "vendor": "node vendor.js"
   },
   "engines": {
     "node": ">=18"
