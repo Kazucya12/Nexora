@@ -71,6 +71,15 @@ public class NxMessagingService extends MessagingService {
         return false;
     }
 
+    /** Senyapkan: simpan sampai kapan chat/grup ini tidak boleh memunculkan notifikasi (dibagi dengan NxBridge.notify). */
+    static boolean muted(Context c, String key) {
+        return c.getSharedPreferences("nx_mute", Context.MODE_PRIVATE).getLong("m:" + key, 0) > System.currentTimeMillis();
+    }
+
+    static void mute(Context c, String key, long ms) {
+        c.getSharedPreferences("nx_mute", Context.MODE_PRIVATE).edit().putLong("m:" + key, System.currentTimeMillis() + ms).apply();
+    }
+
     static String nz(String s) {
         return s == null ? "" : s;
     }
@@ -173,7 +182,7 @@ public class NxMessagingService extends MessagingService {
                     .setGroup(GROUP)
                     .setGroupSummary(true)
                     .setAutoCancel(true)
-                    .setColor(0xFF4F6BFF);
+                    .setColor(0xFF12B5C2);
             Intent open = launch(c);
             if (open != null) sb.setContentIntent(PendingIntent.getActivity(c, SUMMARY_ID, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
             nm.notify(SUMMARY_ID, sb.build());
@@ -205,7 +214,7 @@ public class NxMessagingService extends MessagingService {
                 .setAutoCancel(false)
                 .setContentIntent(full)
                 .setFullScreenIntent(full, true)
-                .setColor(0xFF4F6BFF);
+                .setColor(0xFF12B5C2);
         if (Build.VERSION.SDK_INT >= 26) {
             b.setTimeoutAfter(45000);
         } else {
@@ -232,6 +241,7 @@ public class NxMessagingService extends MessagingService {
         String from = nz(d.get("from")), body = nz(d.get("body")), rt = nz(d.get("rt")), api = nz(d.get("api"));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         channels(nm);
+        if (notice == null && muted(c, from)) return; // disenyapkan
         int id = ((story ? "s:" : group ? "g:" : "c:") + from).hashCode() & 0x7fffffff;
         id = (id % 900000) + 1000;
         // notifikasi lokal (NxBridge.notify) untuk chat yang sama diganti versi ini, supaya tidak dobel
@@ -249,7 +259,7 @@ public class NxMessagingService extends MessagingService {
                 .setAutoCancel(true)
                 .setShowWhen(true)
                 .setWhen(System.currentTimeMillis())
-                .setColor(0xFF4F6BFF);
+                .setColor(0xFF12B5C2);
         if (Build.VERSION.SDK_INT < 26) {
             b.setPriority(Notification.PRIORITY_HIGH);
             b.setDefaults(Notification.DEFAULT_ALL);
@@ -280,6 +290,12 @@ public class NxMessagingService extends MessagingService {
             Notification.Action read = new Notification.Action.Builder(R.drawable.ic_stat_nx, "Tandai Sudah Dibaca", dp).build();
             b.addAction(reply);
             b.addAction(read);
+        }
+        if (!story) {
+            Intent mu = new Intent(c, NxActionReceiver.class).setAction("nx.mute");
+            mu.putExtra("id", id).putExtra("from", from);
+            PendingIntent mp = PendingIntent.getBroadcast(c, id + 2, mu, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
+            b.addAction(new Notification.Action.Builder(R.drawable.ic_stat_nx, "Senyapkan", mp).build());
         }
         nm.notify(id, b.build());
         summary(c, nm);
