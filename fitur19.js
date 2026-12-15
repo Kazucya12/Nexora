@@ -20,6 +20,9 @@ const bg0=window.buatGrup;window.buatGrup=async()=>{
  const r=await SB().from('group_members').insert(rows);if(r.error)return T('Anggota gagal ditambah: '+r.error.message);
  c.gid=data.id;c.g=on;save();T('Grup online dibuat')};
 
+// grup yang sudah ditinggalkan: jangan ditambahkan lagi oleh pull() meski server masih mengembalikannya
+const LFK=()=>'nx-gleft-'+uid,lfl=()=>{try{return JSON.parse(localStorage.getItem(LFK()))||[]}catch(e){return[]}};
+window.nxLeft={has:id=>lfl().includes(id),add:id=>{try{localStorage.setItem(LFK(),JSON.stringify([...new Set([...lfl(),id])].slice(-300)))}catch(e){}},del:id=>{try{localStorage.setItem(LFK(),JSON.stringify(lfl().filter(x=>x!=id)))}catch(e){}}};
 // antrean suara/tutup polling grup (dikirim sebagai pesan 'text' bermeta)
 const EK=()=>'nx-gev-'+uid,evq=()=>{try{return JSON.parse(localStorage.getItem(EK()))||[]}catch(e){return[]}},evs=a=>{try{localStorage.setItem(EK(),JSON.stringify(a.slice(-200)))}catch(e){}};
 async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending=1;
@@ -39,8 +42,8 @@ async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending
 
 async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;const who=uid;
  try{const{data:G,error:ge}=await sb.from('groups').select('id,name');if(ge){warn('gagal baca daftar grup — '+ge.message);return}if(!G||who!=uid)return;
-  for(const g of G)if(!C.some(c=>c.gid==g.id)){let n=bersih(g.name)||'Grup';if(C.some(c=>c.n==n))n+=' '+g.id.slice(0,4);C.unshift({n,gid:g.id,g:[],m:'Kamu ditambahkan ke grup',t:now()});M[n]=M[n]||[]}
-  const gids=G.map(g=>g.id);if(!gids.length){save();list();return}
+  for(const g of G)if(!C.some(c=>c.gid==g.id)&&!nxLeft.has(g.id)){let n=bersih(g.name)||'Grup';if(C.some(c=>c.n==n))n+=' '+g.id.slice(0,4);C.unshift({n,gid:g.id,g:[],m:'Kamu ditambahkan ke grup',t:now()});M[n]=M[n]||[]}
+  const gids=G.filter(g=>!nxLeft.has(g.id)).map(g=>g.id);if(!gids.length){save();list();return}
   const{data:R,error:re}=await sb.from('group_messages').select('*').in('group_id',gids).gt('id',last()).order('id').limit(100);if(re){warn('gagal baca pesan grup — '+re.message);return}if(!R||!R.length||who!=uid)return;
   const{data:P}=await sb.from('profiles').select('id,username').in('id',[...new Set(R.map(r=>r.sender))]);
   for(const r of R){try{if(r.sender==me.id)continue;const c=C.find(x=>x.gid==r.group_id);if(!c)continue;
