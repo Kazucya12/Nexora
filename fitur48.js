@@ -34,7 +34,10 @@ window.exp48=()=>`<div class="top"><h3 style="flex:1">Eksplore</h3><button class
 <h4>Untuk kamu</h4>${grid([['👥','Komunitas','Teman baru','sw(2)'],['📢','Channel','Info terkini','sw(2)'],['🎮','Mini Game','Di dalam chat','game48()'],['⭕','Status','Cerita 24 jam','sw(4)'],['📞','Panggilan','Riwayat telepon','sw(1)'],['🖼️','Feed','Foto teman','fdOpen()']])}
 <h4>Trending</h4><div id="tr48">${tren()}</div>
 <h4>Fitur unggulan</h4>${grid(F)}</div>`;
-window.game48=()=>{sw(0);T('Buka obrolan, lalu pilih Game di menu lampiran')};
+let GL=[];
+window.game48=()=>{GL=Object.keys((window.NXO&&NXO.ids&&NXO.ids())||{});if(!GL.length)return T('Tambah teman dengan akun dulu untuk main bareng');
+ sheet('<h3>🎮 Main dengan siapa?</h3>'+GL.map((n,i)=>sr('🎮',X(n),'Tic-Tac-Toe, Suit, Jujur atau Berani',`gp48(${i})`)).join(''))};
+window.gp48=i=>{sheetX();sw(0);openChat(GL[i]);setTimeout(gameSheet,350)};
 
 // Vault: AES-GCM, kunci dari sandi (PBKDF2), hanya di perangkat ini
 let vk=null,vn=[];
@@ -48,9 +51,11 @@ window.vopen48=async()=>{const p=q('#vp').value;if(p.length<6)return T('Minimal 
  const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
  vk=await crypto.subtle.deriveKey({name:'PBKDF2',salt:un(vs),iterations:210000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
  try{vn=o?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(o.i)},vk,un(o.d)))):[];if(!o)await vsave(vs);vdraw()}catch(e){vk=null;T('Sandi salah')}};
-const vdraw=()=>hal2('Vault',`<div class="p48"><textarea class="fld" id="vt" rows="3" placeholder="Catatan rahasia…"></textarea><button class="btn" onclick="vadd48()">Simpan</button>${vn.map((t,i)=>`<div class="note48"><span>${X(t)}</span><button aria-label="Hapus" onclick="vdel48(${i})">✕</button></div>`).join('')}</div>`);
+const vdraw=()=>hal2('Vault',`<div class="p48"><textarea class="fld" id="vt" rows="3" placeholder="Catatan rahasia…"></textarea><button class="btn" onclick="vadd48()">Simpan</button><label class="btn g">Tambah foto / file (maks 1 MB)<input type="file" hidden onchange="vfile48(this)"></label>${vn.map((t,i)=>`<div class="note48">${t.d?`<a href="${X(t.d)}" download="${X(t.n)}">${/^data:image\//.test(t.d)?`<img class="vi48" src="${X(t.d)}" alt="">`:'📄 '}${X(t.n)}</a>`:`<span>${X(t)}</span>`}<button aria-label="Hapus" onclick="vdel48(${i})">✕</button></div>`).join('')}</div>`);
 window.vadd48=async()=>{const t=q('#vt').value.trim();if(!t||!vk)return;vn.unshift(t);await vsave(vs);vdraw()};
 window.vdel48=async i=>{vn.splice(i,1);await vsave(vs);vdraw()};
+
+window.vfile48=el=>{const f=el.files[0];if(!f||!vk)return;if(f.size>1e6)return T('Maksimal 1 MB');const r=new FileReader();r.onload=async()=>{vn.unshift({n:f.name,d:r.result});try{await vsave(vs)}catch(e){vn.shift();T('Penyimpanan perangkat penuh')}vdraw()};r.readAsDataURL(f)};
 
 // Living Messages
 const on=()=>localStorage.getItem('nexora_live')!='0';
@@ -63,13 +68,17 @@ function hidup(){const a=document.querySelectorAll('#chat.on #ms .b'),b=a[a.leng
 // Together: putar video bersama lewat Supabase Realtime
 let ch=null,diam=0;
 window.tg48=()=>{if(!(window.NXO&&NXO.sb&&NXO.sb()&&NXO.mine()))return T('Masuk dengan akun dulu');
- hal2('Together',`<div class="p48"><p class="mu">Pakai kode ruang yang sama dengan temanmu.</p><input class="fld" id="tc" placeholder="Kode ruang"><button class="btn" onclick="tgj48()">Gabung ruang</button><input class="fld" id="tu" placeholder="Tautan video .mp4 (https)"><button class="btn g" onclick="tgl48()">Putar untuk semua</button><video id="tv" controls playsinline></video></div>`)};
+ hal2('Together',`<div class="p48"><p class="mu">Pakai kode ruang yang sama dengan temanmu.</p><input class="fld" id="tc" placeholder="Kode ruang"><button class="btn" onclick="tgj48()">Gabung ruang</button><input class="fld" id="tu" placeholder="Tautan YouTube, .mp4 atau .mp3"><button class="btn g" onclick="tgl48()">Putar untuk semua</button><video id="tv" controls playsinline></video><div id="yt"></div></div>`)};
 const load=u=>{const v=q('#tv');if(v&&/^https:\/\//.test(u)&&v.src!=u)v.src=u};
 const kirim=(t,d)=>ch&&ch.send({type:'broadcast',event:t,payload:d});
 window.tgj48=()=>{const c=q('#tc').value.trim();if(c.length<4)return T('Kode minimal 4 karakter');const sb=NXO.sb();if(ch)sb.removeChannel(ch);
- ch=sb.channel('together-'+c).on('broadcast',{event:'v'},({payload:p})=>{const v=q('#tv');if(!v)return;load(p.u);diam=Date.now()+800;if(Math.abs(v.currentTime-p.t)>1)v.currentTime=p.t;p.p?v.pause():v.play().catch(()=>T('Ketuk putar pada video'))}).subscribe(s=>s=='SUBSCRIBED'&&T('Terhubung ke ruang'));
+ ch=sb.channel('together-'+c).on('broadcast',{event:'v'},({payload:p})=>{const v=q('#tv');if(!v)return;load(p.u);diam=Date.now()+800;if(Math.abs(v.currentTime-p.t)>1)v.currentTime=p.t;p.p?v.pause():v.play().catch(()=>T('Ketuk putar pada video'))}).on('broadcast',{event:'y'},({payload:p})=>{if(!/^[\w-]{11}$/.test(p.id))return;ytLoad(p.id);if(p.f=='playVideo'||p.f=='pauseVideo')cmd(p.f)}).subscribe(s=>s=='SUBSCRIBED'&&T('Terhubung ke ruang'));
  const v=q('#tv');['play','pause','seeked'].forEach(e=>v.addEventListener(e,()=>{if(Date.now()>diam)kirim('v',{u:v.src,t:v.currentTime,p:v.paused})}))};
-window.tgl48=()=>{const u=q('#tu').value.trim();if(!ch)return T('Gabung ruang dulu');if(!/^https:\/\//.test(u))return T('Tautan harus https');load(u);kirim('v',{u,t:0,p:true})};
+const YT=u=>(u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/))([\w-]{11})/)||[])[1];
+const cmd=f=>{const w=q('#yt iframe');w&&w.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'https://www.youtube.com')};
+const ytLoad=id=>{const b=q('#yt');if(!b||b.dataset.id==id)return;b.dataset.id=id;q('#tv').style.display='none';b.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1" allow="autoplay;encrypted-media;fullscreen" title="YouTube"></iframe><div class="yc48"><button class="btn" onclick="yc48('playVideo')">▶ Putar bareng</button><button class="btn g" onclick="yc48('pauseVideo')">❚❚ Jeda bareng</button></div>`};
+window.yc48=f=>{cmd(f);kirim('y',{id:q('#yt').dataset.id,f})};
+window.tgl48=()=>{const u=q('#tu').value.trim();if(!ch)return T('Gabung ruang dulu');const y=YT(u);if(y){ytLoad(y);return kirim('y',{id:y})}if(!/^https:\/\//.test(u))return T('Tautan harus https');load(u);kirim('v',{u,t:0,p:true})};
 
 // Theme Studio
 window.studio48=()=>hal2('Theme Studio',`<div class="p48"><label>Warna aksen <input type="color" value="#12b5c2" onchange="tema({ac:this.value})"></label><label>Latar chat dari foto <input type="file" accept="image/*" onchange="wp48(this)"></label><button class="btn g" onclick="tema({ac:'',wp:''});document.documentElement.style.removeProperty('--ac')">Kembalikan bawaan</button></div>`);
@@ -85,6 +94,16 @@ window.prem48=()=>hal2('NEXORA Premium',`<div class="p48"><p class="mu">Semua fi
 window.help48=()=>hal2('Bantuan & Tentang','<div class="p48">'+[['Bagaimana menambah teman?','Buka tombol menu, lalu Cari pengguna dan ketik username.'],['Apakah chat terenkripsi?','Chat 1-lawan-1 online terenkripsi. Grup, lokasi, dan reaksi belum.'],['Lupa sandi Vault?','Isi Vault tidak bisa dipulihkan.'],['Tentang NEXORA','Connect More, Beyond Limits.']].map(x=>`<details><summary>${x[0]}</summary><p class="mu">${x[1]}</p></details>`).join('')+'</div>');
 const sub0=window.sub;window.sub=k=>k=='bnt'?help48():sub0(k);
 
+let FW={in:0,out:new Set(),t:0};
+const sbf=()=>window.NXO&&NXO.sb&&NXO.mine&&NXO.mine()&&NXO.sb();
+async function muat(paksa){const sb=sbf();if(!sb||(!paksa&&Date.now()-FW.t<30000))return;FW.t=Date.now();const id=NXO.mine().id;
+ const[a,b]=await Promise.all([sb.from('follows').select('follower',{count:'exact',head:true}).eq('following',id),sb.from('follows').select('following').eq('follower',id)]);
+ if(a.error||b.error){FW.no=1;return}FW.no=0;FW.in=a.count||0;FW.out=new Set(b.data.map(x=>x.following));angka()}
+function angka(){const s=q('#pro32 .p32stat');if(!s||!sbf())return;let a=s.querySelector('.fw48');if(!a){s.insertAdjacentHTML('beforeend','<button class="fw48" onclick="fw48()"><b></b>pengikut</button><button class="fw48" onclick="fw48()"><b></b>mengikuti</button>');const t=s.querySelector('[data-x=teman]'),r=s.querySelector('[data-x=sorot]');t&&(t.style.display='none');r&&(r.style.display='none')}
+ const b=s.querySelectorAll('.fw48 b');[FW.in,FW.out.size].forEach((v,i)=>{if(b[i].textContent!=String(v))b[i].textContent=v})}
+window.fw48=async()=>{if(!sbf())return;await muat(true);if(FW.no)return T('Jalankan supabase-follows.sql dulu');const ids=NXO.ids()||{};GL=Object.keys(ids);
+ sheet('<h3>Ikuti teman</h3>'+(GL.map((n,i)=>sr(FW.out.has(ids[n])?'✓':'+',X(n),FW.out.has(ids[n])?'Mengikuti · ketuk untuk berhenti':'Ketuk untuk mengikuti',`ft48(${i})`)).join('')||'<p class="mu">Belum ada teman.</p>'))};
+window.ft48=async i=>{const sb=sbf(),id=(NXO.ids()||{})[GL[i]];if(!sb||!id)return;const r=FW.out.has(id)?await sb.from('follows').delete().eq('follower',NXO.mine().id).eq('following',id):await sb.from('follows').insert({following:id});if(r.error)return T('Gagal, coba lagi');sheetX();fw48()};
 // sisipkan ke Beranda, profil, pengaturan (aman dipanggil berulang)
 function pasang(){
  const top=q('#p0 .top');
@@ -96,7 +115,7 @@ function pasang(){
  if(pro&&!pro.querySelector('.x48'))(pro.querySelector('.p32act')||pro.lastElementChild).insertAdjacentHTML('afterend',`<div class="x48"><button class="pr48" onclick="prem48()">${ico('M3 7l5 4 4-7 4 7 5-4-2 12H5z','crown48')}<span><b>NEXORA Premium</b><small>Gratis · semua fitur terbuka</small></span><em>›</em></button>${grid([['📚','Koleksi','Berbintang',"sub('fav')"],['🏅','Badge','Pencapaian','badge48()'],['🎨','Tema','Tampilan','studio48()'],['🗄️','Vault','Rahasia','vault48()'],['❓','Bantuan','FAQ','help48()'],['⚙️','Pengaturan','Akun','nxSet()']])}</div>`);
  const b=q('#p3 .body');
  if(b&&!pro?.offsetParent&&q('#p3 .card')&&!b.querySelector('.f48'))b.insertAdjacentHTML('beforeend',`<button class="row f48" onclick="prem48()"><span class="ico">👑</span><span class="m"><b>Fitur Premium</b></span></button><button class="row f48" onclick="help48()"><span class="ico">ℹ️</span><span class="m"><b>Bantuan & Tentang NEXORA</b></span></button>`);
- hidup();
+ hidup();angka();if(tab==3)muat();
 }
 window.badge48=()=>{const n=Object.values(M).flat().filter(m=>m&&m.me).length;hal2('Badge','<div class="p48">'+[['🌱 Sapaan pertama',1],['💬 Aktif mengobrol',50],['🏆 Legenda chat',500]].map(x=>`<div class="note48"><span>${x[0]}</span><b>${Math.min(n,x[1])}/${x[1]}</b></div>`).join('')+'</div>')};
 
@@ -107,5 +126,8 @@ let raf=0;new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimati
 const lg=q('#login');
 lg.insertAdjacentHTML('beforeend',`<div id="gate48"><div class="logo"><b>N</b></div><h1>NEXORA</h1><p class="mu">Connect More, Beyond Limits</p><button class="btn" data-m="in">Masuk</button><button class="btn g" data-m="up">Daftar</button></div>`);
 q('#gate48').onclick=e=>{const m=e.target.dataset.m;if(m){mode(m);q('#gate48').hidden=true}};
+// layar sambutan sekali saja
+if(!localStorage.getItem('nexora_hero')){lg.insertAdjacentHTML('beforeend',`<div id="hero48"><h1>NEXORA</h1><h2>Connect More,<br>Beyond Limits</h2><div class="logo"><b>N</b></div><svg class="pl48" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="pl48" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#19b8cc"/><stop offset=".25" stop-color="#075069"/><stop offset="1" stop-color="#02121c"/></radialGradient></defs><circle cx="200" cy="360" r="300" fill="url(#pl48)" stroke="#6ff6ff" stroke-width="2"/></svg><button class="btn">Gabung Sekarang →</button></div>`);
+ q('#hero48 button').onclick=()=>{localStorage.setItem('nexora_hero','1');q('#hero48').remove()}}
 if(q('#main').classList.contains('on'))render();
 })();
