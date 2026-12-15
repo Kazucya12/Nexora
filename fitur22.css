@@ -1,4 +1,4 @@
-/* ChatHub fitur22 — gaya iOS + Liquid Glass, terang & gelap */
+/* NEXORA fitur22 — gaya iOS + Liquid Glass, terang & gelap */
 :root{--bg:#050914;--bg2:#0a1122;--card:#121b30;--tx:#eef2fa;--mu:#98a6c4;--bd:#ffffff17;--in:#141e35;--ac:#1a9ad6;--gl:#16213ab3;--hi:#ffffff24;--sh:0 10px 30px #0008;--glow:#1a9ad655}
 :root[data-theme=light]{--bg:#fff;--bg2:#f2f3f7;--card:#f2f3f7;--tx:#0d1526;--mu:#6a7285;--bd:#0d152614;--in:#eef0f5;--gl:#ffffffb8;--hi:#fff;--sh:0 8px 28px #1b2a5522;--glow:#1a9ad633}
 body{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.01em;background:var(--bg2)}
