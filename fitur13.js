@@ -40,7 +40,7 @@ const wire=()=>{box.querySelectorAll('.eye13').forEach(e=>e.onclick=()=>{const i
 
 // ---------- Masuk ----------
 function login(){stop();pend=null;slide(-1);
- box.innerHTML=tabs('login')+`<h2>Masuk ke ChatHub</h2><p class="mu">Masuk dengan username, email, atau nomor HP.</p>
+ box.innerHTML=tabs('login')+`<h2>Masuk ke NEXORA</h2><p class="mu">Masuk dengan username, email, atau nomor HP.</p>
 ${fld('i13','Username, email, atau No. HP','user','placeholder="nama_kamu / email / 08xxxxxxxxxx" autocapitalize="none" autocomplete="username"')}
 ${pw('p13','Password','Masukkan password','current-password')}
 <button type="button" class="link13" id="f13">Lupa password?</button>
@@ -59,7 +59,7 @@ async function doLogin(){const id=val('i13').toLowerCase(),pass=$('#p13').value,
 
 // ---------- Daftar ----------
 function register(){stop();pend=null;slide(1);
- box.innerHTML=tabs('register')+`<h2>Buat akun ChatHub</h2><p class="mu">Kode verifikasi dikirim ke email, atau lewat WhatsApp bila memakai nomor HP.</p>
+ box.innerHTML=tabs('register')+`<h2>Buat akun NEXORA</h2><p class="mu">Kode verifikasi dikirim ke email, atau lewat WhatsApp bila memakai nomor HP.</p>
 ${fld('m13','Email atau No. HP','mail','type="text" placeholder="kamu@email.com atau 08xxxxxxxxxx" autocomplete="username" autocapitalize="none"')}
 ${fld('u13','Username','user','placeholder="huruf kecil, angka, _" autocapitalize="none" maxlength="20" autocomplete="off"')}
 <p class="us13" id="us13"></p>
