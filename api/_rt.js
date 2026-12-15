@@ -1,23 +1,22 @@
-// Token balasan notifikasi: ditandatangani HMAC dengan PUSH_SECRET, berlaku 24 jam.
-// u = penerima pesan (yang membalas), t = pengirim asli (tujuan balasan).
-const crypto = require('crypto');
-const b64 = (x) => Buffer.from(x).toString('base64url');
-const mac = (p) => crypto.createHmac('sha256', String(process.env.PUSH_SECRET || '')).update(p).digest('base64url');
+// Token untuk tombol Balas / Tandai Sudah Dibaca di notifikasi lokal APK (aplikasi masih hidup di latar belakang).
+// Body JSON: { jwt, peer }  -> { ok, rt }. rt sama jenisnya dengan yang dikirim api/push.js (berlaku 24 jam).
+// Hanya diberikan bila peer memang pernah mengirim pesan ke pengguna ini (balas notifikasi, bukan kirim ke siapa saja).
+const { admin } = require('./_otp');
+const { sign } = require('./_rt');
 
-function sign(u, t, ttlMs) {
-  const p = b64(JSON.stringify({ u, t, e: Date.now() + (ttlMs || 864e5) }));
-  return p + '.' + mac(p);
-}
-function verify(tok) {
-  if (!process.env.PUSH_SECRET || typeof tok !== 'string' || tok.length > 600) return null;
-  const [p, s] = tok.split('.');
-  if (!p || !s) return null;
-  const a = Buffer.from(mac(p)), b = Buffer.from(s);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-  try {
-    const o = JSON.parse(Buffer.from(p, 'base64url').toString('utf8'));
-    if (!o || !o.u || !o.t || !(o.e > Date.now())) return null;
-    return o;
-  } catch (e) { return null; }
-}
-module.exports = { sign, verify };
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ ok: false });
+  if (!(await require('./_rl')(req, res, 'rtk', 60, 60))) return;
+  if (!process.env.PUSH_SECRET) return res.status(200).json({ ok: false, error: 'PUSH_SECRET belum diisi' });
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  const jwt = String(b.jwt || ''), peer = String(b.peer || '');
+  if (!jwt || !/^[0-9a-f-]{36}$/i.test(peer)) return res.status(400).json({ ok: false });
+  const db = admin();
+  const u = await db.auth.getUser(jwt);
+  if (u.error || !u.data || !u.data.user) return res.status(401).json({ ok: false });
+  const uid = u.data.user.id;
+  const m = await db.from('messages').select('id').eq('sender', peer).eq('recipient', uid).limit(1);
+  if (m.error || !m.data || !m.data.length) return res.status(403).json({ ok: false });
+  return res.status(200).json({ ok: true, rt: sign(uid, peer) });
+};
