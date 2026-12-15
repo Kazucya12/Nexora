@@ -52,7 +52,13 @@ const mini = (file, code, loader) => {
 };
 
 const cssOut = css.map(f => mini(f, read(f), 'css')).join('\n');
-const jsOut = js.map(f => mini(f, read(f), 'js').replace(/\s+$/, '')).join('\n;\n') + '\n';
+let jsOut = js.map(f => mini(f, read(f), 'js').replace(/\s+$/, '')).join('\n;\n') + '\n';
+// TURN untuk web: isi env var TURN_URL, TURN_USER, TURN_PASS di Vercel (APK memakai secret GitHub lewat build-apk.yml)
+if (!APK && process.env.TURN_URL && process.env.TURN_USER && process.env.TURN_PASS) {
+  const e = process.env;
+  jsOut += ';window.NX_ICE=[{urls:\'stun:stun.l.google.com:19302\'},{urls:' + JSON.stringify(e.TURN_URL) + ',username:' + JSON.stringify(e.TURN_USER) + ',credential:' + JSON.stringify(e.TURN_PASS) + '}];\n';
+  console.log('TURN: terpasang dari env var');
+}
 
 const hash = s => crypto.createHash('sha1').update(s).digest('hex').slice(0, 8);
 const cssName = 'nx.' + hash(cssOut) + '.css';
