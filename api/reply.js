@@ -37,13 +37,15 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
     if (b.act !== 'reply') return res.status(400).json({ ok: false });
-    const text = String(b.text || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, 1000);
+    const e2 = b.e2, str = (v, n) => typeof v === 'string' && v.length > 0 && v.length <= n;
+    const enc = e2 && e2.v === 1 && str(e2.iv, 24) && str(e2.ct, 12000) && e2.sp && e2.rp && /^[0-9a-f]{20}$/.test(String(b.cid));
+    const text = enc ? '🔒 Pesan terenkripsi' : String(b.text || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, 1000);
     if (!text) return res.status(400).json({ ok: false, error: 'kosong' });
     // hormati blokir (service role melewati RLS, jadi dicek manual)
     const bl = await db.from('blocks').select('blocker').or(`and(blocker.eq.${t.t},blocked.eq.${t.u}),and(blocker.eq.${t.u},blocked.eq.${t.t})`).limit(1);
     if (bl && bl.data && bl.data.length) return res.status(403).json({ ok: false, error: 'diblokir' });
-    const cid = crypto.randomBytes(10).toString('hex');
-    const { error } = await db.from('messages').insert({ sender: t.u, recipient: t.t, kind: 'text', body: text, client_id: cid });
+    const cid = enc ? String(b.cid) : crypto.randomBytes(10).toString('hex');
+    const { error } = await db.from('messages').insert({ sender: t.u, recipient: t.t, kind: 'text', body: text, client_id: cid, ...(enc ? { meta: { e2 } } : {}) });
     if (error) return res.status(500).json({ ok: false, error: 'gagal' });
     return res.status(200).json({ ok: true });
   } catch (e) {
