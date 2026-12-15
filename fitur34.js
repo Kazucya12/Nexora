@@ -37,11 +37,11 @@ function mk(x){
  const gc=G();if(gc.pcs[x])return gc.pcs[x];
  const pc=new RTCPeerConnection({iceServers:ICE()}),P=gc.pcs[x]={pc,pend:gc.ipend[x]||[],rs:new MediaStream(),dc:0,offered:0};delete gc.ipend[x];
  CL.s&&CL.s.getTracks().forEach(t=>pc.addTrack(t,CL.s));
- pc.ontrack=e=>{if(e.streams&&e.streams[0])P.rs=e.streams[0];else P.rs.addTrack(e.track);draw()};
+ pc.ontrack=e=>{e.track.onmute=e.track.onunmute=()=>draw();if(e.streams&&e.streams[0])P.rs=e.streams[0];else P.rs.addTrack(e.track);draw()};
  pc.onicecandidate=e=>{if(e.candidate)send(x,gc.id,'ice',null,{c:e.candidate.toJSON()})};
  pc.onconnectionstatechange=()=>{
   if(G()!==gc||gc.pcs[x]!==P)return;const s=pc.connectionState;clearTimeout(P.dc);
-  if(s=='connected'){gc.st[x]='live';goLive();draw()}
+  if(s=='connected'){gc.st[x]='live';if(gc.scr)put(P,x,gc.scr);goLive();draw()}
   else if(s=='failed')drop(x,'Koneksi dengan '+(gc.names[x]||'peserta')+' gagal. Jaringan mungkin butuh TURN')
   else if(s=='disconnected')P.dc=setTimeout(()=>{if(G()===gc&&gc.pcs[x]===P&&pc.connectionState!='connected')drop(x,(gc.names[x]||'peserta')+' terputus')},8000)};
  return P}
@@ -78,7 +78,7 @@ function draw(){
   else if(a){a.srcObject=null;a.remove()}
   if(!t)return;
   const sm=t.querySelector('small');if(sm)sm.textContent=LB[s]||'';
-  let v=t.querySelector('video.gv');const hv=CL.type=='video'&&P&&P.rs&&s!='left'&&P.rs.getVideoTracks().length>0;
+  let v=t.querySelector('video.gv');const hv=P&&P.rs&&s!='left'&&P.rs.getVideoTracks().some(k=>!k.muted);
   if(hv){if(!v){v=document.createElement('video');v.className='gv';v.autoplay=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');t.insertBefore(v,t.firstChild)}
    if(v.srcObject!==P.rs)v.srcObject=P.rs;v.play&&v.play().catch(()=>{});t.classList.add('hv')}
   else{v&&v.remove();t.classList.remove('hv')}})}
@@ -94,7 +94,7 @@ async function gcOut(o){
  if(!m||!SB())return T('Server belum tersambung. Coba lagi sebentar.');
  if(!ord.every(i=>UU.test(i||''))||new Set(ord).size!=ord.length||ord.includes(m.id))return sc1(o);
  const id=gid(),type=o.type=='video'?'video':'audio',names={};o.ps.forEach((p,i)=>names[ord[i]]=p);
- const gc={id,g:[m.id,...ord],ord,names,pcs:{},ipend:{},joined:{},st:{},joinedMe:1,type};
+ const gc={id,g:[m.id,...ord],ord,names,pcs:{},ipend:{},joined:{},ack:{},st:{},joinedMe:1,type};
  CL={title:o.title,ps:[...o.ps],type,dir:'out',t0:0,mute:0,cam:type=='video',spk:0,st:'out',s:null,j:[],gc};
  try{if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}catch(e){}
  ui();tone('out');
@@ -123,7 +123,7 @@ async function onInv(r,p){
  const sb=SB(),m=ME();if(!sb||!m)return;
  const g=Array.isArray(p.g)?[...new Set(p.g.map(String))]:[];
  if(g.length<3||g.length>MAX||!g.every(i=>UU.test(i))||!g.includes(m.id)||!g.includes(r.sender))return;
- if(CL){if(CL.gc&&CL.gc.id==r.call_id)return;return send(r.sender,r.call_id,'busy')}
+ if(CL){if(CL.gc&&CL.gc.id==r.call_id)return grow(r.sender,g);return send(r.sender,r.call_id,'busy')}
  const{data}=await sb.from('profiles').select('id,username').in('id',g),nz={};
  (data||[]).forEach(x=>{if(UN.test(x.username||''))nz[x.id]=x.username});
  const ord=g.filter(i=>i!=m.id);if(!ord.every(i=>nz[i]))return;
@@ -134,7 +134,7 @@ async function onInv(r,p){
  const type=r.call_type=='video'?'video':'audio',ps=ord.map(i=>'@'+nz[i]),names={};ord.forEach(i=>names[i]='@'+nz[i]);
  window.startCall({title:cleanT(p.t)||'Panggilan grup',ps,type,dir:'in'});
  if(!CL)return;
- CL.gc={id:r.call_id,g,ord,names,pcs:{},ipend:{},joined:{},st:{},inviter:r.sender,joinedMe:0,type};
+ CL.gc={id:r.call_id,g,ord,names,pcs:{},ipend:{},joined:{},ack:{},st:{},inviter:r.sender,joinedMe:0,type};
  try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}
  if(document.hidden&&window.Notification&&Notification.permission=='granted')try{new Notification('Panggilan grup '+(type=='video'?'video':'suara')+' masuk',{body:n+' dan '+(ps.length-1)+' lainnya',tag:'nxcall'})}catch(e){}}
 
@@ -157,7 +157,7 @@ window.gcSig=async r=>{
  const gc=G();if(!gc||gc.id!=r.call_id||gc.fin)return;
  const x=r.sender;if(x==m.id||!gc.g.includes(x))return;
  const nm=gc.names[x]||'Peserta';
- if(r.kind=='accept'){gc.joined[x]=1;gc.st[x]='conn';if(gc.joinedMe)join(x);else draw();return}
+ if(r.kind=='accept'){if(gc.joinedMe&&!gc.ack[x]){gc.ack[x]=1;send(x,gc.id,'accept',CL.type)}gc.joined[x]=1;gc.st[x]='conn';if(gc.joinedMe)join(x);else draw();return}
  if(r.kind=='reject'||r.kind=='busy'){gc.st[x]=r.kind=='reject'?'reject':'busy';draw();T(nm+(r.kind=='reject'?' menolak':' sedang sibuk'));check('Tidak ada yang menjawab');return}
  if(r.kind=='end'){
   if(!gc.joinedMe&&x==gc.inviter){gc.remote=1;endCall();T('Panggilan dibatalkan');return}
@@ -178,6 +178,7 @@ window.endCall=()=>{
  const gc=G();
  if(gc&&!gc.fin){
   gc.fin=1;
+  if(gc.scr){gc.scr.onended=null;gc.scr.stop()}
   if(!gc.remote){
    if(!gc.joinedMe&&gc.inviter)send(gc.inviter,gc.id,'reject');
    else gc.ord.forEach(x=>{const s=gc.st[x];if(s!='reject'&&s!='busy'&&s!='left')send(x,gc.id,'end')})}
@@ -185,10 +186,52 @@ window.endCall=()=>{
   document.querySelectorAll('audio[id^=gau]').forEach(a=>{a.srcObject=null;a.remove()});
   const sb=SB();setTimeout(()=>{sb&&sb.from('signals').delete().eq('call_id',gc.id).then(()=>{},()=>{})},15000)}
  ec2()};
+async function grow(from,g){
+ const gc=G();if(!gc||!gc.g.includes(from))return;
+ const add=g.filter(i=>!gc.g.includes(i));if(!add.length||gc.g.length+add.length>MAX)return;
+ const{data}=await SB().from('profiles').select('id,username').in('id',add);
+ (data||[]).forEach(u=>{if(G()!==gc||gc.g.includes(u.id)||!UN.test(u.username||''))return;
+  gc.g.push(u.id);gc.ord.push(u.id);gc.names[u.id]='@'+u.username;CL.ps.push('@'+u.username);CL.j.push(0)});
+ ui()}
 const ca1=window.cadd;
-window.cadd=()=>G()?T('Menambah peserta di tengah panggilan grup belum tersedia'):ca1();
+window.cadd=()=>{
+ const gc=G();if(!gc)return ca1();
+ if(!gc.joinedMe)return T('Jawab panggilan dulu');
+ if(gc.g.length>=MAX)return T('Sudah penuh (maksimal '+MAX+' orang)');
+ const ids=IDS(),list=K.filter(n=>UU.test(ids[n]||'')&&!gc.g.includes(ids[n])&&!blk(n));
+ if(!list.length)return T('Tidak ada kontak online lain');
+ const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:flex-end';
+ o.innerHTML='<div style="width:100%;max-height:60%;overflow:auto;padding:16px;border-radius:20px 20px 0 0;background:#0d2230;color:#fff"><b>Tambah peserta</b></div>';
+ o.onclick=e=>{if(e.target==o)o.remove()};
+ list.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='display:block;width:100%;padding:14px 4px;text-align:left;color:#fff';
+  b.onclick=async()=>{o.remove();if(G()!==gc||gc.g.length>=MAX)return;
+   const x=ids[n],g=[...gc.g,x],p={g,t:cleanT(CL.title)};
+   for(const y of gc.ord)await send(y,gc.id,'invite',CL.type,p);
+   gc.g.push(x);gc.ord.push(x);gc.names[x]=n;CL.ps.push(n);CL.j.push(0);ui();
+   const er=await send(x,gc.id,'invite',CL.type,p);if(er)T('Gagal mengundang: '+er)};
+  o.firstChild.appendChild(b)});
+ document.body.appendChild(o)};
+// ---------- berbagi layar (pengirim: browser desktop) ----------
+async function reoffer(x,P){
+ const d=await P.pc.createOffer();await P.pc.setLocalDescription(d);
+ await send(x,G().id,'offer',null,{d:{type:d.type,sdp:d.sdp}})}
+function put(P,x,t){
+ const tr=P.pc.getTransceivers().find(r=>r.receiver.track.kind=='video');
+ if(tr&&/send/.test(tr.direction))return tr.sender.replaceTrack(t);
+ if(t){P.pc.addTrack(t,CL.s);return reoffer(x,P)}}
+function stopShare(){
+ const gc=G();if(!gc||!gc.scr)return;const k=gc.scr;gc.scr=null;k.onended=null;k.stop();
+ const cam=CL.s&&CL.s.getVideoTracks()[0]||null;
+ Object.entries(gc.pcs).forEach(([x,P])=>put(P,x,cam));T('Berbagi layar berhenti')}
 const cs1=window.csh;
-if(cs1)window.csh=async()=>G()?T('Berbagi layar belum tersedia di panggilan grup'):cs1();
+window.csh=async()=>{
+ const gc=G();if(!gc)return cs1&&cs1();
+ if(gc.scr)return stopShare();
+ if(!navigator.mediaDevices.getDisplayMedia)return T('Berbagi layar hanya bisa dari browser desktop');
+ let k;try{k=(await navigator.mediaDevices.getDisplayMedia({video:true})).getVideoTracks()[0]}catch(e){return}
+ if(G()!==gc)return k.stop();
+ gc.scr=k;k.onended=stopShare;
+ Object.entries(gc.pcs).forEach(([x,P])=>put(P,x,k));T('Layar dibagikan. Ketuk lagi untuk berhenti')};
 const cf1=window.cflip;
 if(cf1)window.cflip=async()=>{await cf1();const gc=G(),t=gc&&CL.s&&CL.s.getVideoTracks()[0];
  if(t)Object.values(gc.pcs).forEach(P=>{const sd=P.pc.getSenders().find(s=>s.track&&s.track.kind=='video');sd&&sd.replaceTrack(t).catch(()=>{})})};
