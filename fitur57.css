@@ -20,16 +20,16 @@
 #p32hl .hlrow button{width:58px}
 #p32hl .hlc{width:50px;height:50px}
 
-/* ===== Beranda: fitur dikelompokkan, ubin 4 kolom tanpa teks kecil ===== */
+/* ===== Menu +: fitur dikelompokkan, ubin 4 kolom tanpa teks kecil ===== */
 .g48.k57{grid-template-columns:repeat(4,1fr);gap:4px}
 .g48.k57 .c48{min-width:0;padding:8px 2px;gap:6px;border:0;border-radius:14px;background:none;box-shadow:none}
 .g48.k57 .c48 small{display:none}
 .g48.k57 .c48 b{font-size:11px;font-weight:600;line-height:1.2;text-align:center}
 .g48.k57 .c48 i{width:46px;height:46px}
 .g48.k57 .c48:active i{transform:scale(.93)}
-#p5 .body h4{font-size:14px}
-#p5 .ban48{padding:12px 16px}
-#p5 .ban48 .crown56{font-size:44px}
+#plus58 .body h4{font-size:14px}
+#plus58 .ban48{padding:12px 16px}
+#plus58 .ban48 .crown56{font-size:44px}
 
 /* ===== Reels: nav di bawah, tab (Untukmu/Mengikuti/Trend) di bawah judul, tidak menumpuk ===== */
 #rl{display:flex;flex-direction:column}
