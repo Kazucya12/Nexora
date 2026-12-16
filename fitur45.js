@@ -3,7 +3,8 @@
 //   (kecuali cadangan yang sudah dienkripsi dengan kata sandi cadangan pilihan pengguna, tabel e2e_backup).
 // - Kunci publik disimpan di tabel e2e_keys (lihat e2e.sql). Kunci pesan = ECDH -> HKDF -> AES-256-GCM.
 // - Yang dienkripsi: teks, edit pesan, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
-//   Belum: lokasi, kontak, kapsul waktu, reaksi, tanda baca/online, nama pengirim-penerima & waktu (metadata), chat grup.
+//   Juga: lokasi, kontak, kapsul waktu, reaksi, polling/mini game. Chat grup dienkripsi oleh fitur58.js (kunci pengirim).
+//   Belum: tanda baca/online, nama pengirim-penerima & waktu (metadata).
 // - Fungsi dipanggil dari fitur12.js: NXE.seal (sebelum kirim), NXE.open (setelah baca), NXE.openBlob (media).
 (()=>{
 if(!window.NX_SERVER||!NX_SERVER.url||!window.crypto||!crypto.subtle)return;
@@ -80,7 +81,7 @@ async function seal(row,peerId,blob){
  try{
   if(st.off||st.state!='ready')return;
   const kind=row.kind;
-  if(!(kind=='text'||kind=='edit'||BLOBK.includes(kind)||IMGK.includes(kind)))return;
+  if(!(kind=='text'||kind=='edit'||kind=='loc'||kind=='cap'||kind=='ct'||kind=='re'||BLOBK.includes(kind)||IMGK.includes(kind)))return;
   const peer=await getPeer(peerId),mk=curKey(),me=ME();if(!peer||!mk||!me)return;
   if(!row.client_id)return;
   note(peerId,peer.fp);
@@ -100,6 +101,7 @@ async function seal(row,peerId,blob){
   const e2={v:1,sp:{x:mk.pub.x,y:mk.pub.y},rp:{x:peer.pub.x,y:peer.pub.y},iv:b64(iv),ct:b64(ct)};
   row.meta={...keep,e2};
   if(row.kind=='text'||row.kind=='edit')row.body='🔒 Pesan terenkripsi';
+  else if(row.kind=='re')row.body='🔒';
   let out=null;
   if(isBlob){
    row.meta.e2b=1;row.meta.name='terenkripsi';
@@ -201,7 +203,7 @@ window.nxePage=async()=>{
  let bk='';
  try{const{data,error}=await sb.from('e2e_backup').select('updated_at').eq('user_id',ME().id).maybeSingle();bk=error?'Tidak bisa dicek':data?'Ada · '+new Date(data.updated_at||Date.now()).toLocaleDateString('id-ID'):'Belum ada'}catch(e){bk='Tidak bisa dicek'}
  const me=st.ring.find(k=>k.fp==st.srv);
- let h=`<p class="mu" style="padding:12px 16px">Pesan, foto, video, file, dan pesan suara di chat 1-lawan-1 dikunci di perangkatmu dan hanya bisa dibuka lawan bicaramu — server hanya menyimpan data teracak. Yang belum terlindungi: lokasi, kontak, kapsul waktu, reaksi, chat grup, serta siapa berbicara dengan siapa dan kapan.</p>`
+ let h=`<p class="mu" style="padding:12px 16px">Pesan, foto, video, file, dan pesan suara di chat 1-lawan-1 dikunci di perangkatmu dan hanya bisa dibuka lawan bicaramu — server hanya menyimpan data teracak. Lokasi, kontak, kapsul waktu, reaksi, polling, mini game, dan chat grup juga ikut dikunci. Yang belum terlindungi: siapa berbicara dengan siapa dan kapan.</p>`
   +`<div class="sec">Status</div>`+R('🔒','Enkripsi ujung-ke-ujung',label()+(me?' · kode kunci '+me.fp.slice(0,8):''),"nxePage()");
  if(st.state=='ready')h+=`<div class="sec">Cadangan kunci</div>`+R('🗝️','Cadangkan kunci',bk+' · dilindungi kata sandi cadangan','nxeBackup()')
   +`<div class="sec">Lanjutan</div>`+R('🔄','Buat kunci baru','Kunci lama tetap dipakai untuk membuka pesan lama','nxeRotate()');
@@ -279,5 +281,11 @@ const css=document.createElement('style');
 css.textContent='.nxeb{display:block;margin:6px auto 10px;max-width:92%;border:0;border-radius:12px;padding:7px 12px;font:inherit;font-size:12px;line-height:1.4;text-align:center;background:rgba(255,214,102,.14);color:inherit;opacity:.85;cursor:pointer}';
 document.head.appendChild(css);
 
-window.NXE={seal,open,openBlob,state:()=>st.state,label,_t:{gen,wrap,unwrap,getPeer,get st(){return st},set st(v){st=v},kc}};
+// bantuan untuk enkripsi grup (fitur58.js): membungkus/membuka kunci pengirim grup dengan kunci pasangan ECDH
+async function pairFor(id){const peer=await getPeer(id),mk=curKey();if(!peer||!mk)return null;
+ return{key:await shared(mk,peer.pub),sp:{x:mk.pub.x,y:mk.pub.y},rp:{x:peer.pub.x,y:peer.pub.y},fp:peer.fp}}
+async function pairOpen(sp,rp,mine){if(!okXY(sp)||!okXY(rp))throw new Error('format');
+ const sf=await fpOf(sp),rf=await fpOf(rp),mk=st.ring.find(k=>k.fp==(mine?sf:rf));if(!mk)throw new Error('kunci');
+ return shared(mk,mine?rp:sp)}
+window.NXE={pairFor,pairOpen,peer:getPeer,ready:()=>st.state=='ready',seal,open,openBlob,state:()=>st.state,label,_t:{gen,wrap,unwrap,getPeer,get st(){return st},set st(v){st=v},kc}};
 })();
