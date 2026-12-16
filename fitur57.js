@@ -46,3 +46,14 @@ if(typeof old=='function')window.exp48=()=>{
  }catch(e){return html}
 };
 })();
+
+// Story Kamu + Tambah jadi satu lingkaran: tanda + kecil = buat story baru
+(()=>{
+const pasang=()=>{const a=document.querySelector('#st48 .stories>div:first-child');
+ if(!a||a.querySelector('.plus57'))return;
+ const b=document.createElement('button');b.className='plus57';b.textContent='+';b.setAttribute('aria-label','Tambah story');
+ b.onclick=e=>{e.stopPropagation();snew()};a.appendChild(b)};
+const app=document.querySelector('#app');
+if(app)new MutationObserver(pasang).observe(app,{childList:true,subtree:true});
+pasang();
+})();
