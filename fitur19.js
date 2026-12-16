@@ -29,15 +29,19 @@ async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending
  try{for(const c of C){if(!c.gid)continue;for(const m of M[c.n]||[]){
   if(!m.me||m.sys||m.del||m.sch||(m.net!==undefined&&m.net!==0))continue;
   const row={group_id:c.gid,sender:me.id,client_id:String(m.id||'')};if(!/^[a-z0-9]{1,40}$/i.test(row.client_id))continue;
+  const gk=window.NXG?await NXG.prep(c.gid):null;
   if(m.img||m.stk){if(!IMG.test(m.img||m.stk||''))continue;row.kind=m.img?'img':'stk';row.img=m.img||m.stk}
   else if(m.loc){row.kind='loc';row.meta=m.loc}
   else if(m.vn||m.vid||m.file){let blob=null;try{blob=m.vn?await(await fetch(m.vn)).blob():await bGet(m.vid||m.file.fid)}catch(e){}if(!blob){m.net=2;save();continue}
-   const up=await sb.storage.from('media').upload(`g/${c.gid}/${me.id}/${row.client_id}`,blob,{contentType:blob.type||'application/octet-stream'});
+   const gb=gk?await NXG.encBlob(gk,row.client_id,m.vn?'vn':m.vid?'video':'file',blob):null;
+   const up=await sb.storage.from('media').upload(`g/${c.gid}/${me.id}/${row.client_id}`,gb||blob,{contentType:gb?'application/octet-stream':(blob.type||'application/octet-stream')});
    if(up.error&&!/exist|duplicate/i.test(up.error.message)){m.net=2;save();T('Upload gagal: '+up.error.message);continue}
    row.kind=m.vn?'vn':m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'file').slice(0,80)}}else if(m.cap){const c=m.cap;row.kind='text';row.body='⏳ Kapsul Waktu';row.meta={cap:{o:+c.o||0,k:+c.k||0,x:plain(c.x||''),...(IMG.test(c.i||'')?{i:c.i}:{})}}}else if(m.poll){row.kind='text';row.body='📊 '+String(m.poll.q).slice(0,120);row.meta={poll:{q:m.poll.q,o:m.poll.o.map(x=>x.t),mc:m.poll.mc?1:0}}}else if(m.x&&!m.cap&&!m.gm){row.kind='text';row.body=plain(m.x)}else continue;
+  if(gk){try{if(!await NXG.seal(gk,row,!!(m.vn||m.vid||m.file)))continue}catch(e){m.net=2;save();continue}}
   const{error}=await sb.from('group_messages').insert(row);
   m.net=error&&!/duplicate/i.test(error.message)?2:1;if(error&&m.net==2)T('Pesan grup gagal: '+error.message);save();if(cur==c.n)draw()}}
-  for(const e of evq()){const{error}=await sb.from('group_messages').insert(e);if(error&&!/duplicate/i.test(error.message)&&(!navigator.onLine||/fetch|network|load failed|timeout|jwt/i.test(error.message)))break;evs(evq().filter(x=>x.client_id!=e.client_id))}}
+  for(const e of evq()){if(window.NXG&&!(e.meta&&e.meta.e2g)){const gk=await NXG.prep(e.group_id);if(gk)try{await NXG.seal(gk,e,false)}catch(x){continue}}
+   const{error}=await sb.from('group_messages').insert(e);if(error&&!/duplicate/i.test(error.message)&&(!navigator.onLine||/fetch|network|load failed|timeout|jwt/i.test(error.message)))break;evs(evq().filter(x=>x.client_id!=e.client_id))}}
  finally{sending=0}}
 
 async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;const who=uid;
@@ -45,8 +49,9 @@ async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;cons
   for(const g of G)if(!C.some(c=>c.gid==g.id)&&!nxLeft.has(g.id)){let n=bersih(g.name)||'Grup';if(C.some(c=>c.n==n))n+=' '+g.id.slice(0,4);C.unshift({n,gid:g.id,g:[],m:'Kamu ditambahkan ke grup',t:now()});M[n]=M[n]||[]}
   const gids=G.filter(g=>!nxLeft.has(g.id)).map(g=>g.id);if(!gids.length){save();list();return}
   const{data:R,error:re}=await sb.from('group_messages').select('*').in('group_id',gids).gt('id',last()).order('id').limit(100);if(re){warn('gagal baca pesan grup — '+re.message);return}if(!R||!R.length||who!=uid)return;
+  if(window.NXG)await NXG.open(R,me.id);
   const{data:P}=await sb.from('profiles').select('id,username').in('id',[...new Set(R.map(r=>r.sender))]);
-  for(const r of R){try{if(r.sender==me.id)continue;const c=C.find(x=>x.gid==r.group_id);if(!c)continue;
+  for(const r of R){try{if(r.sender==me.id||r.nxgskip)continue;const c=C.find(x=>x.gid==r.group_id);if(!c)continue;
    if(r.kind=='text'&&(r.meta||{}).gx){const q=r.meta,ref=String(q.ref||'');
     if(/^[a-z0-9]{1,40}$/i.test(ref)){const mine=q.gx=='re'&&q.au==me.id,m=M[c.n].find(x=>x.id==(mine?ref:'g'+ref));
      if(m&&q.gx=='re'&&(mine||m.gs==q.au))m.re=[...String(q.v||'')].slice(0,2).join('').replace(/[<>&"']/g,'');
@@ -60,11 +65,13 @@ async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;cons
    const id='g'+r.client_id;if(M[c.n].some(m=>m.id==id))continue;
    const u=((P||[]).find(p=>p.id==r.sender)||{}).username||'anggota',pm=r.meta||{},o={id,gs:r.sender,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};
    const nm=`<b>@${esc(u)}</b><br>`;
-   if(r.kind=='text'&&pm.cap&&typeof pm.cap=='object'){const cp=pm.cap;o.x='⏳ Kapsul Waktu';o.cap={o:+cp.o||0,k:+cp.k||0,x:esc(String(cp.x||'').slice(0,2000))};if(IMG.test(cp.i||''))o.cap.i=cp.i;o.gn=nm}
+   if(r.nxgimg){o.x=nm;try{const d=await sb.storage.from('media').download(`g/${r.group_id}/${r.sender}/${r.client_id}`),u=await toData(await NXG.decBlob(r,d.data));if(IMG.test(u))o[r.nxgimg]=u;else o.x=nm+'📎 Media tidak tersedia'}catch(e){o.x=nm+'🔒 Media terenkripsi — tidak bisa dibuka di perangkat ini'}}
+   else if(r.kind=='text'&&pm.cap&&typeof pm.cap=='object'){const cp=pm.cap;o.x='⏳ Kapsul Waktu';o.cap={o:+cp.o||0,k:+cp.k||0,x:esc(String(cp.x||'').slice(0,2000))};if(IMG.test(cp.i||''))o.cap.i=cp.i;o.gn=nm}
    else if(r.kind=='text'&&pm.poll&&typeof pm.poll.q=='string'&&Array.isArray(pm.poll.o)){const t=pm.poll.o.filter(x=>typeof x=='string').map(x=>x.slice(0,60)).filter(Boolean).slice(0,6);if(t.length<2||!pm.poll.q)continue;o.poll={q:pm.poll.q.slice(0,120),o:t.map(x=>({t:x,v:[]})),mc:pm.poll.mc?1:0};o.gn=nm;o.gs=r.sender}
    else if(r.kind=='text')o.x=nm+esc(r.body||'');else if((r.kind=='img'||r.kind=='stk')&&IMG.test(r.img||'')){o[r.kind]=r.img;o.x=nm}
-   else if(r.kind=='vn'||r.kind=='video'||r.kind=='file'){o.x=nm;const d=await sb.storage.from('media').download(`g/${r.group_id}/${r.sender}/${r.client_id}`),b=d.data;
-    if(!b)o.x=nm+'📎 Media tidak tersedia';else if(r.kind=='vn'){const u=await toData(b);if(/^data:audio\/[\w.+-]+(;codecs=[\w.,]+)?;base64,[A-Za-z0-9+\/=]*$/.test(u))o.vn=u}
+   else if(r.kind=='vn'||r.kind=='video'||r.kind=='file'){o.x=nm;const d=await sb.storage.from('media').download(`g/${r.group_id}/${r.sender}/${r.client_id}`);let b=d.data,enc=0;
+    if(b&&r.nxgb){try{b=await NXG.decBlob(r,b)}catch(e){b=null;enc=1}}
+    if(!b)o.x=nm+(enc?'🔒 Media terenkripsi — tidak bisa dibuka di perangkat ini':'📎 Media tidak tersedia');else if(r.kind=='vn'){const u=await toData(b);if(/^data:audio\/[\w.+-]+(;codecs=[\w.,]+)?;base64,[A-Za-z0-9+\/=]*$/.test(u))o.vn=u}
     else{const name=String((r.meta||{}).name||'file').replace(/[<>"'`&\\]/g,'').slice(0,80)||'file',fid=await bPut(b);if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size}}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}}
    else if(r.kind=='loc'&&r.meta&&isFinite(+r.meta.lat)){o.loc={lat:+r.meta.lat,lng:+r.meta.lng};o.x=nm}else continue;
    if(!c.g.includes('@'+u))c.g.push('@'+u);
