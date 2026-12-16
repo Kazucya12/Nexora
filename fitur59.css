@@ -1,0 +1,5 @@
+/* NEXORA fitur59: tombol opsi & penanda blokir di riwayat panggilan */
+.cd-more{font-size:22px;font-weight:700;line-height:1}
+.tl-btn.cd-dots{background:transparent;color:var(--mu);font-size:20px;font-weight:700;width:30px}
+.tl-info .cd-bl{font-style:normal;color:#ff5470}
+.row.cd-danger b,.row.cd-danger .ico{color:#ff5470}
