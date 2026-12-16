@@ -56,32 +56,3 @@ html #app #splash h1{margin:14px 0 6px;font:800 46px/1.1 "Plus Jakarta Sans",san
 .safe49 svg{width:34px;height:34px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html #app :is(#onb,#login) h1,#gate48 h1,#hero48 h1{letter-spacing:0!important;text-indent:0!important}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-iteration-count:1!important}}
-
-/* ===== ChatHub AI (tampilan chat) ===== */
-#sub .body:has(.ai58){display:flex;flex-direction:column;overflow:hidden;padding:0}
-.ai58{flex:1;min-height:0;display:flex;flex-direction:column}
-.al58{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:14px 16px}
-.orb58{width:84px;height:84px;border-radius:50%;margin:10px auto 14px;background:radial-gradient(circle at 34% 28%,#fffc,#fff0 38%),conic-gradient(from 210deg,var(--ac),#4ff5e8,#0b4f66,#6a8dff,var(--ac));box-shadow:0 0 34px var(--glow),inset 0 -8px 18px #0005;animation:orb58 6s ease-in-out infinite}
-@keyframes orb58{50%{transform:translateY(-5px) rotate(12deg)}}
-.hero58{text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:6px}
-.hero58 small{color:var(--mu);font-size:13px}
-.hero58 h4{margin:4px 0 6px;font-size:21px;line-height:1.25}
-.hero58 p{color:var(--mu);font-size:13px;margin:0 0 16px}
-.chips58{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.chips58 button{display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:12px;background:var(--gl);border:1px solid var(--bd);color:var(--tx);font-size:13px;box-shadow:inset 0 1px 0 var(--hi)}
-.chips58 button:active{transform:scale(.96)}
-.chips58 svg{width:16px;height:16px;fill:none;stroke:var(--ac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.m58{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;word-break:break-word;font-size:14.5px}
-.m58 code{background:#0004;padding:1px 5px;border-radius:6px}
-.m58.me{align-self:flex-end;border-bottom-right-radius:6px;color:#fff;background:linear-gradient(145deg,var(--ac),#128ac4 60%,#0b6a9a);box-shadow:inset 0 1px 0 #ffffff55,0 6px 16px var(--glow)}
-.m58.bot{align-self:flex-start;position:relative;margin-left:34px;border-bottom-left-radius:6px;background:var(--gl);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi)}
-.m58.bot::before{content:"";position:absolute;left:-34px;bottom:0;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffc,#fff0 40%),conic-gradient(from 210deg,var(--ac),#4ff5e8,#0b4f66,var(--ac));box-shadow:0 0 10px var(--glow)}
-.dots58{display:inline-flex;gap:5px;padding:4px 2px}
-.dots58 i{width:7px;height:7px;border-radius:50%;background:var(--mu);animation:dot58 1s infinite}
-.dots58 i:nth-child(2){animation-delay:.15s}.dots58 i:nth-child(3){animation-delay:.3s}
-@keyframes dot58{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
-.bar58{flex:none;display:flex;align-items:center;gap:8px;margin:6px 14px calc(12px + env(safe-area-inset-bottom,0px));padding:6px 6px 6px 16px;border-radius:26px;background:var(--gl);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
-.bar58 input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font-size:15px;padding:8px 0}
-.snd58{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;box-shadow:0 4px 14px var(--glow)}
-.snd58 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){.orb58,.dots58 i{animation:none}}
