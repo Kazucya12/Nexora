@@ -121,7 +121,7 @@ async function onInvite(r){
  if(!u){const{data}=await sb.from('profiles').select('username').eq('id',r.sender).maybeSingle();u=data&&data.username;if(!UN.test(u||''))return;names[r.sender]=u}
  if(CL)return snd(r.sender,r.call_id,'busy');
  const n='@'+u,P=S().ctl||{},known=K.includes(n);
- if(blk(n)||P.call=='none'||(P.call=='contacts'&&!known))return snd(r.sender,r.call_id,'reject');
+ if(blk(n)||(window.cbk&&cbk(n,type))||P.call=='none'||(P.call=='contacts'&&!known))return snd(r.sender,r.call_id,'reject');
  NXO.contact(u,r.sender);save();if(typeof list=='function')list();
  sc0({title:n,ps:[n],type,dir:'in'});
  if(!CL)return;
