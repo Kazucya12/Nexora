@@ -6,14 +6,15 @@ Online (lewat Supabase): Reels (video pendek, fitur54), chat 1-1, grup, story (f
   feed, foto profil, perangkat tertaut (QR), polling, mini game, kapsul waktu, papan bersama, stiker, pesan suara, hapus akun.
 Login: username, email, atau nomor HP + kata sandi. Daftar & lupa sandi memakai kode OTP lewat email (Gmail) atau lewat WhatsApp/SMS bila memakai nomor HP.
 Enkripsi ujung-ke-ujung (fitur45.js): chat 1-lawan-1 online. Terenkripsi: teks, edit, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
-  Belum: lokasi, kontak, kapsul waktu, reaksi, polling/mini game, chat grup, balasan cepat dari notifikasi, dan metadata (siapa-ke-siapa, waktu).
+  Juga terenkripsi: lokasi, kontak, kapsul waktu, reaksi, polling/mini game (chat 1-lawan-1), dan SEMUA jenis pesan di chat grup (fitur58.js, butuh grup-e2e.sql).
+  Belum: balasan cepat dari notifikasi (grup), dan metadata (siapa-ke-siapa, jenis pesan, waktu). Grup tetap terkirim tanpa enkripsi bila ada anggota yang belum aktif enkripsinya.
 Berbagi layar: bisa di panggilan suara maupun video (pengirim harus di browser desktop; HP/WebView belum mendukung getDisplayMedia, tapi menerima bisa di semua perangkat).
 Tanpa TURN, panggilan bisa gagal di jaringan seluler tertentu (lihat langkah 3).
 
 === SETUP DEPLOY ===
 1. Supabase > SQL Editor, jalankan file SQL yang kamu punya: schema_panggilan, schema_story, story-24jam, teman, grup-online, komunitas-online,
    blokir-laporan, perangkat-tertaut, push-panggilan, realtime-fix, feed-online, foto-profil. Lalu jalankan grup-rls-fix.sql (perbaikan chat grup).
-   Tambahan baru: e2e.sql (enkripsi ujung-ke-ujung) dan telepon.sql (login nomor HP).
+   Tambahan baru: e2e.sql (enkripsi ujung-ke-ujung), telepon.sql (login nomor HP), dan grup-e2e.sql (enkripsi chat grup).
    Buat bucket: media, stories, posts (avatars dibuat oleh foto-profil.sql).
 2. Vercel: deploy folder ini. Env var yang dipakai /api: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD, OTP_SECRET,
    UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN (pembatas percobaan), PUSH_SECRET, FIREBASE_SERVICE_ACCOUNT (notifikasi),
@@ -31,7 +32,7 @@ Tanpa TURN, panggilan bisa gagal di jaringan seluler tertentu (lihat langkah 3).
 
 === CATATAN ===
 Panggilan butuh lawan bicara online (punya akun, aplikasi terbuka atau notifikasi aktif).
-Cadangan chat belum menyertakan paket stiker pribadi.
+Cadangan chat kini menyertakan paket stiker pribadi (maks. 24 stiker, 2 MB per stiker).
 
 === PETA FILE (supaya mudah dirawat) ===
 Urutan jalan = urutan di index.html (fitur yang lebih baru boleh menimpa fungsi yang lama).
@@ -42,7 +43,7 @@ Panggilan         : fitur15 (1-1), 23 (tampilan), 34 (grup), 39 (layanan latar A
 Story             : fitur17 (online), 24, 36 (musik), 38 (menu), 46 (pemilih modern)
 Grup & komunitas  : fitur19, 20, 21
 Tampilan & tema   : fitur11, 22, 25, 26, 27, 28, 32, 47, 48
-Keamanan          : fitur45 (E2EE)
+Keamanan          : fitur45 (E2EE 1-lawan-1), fitur58 (E2EE grup + cadangan stiker)
 APK/Native        : fitur30, 31, folder native/
 Library           : supabase.js DIBUAT OTOMATIS dari npm (npm run vendor). Ganti versi di package.json lalu npm install.
 Catatan: sw.js tidak perlu diisi manual; daftar cache dibuat build.js saat deploy.
