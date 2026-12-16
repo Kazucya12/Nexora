@@ -1,4 +1,4 @@
-// Token akses FCM (service account). Dipakai api/push-test.js.
+// Token akses FCM (service account). Dipakai api/push-test.js. (awalan _ = helper, bukan endpoint)
 const crypto = require('crypto');
 let cache = { t: '', exp: 0 };
 const b64u = (x) => Buffer.from(x).toString('base64url');
