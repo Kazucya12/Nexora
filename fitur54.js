@@ -17,12 +17,14 @@ const vids=()=>[...document.querySelectorAll('#rlf .rls')];
 const vid=id=>{const e=$r('#rl-'+id);return e&&e.querySelector('video')};
 
 let only=null,FL=new Set(),AV={};
+const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const IK={back:sv('M15 5l-7 7 7 7'),plus:sv('M12 5v14M5 12h14'),vol:sv('M11 5L6 9H3v6h3l5 4zM15 9a4 4 0 010 6M18 6a8 8 0 010 12'),mute:sv('M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6')};
 window.rlOpen=(mine,startId)=>{
  only=window.rlWho||null;window.rlWho=null;
  if(!SB()||!ME())return T('Masuk dengan akun dulu untuk membuka Reels');
  rlClose();mineOnly=!!mine;R=[];end=false;cur=-1;
- const o=document.createElement('div');o.id='rl';o.className='on';
- o.innerHTML=`<div class="rlh"><button class="rlb" aria-label="Kembali" onclick="rlClose()">←</button><b>${mine?'Reels Saya':'Reels'}</b><span style="flex:1"></span><button class="rlb" id="rlm" aria-label="Suara" onclick="rlMute()">${M?'🔇':'🔊'}</button><button class="rlb" aria-label="Buat Reel" onclick="rlNew()">＋</button></div><div id="rlf" tabindex="-1"></div>`;
+ const o=document.createElement('div');o.id='rl';o.className=mine?'on mine':'on';
+ o.innerHTML=`<div class="rlh"><button class="rlb" aria-label="Kembali" onclick="rlClose()">${IK.back}</button><b>${mine?'Reels Saya':'Reels'}</b><span style="flex:1"></span><button class="rlb" id="rlm" aria-label="Suara" onclick="rlMute()">${M?IK.mute:IK.vol}</button><button class="rlb" aria-label="Buat Reel" onclick="rlNew()">${IK.plus}</button></div><div id="rlf" tabindex="-1"></div>`;
  ($r('#app')||document.body).appendChild(o);
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)activate(vids().indexOf(e.target))}),{root:$r('#rlf'),threshold:[.6]});
  load(startId)};
@@ -110,7 +112,7 @@ function activate(i){
  L.forEach((el,j)=>{const v=el.querySelector('video');if(j!=i){v.pause();el.classList.remove('paused')}});
  const v=L[i]&&L[i].querySelector('video');if(v){L[i].classList.remove('paused');play(v)}
  if(i>=L.length-3)load()}
-const mi=()=>{const b=$r('#rlm');if(b)b.textContent=M?'🔇':'🔊'};
+const mi=()=>{const b=$r('#rlm');if(b)b.innerHTML=M?IK.mute:IK.vol};
 window.rlMute=()=>{M=!M;try{localStorage.setItem('nexora_rl_mute',M?'1':'0')}catch(e){}
  document.querySelectorAll('#rlf video').forEach(v=>v.muted=M);mi();
  const v=vids()[cur]&&vids()[cur].querySelector('video');if(v&&v.paused)play(v)};
