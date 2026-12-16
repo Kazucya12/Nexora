@@ -23,8 +23,9 @@ module.exports = async (req, res) => {
     if (a) return res.status(200).json({ ok: true, a });
     if (r.status === 429) return res.status(429).json({ ok: false, error: 'Batas pemakaian AI tercapai, coba lagi nanti' });
     if (r.status === 400 || r.status === 403) return res.status(502).json({ ok: false, error: 'Key Gemini ditolak: ' + String((d.error && d.error.message) || r.status).slice(0, 120) });
-    return res.status(502).json({ ok: false, error: 'AI sedang tidak tersedia' });
+    const why = (d.error && d.error.message) || (d.promptFeedback && d.promptFeedback.blockReason) || (d.candidates && d.candidates[0] && d.candidates[0].finishReason) || 'tanpa jawaban';
+    return res.status(502).json({ ok: false, error: 'AI gagal (' + r.status + '): ' + String(why).slice(0, 140) });
   } catch (e) {
-    return res.status(502).json({ ok: false, error: 'AI sedang tidak tersedia' });
+    return res.status(502).json({ ok: false, error: 'AI gagal tersambung: ' + String((e && e.message) || e).slice(0, 100) });
   }
 };
