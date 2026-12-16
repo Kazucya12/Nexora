@@ -1,12 +1,30 @@
-// ChatHub fitur56: tata letak baru (Beranda, navigasi, Reels, Feed, Chat). Warna memakai variabel tema bawaan.
+// ChatHub fitur56: tata letak baru (navigasi Chat · Reels · + · Profil, Reels, Feed). Tab Beranda dihapus; isinya pindah ke tombol +. Warna memakai variabel tema bawaan.
 (()=>{
 const q=s=>document.querySelector(s),sb=()=>window.NXO&&NXO.sb&&NXO.sb(),mine=()=>window.NXO&&NXO.mine&&NXO.mine();
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',reel:'M4 4h16v16H4zM4 9h16M10 12l5 3-5 3z',chat:'M4 4h16v12H9l-5 4z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-8 15-8 16 0'};
-const nav=a=>[[5,'home','Beranda','sw(5)'],['r','reel','Reels','rlOpen()'],['+'],[0,'chat','Chat','sw(0)'],[3,'user','Profil','sw(3)']].map(n=>n[0]=='+'
- ?'<button class="plus56" aria-label="Buat" onclick="buat56()"><i>＋</i></button>'
+const nav=a=>[[0,'chat','Chat','sw(0)'],['r','reel','Reels','rlOpen()'],['+'],[3,'user','Profil','sw(3)']].map(n=>n[0]=='+'
+ ?'<button class="plus56" aria-label="Menu pintasan" onclick="buat56()"><i>＋</i></button>'
  :`<button data-t="${n[0]}" class="${a===n[0]?'on':''}" onclick="rlClose();${n[3]}"><span>${ic(I[n[1]])}</span>${n[2]}</button>`).join('');
-window.buat56=()=>sheet('<h3>Buat</h3><div class="fdf"><button class="btn" onclick="sheetX();fdNew()">Posting foto</button><button class="btn" onclick="sheetX();rlNew()">Reel baru</button><button class="btn g" onclick="sheetX();sw(4)">Status</button></div>');
+// Tombol +: panel pintasan berisi semua isi Beranda lama (Buat, Sosial, Konten, Alat, Reel populer, Trending)
+const ik=d=>`<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></i>`;
+const BUAT=[['M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01','Posting foto','fdNew()'],['M4 5h16v14H4zM10 9l5 3-5 3z','Reel baru','rlNew()'],['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8v8M8 12h8','Status baru','sw(4)']];
+function tutup58(){const p=q('#plus58');if(!p)return;p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.innerHTML=''},300)}
+window.buat56=()=>{
+ let p=q('#plus58');
+ if(!p){p=document.createElement('div');p.id='plus58';q('#app').appendChild(p);
+  // ketuk latar / ✕ = tutup; ketuk fitur = tutup panel dulu (juga tutup Reels), lalu fiturnya jalan
+  p.addEventListener('click',e=>{const t=e.target;
+   if(t.classList.contains('pb58')||t.closest('[data-x58]'))return tutup58();
+   if(t.closest('button')){tutup58();if(typeof rlClose=='function')rlClose()}},true)}
+ const d=document.createElement('div');
+ try{d.innerHTML=window.exp48()}catch(e){d.innerHTML='<div class="body"></div>'}
+ const body=d.querySelector('.body')||d;
+ body.querySelectorAll('.c48').forEach(b=>{const n=b.querySelector('b');if(n&&n.textContent.trim()=='Buat Reel')b.remove()});
+ const buat='<h4>Buat</h4><div class="g48 k57">'+BUAT.map(x=>`<button class="c48" onclick="${x[2]}">${ik(x[0])}<b>${x[1]}</b></button>`).join('')+'</div>';
+ p.innerHTML=`<div class="pb58"></div><div class="pbx58" role="dialog" aria-label="Menu pintasan"><div class="ph58"><h3>Pintasan</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button><button class="ib" data-x58 aria-label="Tutup">✕</button></div><div class="body">${buat}${body.innerHTML}</div></div>`;
+ p.classList.add('on')};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const p=q('#plus58.on');if(p&&!q('#sheet.on')){tutup58()}}});
 function pasang(){
  const n=q('#nav');if(n&&!n.querySelector('.plus56'))n.innerHTML=nav(tab);
  else if(n)n.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==String(tab)));
@@ -18,12 +36,11 @@ function pasang(){
  const l=q('#fdl');if(l&&!l.querySelector('.tulis56'))l.insertAdjacentHTML('afterbegin','<button class="tulis56" onclick="fdNew()">Apa yang kamu pikirkan?</button>');
  const s=q('#st48');if(s&&!q('.judul56'))s.insertAdjacentHTML('afterend','<h4 class="judul56">Chat Terbaru</h4>');
 }
-// Beranda
+// Isi panel +
 const old=window.exp48;
 window.exp48=()=>{
  const d=document.createElement('div');d.innerHTML=old();
- const top=d.querySelector('.top'),body=d.querySelector('.body');
- top.innerHTML=`<button class="av56" aria-label="Profil" onclick="sw(3)">${String(me||'?').replace('@','').charAt(0).toUpperCase().replace(/[<&]/,'?')}</button><h3 style="flex:1">Chat<em>Hub</em></h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button>`;
+ const body=d.querySelector('.body');
  body.querySelector('.ban48').outerHTML=`<div class="ban48"><div><b>👑 ChatHub Premium</b><small>Semua fitur terbuka, gratis</small><button onclick="prem48()">Lihat fitur →</button></div><span class="crown56">👑</span></div>`;
  body.querySelector('.g48').insertAdjacentHTML('afterend','<div class="h56"><h4>🔥 Reel populer</h4><button onclick="rlOpen()">Lihat semua ›</button></div><div class="pop56" id="pop56"></div>');
  setTimeout(populer);return d.innerHTML};
