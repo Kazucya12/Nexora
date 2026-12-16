@@ -1,0 +1,296 @@
+name: Build ChatHub APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  # GANTI dengan URL Vercel kamu (tempat folder /api ter-deploy), tanpa slash di akhir
+  API_BASE: https://chathub-app01.vercel.app
+  APP_ID: com.nexora.app
+  APP_NAME: ChatHub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Cek sintaks JS
+        run: npm run check
+
+      - name: Cek API_BASE
+        run: |
+          if echo "$API_BASE" | grep -q "GANTI"; then
+            echo "::error::Isi dulu API_BASE di build-apk.yml dengan URL Vercel kamu"; exit 1
+          fi
+
+      - name: Siapkan folder web (www)
+        env:
+          TURN_URL: ${{ secrets.TURN_URL }}
+          TURN_USER: ${{ secrets.TURN_USER }}
+          TURN_PASS: ${{ secrets.TURN_PASS }}
+        run: |
+          # 1) salin sumber ke folder sementara (cap/src), lalu ubah di sana
+          rm -rf cap/src cap/www
+          mkdir -p cap/src
+          cp index.html manifest.webmanifest *.js *.css icon-*.png badge-96.png cap/src/
+          # panggilan /api diarahkan ke server Vercel (APK tidak punya server sendiri)
+          sed -i "s#fetch(path,#fetch((window.NX_API_BASE||'')+path,#" cap/src/nxotp.js
+          echo "window.NX_API_BASE='${API_BASE}';" >> cap/src/config.js
+          grep -c "NX_API_BASE" cap/src/nxotp.js cap/src/config.js
+          # ringankan: buang Google Fonts (memblokir tampilan saat sinyal lemah)
+          sed -i '/fonts.googleapis.com/d' cap/src/index.html
+          # server TURN (opsional) supaya panggilan tersambung di jaringan seluler
+          if [ -n "$TURN_URL" ]; then
+            echo "window.NX_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'${TURN_URL}',username:'${TURN_USER}',credential:'${TURN_PASS}'}];" >> cap/src/config.js
+          fi
+          # 2) gabung + minify semua CSS/JS jadi 2 file -> cap/www (tanpa sw.js)
+          npm install --no-audit --no-fund
+          node build.js cap/src cap/www --apk
+          ls -la cap/www
+
+      - name: Install Capacitor + buat project Android
+        working-directory: cap
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
+          # notifikasi hanya dipasang kalau secret GOOGLE_SERVICES_JSON ada (tanpa itu aplikasi bisa crash)
+          if [ -n "$GSJ" ]; then npm i @capacitor/push-notifications@6; fi
+          cat > capacitor.config.json <<JSON
+          {
+            "appId": "${APP_ID}",
+            "appName": "${APP_NAME}",
+            "webDir": "www",
+            "backgroundColor": "#031620",
+            "server": { "androidScheme": "https" },
+            "plugins": { "CapacitorHttp": { "enabled": true } }
+          }
+          JSON
+          npx cap add android
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" > android/app/google-services.json; fi
+          npx cap sync android
+
+      - name: Pasang ikon ChatHub
+        run: |
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          src = Image.open('icon-512.png').convert('RGBA')
+          res = 'cap/android/app/src/main/res'
+          for d, legacy, fg in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
+              folder = f'{res}/mipmap-{d}'
+              im = src.resize((legacy, legacy), Image.LANCZOS)
+              im.save(f'{folder}/ic_launcher.png')
+              mask = Image.new('L', (legacy, legacy), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, legacy-1, legacy-1), fill=255)
+              rnd = im.copy(); rnd.putalpha(mask)
+              rnd.save(f'{folder}/ic_launcher_round.png')
+              src.resize((fg, fg), Image.LANCZOS).save(f'{folder}/ic_launcher_foreground.png')
+          PY
+
+      - name: Splash & tema (samakan dengan loading screen aplikasi)
+        run: |
+          python3 - <<'PY'
+          import glob, math
+          from PIL import Image, ImageDraw, ImageFilter
+          res = 'cap/android/app/src/main/res'
+          EDGE = (2, 13, 20); CENTER = (6, 57, 68); AC = (18, 181, 194)
+          BG = '#031620'
+
+          def lerp(a, b, t):
+              return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+          def make_mark(s):
+              # logo gelembung chat (sama seperti di layar loading aplikasi), latar transparan
+              mark = Image.new('RGBA', (s * 2, s * 2), (0, 0, 0, 0))
+              d = ImageDraw.Draw(mark)
+              u = s / 180.0
+              ox, oy = s * 0.5, s * 0.55
+              def rr(x0, y0, x1, y1, r, fill, outline=None, width=0):
+                  d.rounded_rectangle((ox + x0*u, oy + y0*u, ox + x1*u, oy + y1*u), radius=r*u, fill=fill, outline=outline, width=width)
+              rr(102, 55, 208, 143, 28, AC + (190,))
+              rr(46, 22, 180, 126, 34, (47, 206, 218, 255), (255, 255, 255, 140), max(1, int(2 * u)))
+              d.polygon([(ox + 72*u, oy + 110*u), (ox + 106*u, oy + 126*u), (ox + 62*u, oy + 150*u)], fill=(47, 206, 218, 255))
+              for dx in (90, 119, 148):
+                  r = 10 * u
+                  cx = ox + (dx - 46) * u + 46 * u
+                  d.ellipse((cx - r, oy + 74*u - r, cx + r, oy + 74*u + r), fill=(234, 252, 255, 255))
+              bb = mark.getbbox(); pad = int(s * 0.12)
+              return mark.crop((bb[0] - pad, bb[1] - pad, bb[2] + pad, bb[3] + pad))
+
+          def make_splash(w, h):
+              sm = Image.new('RGB', (96, 96)); px = sm.load()
+              cx, cy, rx, ry = 48, 0.38 * 96, 0.70 * 96, 0.45 * 96
+              for y in range(96):
+                  for x in range(96):
+                      dd = math.hypot((x - cx) / rx, (y - cy) / ry)
+                      px[x, y] = lerp(CENTER, EDGE, min(1.0, dd / 0.75))
+              bg = sm.resize((w, h), Image.BICUBIC).convert('RGBA')
+              s = int(min(w, h) * 0.46)
+              mark = make_mark(s)
+              glow = mark.filter(ImageFilter.GaussianBlur(s * 0.06))
+              layer = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+              pos = ((w - mark.width) // 2, int(h * 0.40 - mark.height * 0.5))
+              layer.alpha_composite(glow, pos); layer.alpha_composite(mark, pos)
+              bg.alpha_composite(layer)
+              ov = Image.new('RGBA', (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(ov)
+              bw, bh = int(min(w, h) * 0.34), max(3, int(min(w, h) * 0.008))
+              by = int(h * 0.40 + mark.height * 0.5 + s * 0.12)
+              dr.rounded_rectangle(((w - bw)//2, by, (w + bw)//2, by + bh), radius=bh, fill=(255, 255, 255, 31))
+              dr.rounded_rectangle(((w - bw)//2, by, (w - bw)//2 + bw//2, by + bh), radius=bh, fill=AC + (255,))
+              bg.alpha_composite(ov)
+              return bg.convert('RGB')
+
+          # splash.png (semua densitas / orientasi)
+          for f in glob.glob(res + '/drawable*/splash.png'):
+              w, h = Image.open(f).size
+              make_splash(w, h).save(f)
+
+          # ikon splash Android 12+ (logo teal transparan, muat di lingkaran aman)
+          icon = make_mark(300)
+          canvas = Image.new('RGBA', (432, 432), (0, 0, 0, 0))
+          k = 250 / max(icon.size)
+          icon = icon.resize((int(icon.width * k), int(icon.height * k)), Image.LANCZOS)
+          canvas.alpha_composite(icon, ((432 - icon.width) // 2, (432 - icon.height) // 2))
+          import os
+          os.makedirs(res + '/drawable-nodpi', exist_ok=True)
+          canvas.save(res + '/drawable-nodpi/nx_splash_icon.png')
+
+          p = res + '/values/styles.xml'
+          x = open(p).read()
+          a = '<item name="android:background">@drawable/splash</item>'
+          b = '<item name="android:background">@null</item>'
+          assert a in x and b in x
+          x = x.replace(a, a + '\n        <item name="windowSplashScreenBackground">' + BG + '</item>\n        <item name="windowSplashScreenAnimatedIcon">@drawable/nx_splash_icon</item>')
+          x = x.replace(b, b + '\n        <item name="android:windowBackground">' + BG + '</item>')
+          open(p, 'w').write(x)
+          PY
+
+      - name: Tambah izin (kamera, mic, panggilan)
+        working-directory: cap/android/app/src/main
+        run: |
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' AndroidManifest.xml
+          tail -12 AndroidManifest.xml
+
+      - name: Layanan panggilan latar belakang (MainActivity, NxBridge, NxCallService)
+        run: |
+          D="cap/android/app/src/main/java/$(echo "$APP_ID" | tr . /)"
+          mkdir -p "$D" cap/android/app/src/main/res/drawable
+          # MainActivity bawaan Capacitor diganti versi yang mendaftarkan plugin NxBridge
+          for f in MainActivity NxBridgePlugin NxCallService NxScreenService; do
+            sed "s/__APP_ID__/${APP_ID}/g" native/$f.java > "$D/$f.java"
+          done
+          cp native/ic_stat_nx.xml cap/android/app/src/main/res/drawable/ic_stat_nx.xml
+          python3 - <<'PY'
+          m = 'cap/android/app/src/main/AndroidManifest.xml'
+          x = open(m).read()
+          perms = [
+              'android.permission.FOREGROUND_SERVICE',
+              'android.permission.FOREGROUND_SERVICE_MICROPHONE',
+              'android.permission.FOREGROUND_SERVICE_CAMERA',
+              'android.permission.WAKE_LOCK',
+              'android.permission.POST_NOTIFICATIONS',
+          ]
+          add = ''.join('    <uses-permission android:name="%s" />\n' % p for p in perms if p not in x)
+          svc = '        <service android:name=".NxCallService" android:exported="false" android:foregroundServiceType="microphone|camera" />\n'
+          assert '</application>' in x and '</manifest>' in x
+          if 'NxScreenService' not in x:
+              x = x.replace('</application>', '        <service android:name=".NxScreenService" android:exported="false" android:foregroundServiceType="mediaProjection" />\n    </application>', 1)
+              perms_s = '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />'
+              x = x.replace('</manifest>', '    ' + perms_s + '\n</manifest>', 1)
+          if 'NxCallService' not in x:
+              x = x.replace('</application>', svc + '    </application>', 1)
+          x = x.replace('</manifest>', add + '</manifest>', 1)
+          # terima "Bagikan" dari aplikasi lain (teks & gambar) ke MainActivity
+          if 'android.intent.action.SEND' not in x:
+              flt = ''
+              for mt in ('text/plain', 'image/*'):
+                  flt += ('            <intent-filter>\n'
+                          '                <action android:name="android.intent.action.SEND" />\n'
+                          '                <category android:name="android.intent.category.DEFAULT" />\n'
+                          '                <data android:mimeType="%s" />\n'
+                          '            </intent-filter>\n' % mt)
+              assert '</activity>' in x
+              x = x.replace('</activity>', flt + '        </activity>', 1)
+          open(m, 'w').write(x)
+          PY
+          grep -n "NxCallService\|FOREGROUND_SERVICE\|WAKE_LOCK" cap/android/app/src/main/AndroidManifest.xml
+          grep -n "registerPlugin" "$D/MainActivity.java"
+
+      - name: Notifikasi native (Balas & Tandai Sudah Dibaca saat aplikasi ditutup)
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GSJ" ]; then echo "GOOGLE_SERVICES_JSON kosong, lewati notifikasi native"; exit 0; fi
+          D="cap/android/app/src/main/java/$(echo "$APP_ID" | tr . /)"
+          mkdir -p "$D" cap/android/app/src/main/res/drawable
+          for f in NxMessagingService NxActionReceiver; do
+            sed "s/__APP_ID__/${APP_ID}/g" native/$f.java > "$D/$f.java"
+          done
+          cp native/ic_stat_nx.xml cap/android/app/src/main/res/drawable/ic_stat_nx.xml
+          python3 - <<'PY'
+          m = 'cap/android/app/src/main/AndroidManifest.xml'
+          x = open(m).read()
+          if 'xmlns:tools' not in x:
+              x = x.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+          svc = (
+              '<service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />\n'
+              '        <service android:name=".NxMessagingService" android:exported="false">\n'
+              '            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>\n'
+              '        </service>\n'
+              '        <receiver android:name=".NxActionReceiver" android:exported="false" />\n'
+          )
+          assert '</application>' in x
+          x = x.replace('</application>', '        ' + svc + '    </application>', 1)
+          if 'POST_NOTIFICATIONS' not in x:
+              x = x.replace('</manifest>', '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>', 1)
+          open(m, 'w').write(x)
+          g = 'cap/android/app/build.gradle'
+          y = open(g).read()
+          assert 'dependencies {' in y
+          if 'firebase-messaging' not in y:
+              y = y.replace('dependencies {', 'dependencies {\n    implementation "com.google.firebase:firebase-messaging:23.3.1"', 1)
+          open(g, 'w').write(y)
+          PY
+          grep -n "Nx\|POST_NOTIFICATIONS\|tools:node" cap/android/app/src/main/AndroidManifest.xml
+          grep -n "firebase-messaging" cap/android/app/build.gradle
+
+      - name: Build APK + AAB (release)
+        working-directory: cap/android
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          # versi naik otomatis tiap build
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" app/build.gradle
+          SIGN=debug
+          if [ -n "$KS_PASS" ] && [ -f ../../signing/nexora.jks.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in ../../signing/nexora.jks.enc -out app/nexora.jks -pass env:KS_PASS
+            sed -i 's#^    buildTypes {#    signingConfigs {\n        release {\n            storeFile file("nexora.jks")\n            storePassword System.getenv("KS_PASS")\n            keyAlias "nexora"\n            keyPassword System.getenv("KS_PASS")\n        }\n    }\n    buildTypes {#' app/build.gradle
+            SIGN=release
+          else
+            echo "::warning::Keystore belum ada, memakai kunci debug (update bisa gagal menimpa APK lama)"
+          fi
+          sed -i "s#minifyEnabled false#minifyEnabled false\n            signingConfig signingConfigs.$SIGN#" app/build.gradle
+          grep -n "signingConfig\|versionCode\|versionName" app/build.gradle
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChatHub-apk
+          path: |
+            cap/android/app/build/outputs/apk/release/app-release.apk
+            cap/android/app/build/outputs/bundle/release/app-release.aab
