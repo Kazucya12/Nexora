@@ -91,7 +91,7 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
    if(error&&!/exist|Duplicate/i.test(error.message)){if(temp(error))return;fail(m,error,n);continue}}
   const{error}=await sb.from('messages').insert(row);
   if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(m.sth&&error.code=='23514'){delete m.sth;save();setTimeout(flush,60)}else if(temp(error))return;else fail(m,error,n)}
-  for(const e of [...(O().ev||[])]){if(window.NXE&&e.kind=='edit'&&!(e.meta&&e.meta.e2)){const sl=await NXE.seal(e,e.recipient,null);if(sl)put({ev:(O().ev||[]).map(x=>x.client_id==e.client_id?e:x)})}
+  for(const e of [...(O().ev||[])]){if(window.NXE&&(e.kind=='edit'||e.kind=='re'||e.kind=='text')&&!(e.meta&&e.meta.e2)){const sl=await NXE.seal(e,e.recipient,null);if(sl)put({ev:(O().ev||[]).map(x=>x.client_id==e.client_id?e:x)})}
   const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
