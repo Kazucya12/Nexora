@@ -1,4 +1,4 @@
-// ChatHub AI — Gemini. Butuh env GEMINI_API_KEY (GEMINI_MODEL opsional, default gemini-2.5-flash)
+// ChatHub AI — Gemini. Butuh env GEMINI_API_KEY (GEMINI_MODEL opsional, default gemini-3.5-flash-lite)
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
@@ -7,17 +7,22 @@ module.exports = async (req, res) => {
   if (!q) return res.status(400).json({ ok: false, error: 'Pertanyaan kosong' });
   if (!key) return res.status(400).json({ ok: false, error: 'GEMINI_API_KEY kosong di server (cek Environment Variables + Redeploy)' });
   try {
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-      method: 'POST',
-      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: 'Kamu ChatHub AI. Jawab ringkas dalam bahasa Indonesia.' }] },
-        contents: [{ role: 'user', parts: [{ text: q }] }],
-        generationConfig: { maxOutputTokens: 800, temperature: 0.7, thinkingConfig: { thinkingBudget: 0 } },
-      }),
-    });
-    const d = await r.json().catch(() => ({}));
+    // Model lama (2.5-flash) sudah ditutup untuk pengguna baru: coba beberapa model berurutan, lewati yang 404.
+    const models = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'].filter((m, i, a) => m && a.indexOf(m) === i);
+    let r, d;
+    for (const model of models) {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+        method: 'POST',
+        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: 'Kamu ChatHub AI. Jawab ringkas dalam bahasa Indonesia.' }] },
+          contents: [{ role: 'user', parts: [{ text: q }] }],
+          generationConfig: { maxOutputTokens: 2048, temperature: 0.7 },
+        }),
+      });
+      d = await r.json().catch(() => ({}));
+      if (r.status !== 404) break;
+    }
     const parts = d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts;
     const a = parts && parts.map(p => p.text || '').join('').trim();
     if (a) return res.status(200).json({ ok: true, a });
