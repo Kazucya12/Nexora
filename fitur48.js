@@ -84,10 +84,24 @@ window.tgl48=()=>{const u=q('#tu').value.trim();if(!ch)return T('Gabung ruang du
 window.studio48=()=>hal2('Theme Studio',`<div class="p48"><label>Warna aksen <input type="color" value="#12b5c2" onchange="tema({ac:this.value})"></label><label>Latar chat dari foto <input type="file" accept="image/*" onchange="wp48(this)"></label><button class="btn g" onclick="tema({ac:'',wp:''});document.documentElement.style.removeProperty('--ac')">Kembalikan bawaan</button></div>`);
 window.wp48=async el=>{try{const b=await createImageBitmap(el.files[0]),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);tema({wp:`url(${c.toDataURL('image/jpeg',.7)}) center/cover`});T('Latar dipakai')}catch(e){T('Foto tidak bisa dipakai')}};
 
-// ChatHub AI
-window.ai48=()=>hal2('ChatHub AI',`<div class="p48"><div id="al"><p class="mu">Tanya apa saja. Pertanyaanmu dikirim ke server AI.</p></div><input class="fld" id="ai" maxlength="1500" placeholder="Tulis pertanyaan…" onkeydown="if(event.key=='Enter')ask48()"><button class="btn" onclick="ask48()">Kirim</button></div>`);
-window.ask48=async()=>{const i=q('#ai'),t=i.value.trim(),l=q('#al');if(!t)return;i.value='';l.insertAdjacentHTML('beforeend',`<div class="note48 me">${X(t)}</div><div class="note48">Mengetik…</div>`);const o=l.lastElementChild;
- const r=await NXOTP.post('/api/ai',{q:t});o.textContent=r.ok?r.d.a:(r.d.error||'AI belum bisa dihubungi')};
+// ChatHub AI — tampilan chat: orb, sapaan, saran cepat, gelembung, kolom tulis di bawah
+const AC=[['M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10','Ide konten','Beri aku 5 ide konten kreatif untuk dibagikan'],
+ ['M4 20h4L19 9l-4-4L4 16zM13 7l4 4','Tulis pesan','Tolong tuliskan pesan untuk '],
+ ['M5 5h14M5 10h14M5 15h9','Ringkas teks','Ringkas teks berikut: '],
+ ['M4 5h9M8 3v2M6 5c1 4 4 7 7 8M12 5c-1 4-4 7-8 9M14 20l4-9 4 9M15.5 17h5','Terjemahkan','Terjemahkan ke bahasa Inggris: '],
+ ['M4 6h16v14H4zM4 10h16M8 3v4M16 3v4','Susun rencana','Susun rencana hari ini untuk '],
+ [P['❓'],'Jelaskan','Jelaskan dengan bahasa sederhana: ']];
+const md=t=>X(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
+let busy=0;
+window.ai48=()=>{busy=0;hal2('ChatHub AI',`<div class="ai58"><div class="al58" id="al"><div class="hero58"><div class="orb58"></div><small>Hai${me?', '+X(me):''}</small><h4>Selamat datang! Ada yang bisa dibantu?</h4><p>Pilih salah satu saran atau tulis pertanyaanmu.</p><div class="chips58">${AC.map((c,i)=>`<button onclick="ai58c(${i})">${ico(c[0])}${c[1]}</button>`).join('')}</div></div></div><div class="bar58"><input id="ai" maxlength="1500" placeholder="Tulis pertanyaan…" autocomplete="off" onkeydown="if(event.key=='Enter')ask48()"><button class="snd58" aria-label="Kirim" onclick="ask48()">${ico('M5 12h14M13 6l6 6-6 6')}</button></div></div>`)};
+window.ai58c=i=>{const c=AC[i];if(/ $/.test(c[2])){const e=q('#ai');if(e){e.value=c[2];e.focus()}}else ask48(c[2])};
+window.ask48=async t=>{const i=q('#ai'),l=q('#al');if(!i||!l||busy)return;t=String(typeof t=='string'?t:i.value).trim();if(!t)return;i.value='';busy=1;
+ const h=l.querySelector('.hero58');h&&h.remove();
+ l.insertAdjacentHTML('beforeend',`<div class="m58 me">${md(t)}</div><div class="m58 bot"><span class="dots58"><i></i><i></i><i></i></span></div>`);
+ const o=l.lastElementChild;l.scrollTop=l.scrollHeight;
+ let r;try{r=await NXOTP.post('/api/ai',{q:t})}catch(e){r={ok:false,d:{}}}
+ busy=0;if(!o.isConnected)return;
+ o.innerHTML=md(r.ok?r.d.a:((r.d&&r.d.error)||'AI belum bisa dihubungi'));l.scrollTop=l.scrollHeight};
 
 // Premium, bantuan
 window.prem48=()=>hal2('ChatHub Premium',`<div class="p48"><p class="mu">Semua fitur unggulan saat ini gratis.</p></div>${grid(F)}`);
