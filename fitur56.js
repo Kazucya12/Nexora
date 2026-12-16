@@ -32,7 +32,7 @@ function pasang(){
  if(r&&!r.querySelector('.tab56')){
   r.insertAdjacentHTML('beforeend',`<nav class="nav nav56">${nav('r')}</nav>`);
   const t=window.rlTab||'';
-  r.querySelector('.rlh').insertAdjacentHTML('afterend','<div class="tab56">'+[['','Untukmu'],['ikut','Mengikuti'],['trend','Trend']].map(x=>`<button class="${t==x[0]?'on':''}" onclick="window.rlTab='${x[0]}';rlOpen()">${x[1]}</button>`).join('')+'</div>')}
+  r.querySelector('.rlh').insertAdjacentHTML('afterend','<div class="tab56">'+[['ikut','Mengikuti'],['trend','Trend'],['','Untukmu']].map(x=>`<button class="${t==x[0]?'on':''}" onclick="window.rlTab='${x[0]}';rlOpen()">${x[1]}</button>`).join('')+'</div>')}
  const l=q('#fdl');if(l&&!l.querySelector('.tulis56'))l.insertAdjacentHTML('afterbegin','<button class="tulis56" onclick="fdNew()">Apa yang kamu pikirkan?</button>');
  const s=q('#st48');if(s&&!q('.judul56'))s.insertAdjacentHTML('afterend','<h4 class="judul56">Chat Terbaru</h4>');
 }
