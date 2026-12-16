@@ -35,9 +35,18 @@
 #rl{display:flex;flex-direction:column}
 #rl #rlf{position:relative;inset:auto;flex:1 1 0;min-height:0}
 #rl .nav56{order:9;flex:none}
-#rl .tab56{position:absolute;left:0;right:0;top:calc(54px + env(safe-area-inset-top,0px));z-index:7;padding:0 14px;overflow-x:auto;scrollbar-width:none}
-#rl .tab56::-webkit-scrollbar{display:none}
-#rl .tab56 button{flex:none;background:#0005;white-space:nowrap}
-#rl .tab56 button.on{background:color-mix(in srgb,var(--ac) 35%,#0008)}
+/* header ala TikTok: kembali | tab teks di tengah | buat, suara di bawahnya */
+#rl .rlh{height:calc(52px + env(safe-area-inset-top,0px));box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;background:none}
+#rl .rlh b{display:none}
+#rl .rlb{background:none;filter:drop-shadow(0 1px 3px #000a)}
+#rl .rlb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rl #rlm{position:absolute;right:8px;top:calc(52px + env(safe-area-inset-top,0px))}
+#rl .tab56{position:absolute;left:52px;right:52px;top:calc(6px + env(safe-area-inset-top,0px));height:40px;z-index:7;display:flex;justify-content:center;align-items:center;gap:18px;padding:0}
+#rl .tab56 button{position:relative;flex:none;height:40px;padding:0;border:0;border-radius:0;background:none;color:#fff9;font-size:16px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000a}
+#rl .tab56 button.on{color:#fff;font-weight:800;background:none}
+#rl .tab56 button.on::after{content:"";position:absolute;left:50%;bottom:3px;width:28px;height:3px;margin-left:-14px;border-radius:2px;background:#fff}
+/* Reels Saya: tampilkan judul, tanpa tab */
+#rl.mine .rlh b{display:block}
+#rl.mine .tab56{display:none}
 #rl .rlr{bottom:calc(36px + env(safe-area-inset-bottom,0px))}
 #rl .rlcap{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
