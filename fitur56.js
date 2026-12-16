@@ -1,12 +1,13 @@
-// ChatHub fitur56: tata letak baru (navigasi Chat · Reels · + · Profil, Reels, Feed). Tab Beranda dihapus; isinya pindah ke tombol +. Warna memakai variabel tema bawaan.
+// ChatHub fitur56: tata letak baru (navigasi Chat · Grup · Reels · Telepon · Profil, Reels, Feed). Tab Beranda dihapus; isinya pindah ke tombol pintasan (+) di pojok kanan bawah, di atas navigasi. Warna memakai variabel tema bawaan.
 (()=>{
 const q=s=>document.querySelector(s),sb=()=>window.NXO&&NXO.sb&&NXO.sb(),mine=()=>window.NXO&&NXO.mine&&NXO.mine();
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',reel:'M4 4h16v16H4zM4 9h16M10 12l5 3-5 3z',chat:'M4 4h16v12H9l-5 4z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-8 15-8 16 0'};
-const nav=a=>[[0,'chat','Chat','sw(0)'],['r','reel','Reels','rlOpen()'],['+'],[3,'user','Profil','sw(3)']].map(n=>n[0]=='+'
- ?'<button class="plus56" aria-label="Menu pintasan" onclick="buat56()"><i>＋</i></button>'
- :`<button data-t="${n[0]}" class="${a===n[0]?'on':''}" onclick="rlClose();${n[3]}"><span>${ic(I[n[1]])}</span>${n[2]}</button>`).join('');
-// Tombol +: panel pintasan berisi semua isi Beranda lama (Buat, Sosial, Konten, Alat, Reel populer, Trending)
+const I={home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',reel:'M4 4h16v16H4zM4 9h16M10 12l5 3-5 3z',chat:'M4 4h16v12H9l-5 4z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-8 15-8 16 0',
+ group:'M9 11a4 4 0 100-8 4 4 0 000 8M2 21c1-8 13-8 14 0M16 4a4 4 0 010 7M18 14c3 1 4 4 4 7',phone:'M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z'};
+// Navigasi: Chat · Grup · Reels · Telepon · Profil (tab 5 = Grup, 1 = Telepon/Panggilan, 3 = Profil; Reels membuka layar penuh)
+const NV=[[0,'chat','Chat','sw(0)'],[5,'group','Grup','sw(5)'],['r','reel','Reels','rlOpen()'],[1,'phone','Telepon','sw(1)'],[3,'user','Profil','sw(3)']];
+const nav=a=>NV.map(n=>`<button data-t="${n[0]}" class="${a===n[0]?'on':''}" onclick="rlClose();${n[3]}"><span>${ic(I[n[1]])}</span>${n[2]}</button>`).join('');
+// Tombol pintasan (+, pojok kanan bawah): panel berisi semua isi Beranda lama (Buat, Sosial, Konten, Alat, Reel populer, Trending)
 const ik=d=>`<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></i>`;
 const BUAT=[['M4 4h16v12H9l-5 4z','Chat baru',"sub('kon')"],['M9 11a4 4 0 100-8 4 4 0 000 8M2 21c1-8 13-8 14 0M19 8v6M16 11h6','Grup baru',"sub('grup')"],['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z','Pindai QR','qrOpen()'],['M3 10v4h4l8 5V5L7 10zM18 9a4 4 0 010 6','Siaran','blPage()'],['M3 6h6l2 2h10v11H3z','Folder baru','foNew()'],['M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01','Posting foto','fdNew()'],['M4 5h16v14H4zM10 9l5 3-5 3z','Reel baru','rlNew()'],['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8v8M8 12h8','Status baru','sw(4)']];
 function tutup58(){const p=q('#plus58');if(!p)return;p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.innerHTML=''},300)}
@@ -25,9 +26,39 @@ window.buat56=()=>{
  p.innerHTML=`<div class="pb58"></div><div class="pbx58" role="dialog" aria-label="Menu pintasan"><div class="ph58"><h3>Pintasan</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button><button class="ib" data-x58 aria-label="Tutup">✕</button></div><div class="body">${buat}${body.innerHTML}</div></div>`;
  p.classList.add('on')};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){const p=q('#plus58.on');if(p&&!q('#sheet.on')){tutup58()}}});
+// tombol pintasan kecil di pojok, di atas navigasi (tampil di Chat, Grup, Telepon)
+function fab56(){const m=q('#main');if(!m)return;let b=q('#fab56');
+ if(!b){b=document.createElement('button');b.id='fab56';b.setAttribute('aria-label','Pintasan');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';b.onclick=()=>buat56();m.appendChild(b)}
+ b.hidden=![0,5,1].includes(tab)}
+// halaman Grup: daftar semua grup (obrolan yang punya anggota), ketuk = buka
+const ESC=s=>String(s).replace(/</g,'&lt;');
+function grup(){
+ const nv=q('#nav');if(!nv)return;let p=q('#p5');
+ if(!p){p=document.createElement('div');p.id='p5';p.className='pane';p.style.cssText='display:none;flex-direction:column;flex:1;min-height:0';nv.before(p);
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openChat(b.dataset.g)});
+  p.addEventListener('input',e=>{if(e.target.id=='gq56')isiGrup()})}
+ if(tab!==5){return}
+ const keep=p.querySelector('#gq56'),v=keep?keep.value:'';
+ p.innerHTML=`<div class="top"><h3 style="flex:1">Grup</h3><button class="ib" aria-label="Grup baru" onclick="sub('grup')">${ic('M9 11a4 4 0 100-8 4 4 0 000 8M2 21c1-8 13-8 14 0M19 8v6M16 11h6')}</button></div><input class="srch" id="gq56" placeholder="Cari grup…" aria-label="Cari grup" value="${ESC(v).replace(/"/g,'&quot;')}"><div class="body" id="gl56"></div>`;
+ isiGrup()}
+function isiGrup(){
+ const b=q('#gl56'),f=((q('#gq56')||{}).value||'').toLowerCase();if(!b)return;
+ let hd=[];try{hd=S().hid||[]}catch(e){}
+ const L=C.filter(c=>c.g&&!hd.includes(c.n));
+ const R=L.filter(c=>c.n.toLowerCase().includes(f));
+ b.innerHTML=R.map(c=>`<button class="row" data-g="${ESC(c.n)}">${av(c.n,48,c.on)}<span class="m"><b>${ESC(c.n)}</b><span class="mu">${c.m||''}</span></span><span class="r">${c.t||''}${c.u?`<br><span class="bd">${c.u}</span>`:''}</span></button>`).join('')
+  ||(L.length?'<p class="mu" style="padding:24px;text-align:center">Grup tidak ditemukan</p>':'<div class="kosong56"><p class="mu">Belum ada grup.</p><button class="btn" onclick="sub(\'grup\')">Buat grup baru</button></div>')}
+const li=window.list;window.list=()=>{li();if(tab===5&&q('#gl56'))isiGrup()};
+// geser kiri/kanan pindah tab sesuai urutan navigasi (Chat → Grup → Telepon → Profil)
+{let sx=0,sy=0;const URUT=[0,5,1,3];
+ document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true,capture:true});
+ document.addEventListener('touchend',e=>{const t=e.target;if(!t.closest||!t.closest('#main')||t.closest('input,textarea,.chip,.chips,.fchw,[data-noswipe]'))return;
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
+  const i=URUT.indexOf(tab),n=URUT[i+(dx<0?1:-1)];if(i<0||n===undefined)return;e.stopPropagation();sw(n)},{capture:true,passive:true})}
 function pasang(){
- const n=q('#nav');if(n&&!n.querySelector('.plus56'))n.innerHTML=nav(tab);
+ const n=q('#nav');if(n&&!n.querySelector('[data-t="r"]'))n.innerHTML=nav(tab);
  else if(n)n.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==String(tab)));
+ fab56();
  const r=q('#rl');
  if(r&&!r.querySelector('.tab56')){
   r.insertAdjacentHTML('beforeend',`<nav class="nav nav56">${nav('r')}</nav>`);
@@ -53,7 +84,7 @@ async function populer(){
   const u=top.length?(await sb().storage.from('posts').createSignedUrls(top.map(p=>p.media_path),3600)).data:[];
   cache=top.map((p,i)=>`<button onclick="rlOpen(false,'${p.id}')"><video muted playsinline preload="metadata" src="${u[i].signedUrl}#t=0.5"></video><small>❤️ ${p.n}</small></button>`).join('')}catch(e){at=0}
  show()}
-const rd=window.render;window.render=()=>{rd();pasang()};
+const rd=window.render;window.render=()=>{rd();grup();pasang()};
 let raf=0;new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(pasang)}).observe(q('#app'),{childList:true,subtree:true});
 })();
 // tautan Reel yang dibagikan: ?reel=<id>
