@@ -1,11 +1,9 @@
 /* ChatHub fitur56: hanya memakai warna tema bawaan */
 #nav .plus56 i,.nav56 .plus56 i{display:grid;place-items:center;width:52px;height:52px;margin:-10px auto 0;border-radius:50%;background:var(--ac);color:#fff;font:400 30px/1 sans-serif;box-shadow:0 6px 20px color-mix(in srgb,var(--ac) 50%,transparent)}
 #nav svg,.nav56 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-#p5 .top h3 em{font-style:normal;color:var(--ac)}
-.av56{width:40px;height:40px;border-radius:50%;background:var(--card);border:2px solid var(--ac);color:var(--tx);font-weight:700;margin-right:10px}
 .crown56{font-size:64px;filter:drop-shadow(0 0 18px var(--ac))}
-#p5 .ban48{display:flex;align-items:center;justify-content:space-between}
-#p5 .g48{grid-template-columns:repeat(3,1fr);gap:10px}
+#plus58 .ban48{display:flex;align-items:center;justify-content:space-between}
+#plus58 .g48{grid-template-columns:repeat(3,1fr);gap:10px}
 .h56{display:flex;justify-content:space-between;align-items:center}.h56 button{color:var(--mu);font-size:13px}
 .pop56{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pop56 button{position:relative;padding:0;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--card)}
@@ -24,3 +22,15 @@
 .bar49 i{display:none}
 @keyframes putar56{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.bar49{animation:none}}
+
+/* ===== panel tombol + (isi Beranda lama) ===== */
+#plus58{position:absolute;inset:0;z-index:13;display:none}
+#plus58.on{display:block}
+#plus58 .pb58{position:absolute;inset:0;background:#0008;animation:fd .2s}
+#plus58 .pbx58{position:absolute;left:0;right:0;bottom:0;max-width:480px;height:88%;margin:0 auto;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--bd);border-bottom:0;border-radius:30px 30px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+#plus58 .pbx58::before{content:"";flex:none;width:38px;height:5px;margin:8px auto 2px;border-radius:9px;background:var(--mu);opacity:.45}
+#plus58 .ph58{flex:none;display:flex;align-items:center;gap:4px;padding:4px 10px 4px 20px}
+#plus58 .ph58 h3{flex:1;margin:0}
+#plus58 .body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:16px}
+#plus58 .g48{grid-template-columns:repeat(4,1fr)}
+@media(min-width:900px){#plus58{right:auto;width:390px}}
