@@ -1,5 +1,15 @@
 /* ChatHub fitur56: hanya memakai warna tema bawaan */
-#nav .plus56 i,.nav56 .plus56 i{display:grid;place-items:center;width:52px;height:52px;margin:-10px auto 0;border-radius:50%;background:var(--ac);color:#fff;font:400 30px/1 sans-serif;box-shadow:0 6px 20px color-mix(in srgb,var(--ac) 50%,transparent)}
+/* tombol pintasan (+): kecil, di pojok kanan bawah tepat di atas navigasi */
+#fab56{position:absolute;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:3;display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;background:var(--ac);color:#fff;border:0;box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 45%,transparent),0 2px 6px #0006;transition:scale .16s}
+#fab56[hidden]{display:none}
+#fab56:active{scale:.92}
+#fab56 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media(max-width:759px){#main:has(~#chat.has) #fab56{display:none}}
+/* navigasi 5 tombol */
+#nav button,.nav56 button{min-width:0;font-size:10.5px}
+/* halaman Grup */
+#p5 .body{padding-bottom:96px}
+#p5 .kosong56{display:grid;justify-items:center;gap:12px;padding:48px 24px;text-align:center}
 #nav svg,.nav56 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .crown56{font-size:64px;filter:drop-shadow(0 0 18px var(--ac))}
 #plus58 .ban48{display:flex;align-items:center;justify-content:space-between}
