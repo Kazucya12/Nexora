@@ -84,48 +84,47 @@ window.tgl48=()=>{const u=q('#tu').value.trim();if(!ch)return T('Gabung ruang du
 window.studio48=()=>hal2('Theme Studio',`<div class="p48"><label>Warna aksen <input type="color" value="#12b5c2" onchange="tema({ac:this.value})"></label><label>Latar chat dari foto <input type="file" accept="image/*" onchange="wp48(this)"></label><button class="btn g" onclick="tema({ac:'',wp:''});document.documentElement.style.removeProperty('--ac')">Kembalikan bawaan</button></div>`);
 window.wp48=async el=>{try{const b=await createImageBitmap(el.files[0]),k=Math.min(1,900/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);tema({wp:`url(${c.toDataURL('image/jpeg',.7)}) center/cover`});T('Latar dipakai')}catch(e){T('Foto tidak bisa dipakai')}};
 
-// ChatHub AI — tampilan chat: orb, sapaan, saran cepat, gelembung, kolom tulis di bawah
-const AC=[['M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10','Ide konten','Beri aku 5 ide konten kreatif untuk dibagikan'],
- ['M4 20h4L19 9l-4-4L4 16zM13 7l4 4','Tulis pesan','Tolong tuliskan pesan untuk '],
- ['M5 5h14M5 10h14M5 15h9','Ringkas teks','Ringkas teks berikut: '],
- ['M4 5h9M8 3v2M6 5c1 4 4 7 7 8M12 5c-1 4-4 7-8 9M14 20l4-9 4 9M15.5 17h5','Terjemahkan','Terjemahkan ke bahasa Inggris: '],
- ['M4 6h16v14H4zM4 10h16M8 3v4M16 3v4','Susun rencana','Susun rencana hari ini untuk '],
- [P['❓'],'Jelaskan','Jelaskan dengan bahasa sederhana: ']];
+// ChatHub AI — tampilan awal sederhana: sapaan sesuai waktu, kolom tulis, saran singkat
+const AC=[['Tulis pesan','Tolong tuliskan pesan untuk '],['Terjemahkan','Terjemahkan ke bahasa Inggris: '],['Ringkas teks','Ringkas teks berikut: '],['Ide konten','Beri aku 5 ide konten kreatif untuk dibagikan']];
+// width/height ditulis di SVG supaya ikon tidak membesar kalau CSS gagal dimuat
+const sv58=(d,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const MATAHARI='M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5';
+function waktu58(j=new Date().getHours()){
+ if(j>=4&&j<11)return['Selamat pagi','Mau mulai dari mana hari ini?','M7 17a5 5 0 0 1 10 0M3 17h2M19 17h2M5.5 10.5 7 12M18.5 10.5 17 12M12 4v5M9.5 6.5 12 4l2.5 2.5M3 21h18'];
+ if(j>=11&&j<15)return['Selamat siang','Ada yang bisa dibantu siang ini?',MATAHARI];
+ if(j>=15&&j<18)return['Selamat sore','Apa yang mau diselesaikan sore ini?','M7 17a5 5 0 0 1 10 0M3 17h2M19 17h2M5.5 10.5 7 12M18.5 10.5 17 12M12 4v5M9.5 6.5 12 9l2.5-2.5M3 21h18'];
+ return['Selamat malam','Ada yang ingin dibahas malam ini?','M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z']}
 const md=t=>X(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');
 let busy=0;
-// gaya halaman AI disisipkan dari JS supaya tidak bergantung pada bundel CSS
+// gaya halaman AI disisipkan dari JS, jadi cukup mengganti file ini
 const CSS58=`#sub .body:has(.ai58){display:flex;flex-direction:column;overflow:hidden;padding:0}
-.ai58{flex:1;min-height:0;display:flex;flex-direction:column}
-.al58{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:14px 16px}
-.orb58{width:84px;height:84px;border-radius:50%;margin:10px auto 14px;background:radial-gradient(circle at 34% 28%,#fffc,#fff0 38%),conic-gradient(from 210deg,var(--ac),#4ff5e8,#0b4f66,#6a8dff,var(--ac));box-shadow:0 0 34px var(--glow),inset 0 -8px 18px #0005;animation:orb58 6s ease-in-out infinite}
-@keyframes orb58{50%{transform:translateY(-5px) rotate(12deg)}}
-.hero58{text-align:center;display:flex;flex-direction:column;align-items:center;padding-top:6px}
-.hero58 small{color:var(--mu);font-size:13px}
-.hero58 h4{margin:4px 0 6px;font-size:21px;line-height:1.25}
-.hero58 p{color:var(--mu);font-size:13px;margin:0 0 16px}
-.chips58{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.chips58 button{display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:12px;background:var(--gl);border:1px solid var(--bd);color:var(--tx);font-size:13px;box-shadow:inset 0 1px 0 var(--hi)}
-.chips58 button:active{transform:scale(.96)}
-.chips58 svg{width:16px;height:16px;fill:none;stroke:var(--ac);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.m58{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;word-break:break-word;font-size:14.5px}
+.ai58{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
+.al58{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:18px}
+.hero58{margin:auto;text-align:center;padding:0 8px}
+.hero58 svg{color:var(--ac);display:block;margin:0 auto 12px}
+.hero58 h4{margin:0 0 8px;font-size:27px;font-weight:600;line-height:1.25;word-break:break-word}
+.hero58 p{margin:0;color:var(--mu);font-size:14px}
+.chips58{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 14px 10px}
+.chips58 button{flex:none;margin:0;padding:8px 14px;border-radius:20px;background:transparent;border:1px solid var(--bd);color:var(--tx);font:inherit;font-size:13px}
+
+.m58{line-height:1.55;word-break:break-word;font-size:15px}
 .m58 code{background:#0004;padding:1px 5px;border-radius:6px}
-.m58.me{align-self:flex-end;border-bottom-right-radius:6px;color:#fff;background:linear-gradient(145deg,var(--ac),#128ac4 60%,#0b6a9a);box-shadow:inset 0 1px 0 #ffffff55,0 6px 16px var(--glow)}
-.m58.bot{align-self:flex-start;position:relative;margin-left:34px;border-bottom-left-radius:6px;background:var(--gl);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi)}
-.m58.bot::before{content:"";position:absolute;left:-34px;bottom:0;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffc,#fff0 40%),conic-gradient(from 210deg,var(--ac),#4ff5e8,#0b4f66,var(--ac));box-shadow:0 0 10px var(--glow)}
-.dots58{display:inline-flex;gap:5px;padding:4px 2px}
+.m58.me{align-self:flex-end;max-width:84%;padding:10px 14px;border-radius:18px;background:var(--gl);border:1px solid var(--bd)}
+.m58.bot{align-self:stretch}
+.dots58{display:inline-flex;gap:5px}
 .dots58 i{width:7px;height:7px;border-radius:50%;background:var(--mu);animation:dot58 1s infinite}
 .dots58 i:nth-child(2){animation-delay:.15s}.dots58 i:nth-child(3){animation-delay:.3s}
-@keyframes dot58{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
-.bar58{flex:none;display:flex;align-items:center;gap:8px;margin:6px 14px calc(12px + env(safe-area-inset-bottom,0px));padding:6px 6px 6px 16px;border-radius:26px;background:var(--gl);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
-.bar58 input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font-size:15px;padding:8px 0}
-.snd58{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;box-shadow:0 4px 14px var(--glow)}
-.snd58 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){.orb58,.dots58 i{animation:none}}`;
-const gaya58=()=>{if(!document.getElementById('css58')){const e=document.createElement('style');e.id='css58';e.textContent=CSS58;document.head.appendChild(e)}};
-window.ai48=()=>{busy=0;gaya58();hal2('ChatHub AI',`<div class="ai58"><div class="al58" id="al"><div class="hero58"><div class="orb58"></div><small>Hai${me?', '+X(me):''}</small><h4>Selamat datang! Ada yang bisa dibantu?</h4><p>Pilih salah satu saran atau tulis pertanyaanmu.</p><div class="chips58">${AC.map((c,i)=>`<button onclick="ai58c(${i})">${ico(c[0])}${c[1]}</button>`).join('')}</div></div></div><div class="bar58"><input id="ai" maxlength="1500" placeholder="Tulis pertanyaan…" autocomplete="off" onkeydown="if(event.key=='Enter')ask48()"><button class="snd58" aria-label="Kirim" onclick="ask48()">${ico('M5 12h14M13 6l6 6-6 6')}</button></div></div>`)};
-window.ai58c=i=>{const c=AC[i];if(/ $/.test(c[2])){const e=q('#ai');if(e){e.value=c[2];e.focus()}}else ask48(c[2])};
+@keyframes dot58{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.bar58{flex:none;display:flex;align-items:center;gap:8px;margin:0 14px calc(12px + env(safe-area-inset-bottom,0px));padding:7px 7px 7px 18px;border-radius:28px;background:var(--gl);border:1px solid var(--bd)}
+.bar58 input{flex:1;min-width:0;margin:0;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:15px;padding:8px 0}
+.snd58{flex:none;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff}
+@media(prefers-reduced-motion:reduce){.dots58 i{animation:none}}`;
+const gaya58=()=>{let e=document.getElementById('css58');if(!e){e=document.createElement('style');e.id='css58';document.head.appendChild(e)}e.textContent=CSS58};
+window.ai48=()=>{busy=0;gaya58();const[s,p,d]=waktu58(),n=me?', '+X(me.charAt(0).toUpperCase()+me.slice(1)):'';
+ hal2('ChatHub AI',`<div class="ai58"><div class="al58" id="al"><div class="hero58">${sv58(d,40)}<h4>${s}${n}</h4><p>${p}</p></div></div><div class="chips58" data-noswipe="1">${AC.map((c,i)=>`<button onclick="ai58c(${i})">${c[0]}</button>`).join('')}</div><div class="bar58"><input id="ai" maxlength="1500" placeholder="Tulis pertanyaan…" autocomplete="off" onkeydown="if(event.key=='Enter')ask48()"><button class="snd58" aria-label="Kirim" onclick="ask48()">${sv58('M12 19V5M6 11l6-6 6 6',20)}</button></div></div>`)};
+window.ai58c=i=>{const c=AC[i];if(/ $/.test(c[1])){const e=q('#ai');if(e){e.value=c[1];e.focus()}}else ask48(c[1])};
 window.ask48=async t=>{const i=q('#ai'),l=q('#al');if(!i||!l||busy)return;t=String(typeof t=='string'?t:i.value).trim();if(!t)return;i.value='';busy=1;
- const h=l.querySelector('.hero58');h&&h.remove();
+ l.querySelector('.hero58')?.remove();document.querySelector('.chips58')?.remove();
  l.insertAdjacentHTML('beforeend',`<div class="m58 me">${md(t)}</div><div class="m58 bot"><span class="dots58"><i></i><i></i><i></i></span></div>`);
  const o=l.lastElementChild;l.scrollTop=l.scrollHeight;
  let r;try{r=await NXOTP.post('/api/ai',{q:t})}catch(e){r={ok:false,d:{}}}
