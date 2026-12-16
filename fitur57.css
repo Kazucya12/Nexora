@@ -1,0 +1,41 @@
+/* fitur57 — rapikan Profil (pintasan ringkas) dan Beranda (fitur dikelompokkan) */
+
+/* ===== Profil: pintasan 4 kolom menggantikan banner Premium + kartu besar ===== */
+#pro32 .x48:not([data-k57]){display:none}
+#app #pro32 .x48[data-k57]{margin-top:6px;padding:0 12px}
+.sc57{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.sc57 button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:6px 2px;background:none;border:0;color:var(--tx);font-size:11px;font-weight:600}
+.sc57 i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--ac) 16%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+.sc57 svg{width:22px;height:22px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc57 button:active i{transform:scale(.93)}
+.sc57 .gold svg{stroke:#f5c542;fill:#f5c54255}
+.sc57 .gold i{border-color:#f5c54299}
+.sc57 span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* ===== Profil: daftar teman jadi deret avatar kecil (ketuk = kirim pesan) ===== */
+#app #pro32 .p32friends{gap:14px;padding:0 16px 8px}
+#app #pro32 .p32card{position:relative;flex:0 0 66px;padding:0;border:0;border-radius:0;background:none}
+#app #pro32 .p32card .av{width:56px!important;height:56px!important;font-size:22px!important}
+#app #pro32 .p32card b{margin-top:6px;font-size:12px;font-weight:600}
+#app #pro32 .p32card>span{display:none}
+#app #pro32 .p32card>button{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;font-size:0;background:none}
+#app #pro32 .p32plus{width:56px;height:56px}
+#app #pro32 .p32sec{padding:10px 16px 8px}
+
+/* ===== Profil: Sorotan & tombol lebih hemat tempat ===== */
+#app #pro32 .p32act{padding:12px 16px 2px}
+#p32hl .sec{padding-top:6px;font-size:13px}
+#p32hl .hlrow{padding-bottom:6px;gap:10px}
+#p32hl .hlrow button{width:58px}
+#p32hl .hlc{width:50px;height:50px}
+
+/* ===== Beranda: fitur dikelompokkan, ubin 4 kolom tanpa teks kecil ===== */
+.g48.k57{grid-template-columns:repeat(4,1fr);gap:4px}
+.g48.k57 .c48{min-width:0;padding:8px 2px;gap:6px;border:0;border-radius:14px;background:none;box-shadow:none}
+.g48.k57 .c48 small{display:none}
+.g48.k57 .c48 b{font-size:11px;font-weight:600;line-height:1.2;text-align:center}
+.g48.k57 .c48 i{width:46px;height:46px}
+.g48.k57 .c48:active i{transform:scale(.93)}
+#p5 .body h4{font-size:14px}
+#p5 .ban48{padding:12px 16px}
+#p5 .ban48 .crown56{font-size:44px}
