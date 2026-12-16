@@ -39,3 +39,14 @@
 #p5 .body h4{font-size:14px}
 #p5 .ban48{padding:12px 16px}
 #p5 .ban48 .crown56{font-size:44px}
+
+/* ===== Reels: nav di bawah, tab (Untukmu/Mengikuti/Trend) di bawah judul, tidak menumpuk ===== */
+#rl{display:flex;flex-direction:column}
+#rl #rlf{position:relative;inset:auto;flex:1 1 0;min-height:0}
+#rl .nav56{order:9;flex:none}
+#rl .tab56{position:absolute;left:0;right:0;top:calc(54px + env(safe-area-inset-top,0px));z-index:7;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+#rl .tab56::-webkit-scrollbar{display:none}
+#rl .tab56 button{flex:none;background:#0005;white-space:nowrap}
+#rl .tab56 button.on{background:color-mix(in srgb,var(--ac) 35%,#0008)}
+#rl .rlr{bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+#rl .rlcap{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
