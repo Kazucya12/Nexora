@@ -25,7 +25,7 @@ window.rowMenu=n=>{sheet(`<h3>${esc(n)}</h3>`+[['📌',has('pin',n)?'Lepas semat
 window.rowDo=(k,n)=>{if(k=='pin'||k=='fav')flip(k,n);else if(k=='u'){const c=C.find(x=>x.n==n);if(c){c.u=c.u?0:1;save()}}else{cur=n;return k=='ar'?arT():muSheet()}list()};
 
 // ---------- navigasi, header, FAB ----------
-function badge(){const b=$('#nav [data-t="0"] span');if(!b)return;const u=C.filter(c=>c.u).length;b.innerHTML=ic('home')+(u?`<sup>${u}</sup>`:'')}
+function badge(){const b=$('#nav [data-t="0"] span');if(!b)return;const u=C.filter(c=>c.u).length;b.querySelectorAll('sup').forEach(x=>x.remove());if(u)b.insertAdjacentHTML('beforeend',`<sup>${u}</sup>`)}
 const fab=document.createElement('button');fab.id='fab';fab.textContent='＋';fab.setAttribute('aria-label','Buat baru');$('#main').appendChild(fab);
 fab.onclick=()=>sheet('<h3>Buat baru</h3>'+sr('👤','Cari pengguna','',"sub('kon')")+sr('👥','Grup baru','',"sub('grup')")+sr('🔳','Pindai / Kode QR','','qrOpen()')+sr('📣','Daftar siaran','','blPage()')+sr('🌐','Komunitas & saluran','','sw(2)')+sr('📁','Folder baru','','foNew()'));
 window.tap11=l=>{const b=$(`#p0 .top [aria-label="${l}"]`)||[...document.querySelectorAll('#p0 .top .ib:not(.n11)')].find(x=>x.textContent==l);b&&b.click()};
