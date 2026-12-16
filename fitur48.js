@@ -1,4 +1,4 @@
-// ChatHub fitur48 — Beranda, Explore, profil premium, Vault, Living Messages, Together, Theme Studio, AI
+// ChatHub fitur48 — isi menu + (dulu Beranda/Explore), profil premium, Vault, Living Messages, Together, Theme Studio, AI
 (()=>{
 const q=s=>document.querySelector(s),X=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P={
@@ -104,7 +104,7 @@ function angka(){const s=q('#pro32 .p32stat');if(!s||!sbf())return;let a=s.query
 window.fw48=async()=>{if(!sbf())return;await muat(true);if(FW.no)return T('Jalankan supabase-follows.sql dulu');const ids=NXO.ids()||{};GL=Object.keys(ids);
  sheet('<h3>Ikuti teman</h3>'+(GL.map((n,i)=>sr(FW.out.has(ids[n])?'✓':'+',X(n),FW.out.has(ids[n])?'Mengikuti · ketuk untuk berhenti':'Ketuk untuk mengikuti',`ft48(${i})`)).join('')||'<p class="mu">Belum ada teman.</p>'))};
 window.ft48=async i=>{const sb=sbf(),id=(NXO.ids()||{})[GL[i]];if(!sb||!id)return;const r=FW.out.has(id)?await sb.from('follows').delete().eq('follower',NXO.mine().id).eq('following',id):await sb.from('follows').insert({following:id});if(r.error)return T('Gagal, coba lagi');sheetX();fw48()};
-// sisipkan ke Beranda, profil, pengaturan (aman dipanggil berulang)
+// sisipkan ke daftar chat, profil, pengaturan (aman dipanggil berulang)
 function pasang(){
  const top=q('#p0 .top');
  if(top&&!top.querySelector('.me48')){const h=top.querySelector('h3');if(h){h.className='me48';h.innerHTML=`${av(me,42)}<span>${X(me)}<small>Online</small></span>`}}
@@ -119,7 +119,8 @@ function pasang(){
 }
 window.badge48=()=>{const n=Object.values(M).flat().filter(m=>m&&m.me).length;hal2('Badge','<div class="p48">'+[['🌱 Sapaan pertama',1],['💬 Aktif mengobrol',50],['🏆 Legenda chat',500]].map(x=>`<div class="note48"><span>${x[0]}</span><b>${Math.min(n,x[1])}/${x[1]}</b></div>`).join('')+'</div>')};
 
-const rd=window.render;window.render=()=>{rd();let p=q('#p5');if(!p){p=document.createElement('div');p.id='p5';p.className='pane';q('#nav').before(p)}p.style.cssText=`display:${tab==5?'flex':'none'};flex-direction:column;flex:1;min-height:0`;if(tab==5)p.innerHTML=exp48();pasang()};
+// tab Beranda dihapus: isi exp48() sekarang dibuka dari tombol + (lihat fitur56.js)
+const rd=window.render;window.render=()=>{rd();pasang()};
 let raf=0;new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(pasang)}).observe(q('#app'),{childList:true,subtree:true});
 
 // layar pembuka Masuk / Daftar
