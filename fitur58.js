@@ -114,7 +114,7 @@ function gate(gid,ask){
 async function open(rows,meId){
  for(const r of rows||[]){
   const e=r&&r.meta&&r.meta.e2g;if(!r||r.sender==meId)continue;
-  if(!e){if((r.kind=='text'||r.kind=='edit')&&!DECOY.includes(r.body))r.body='🔓 '+(r.body||'');continue}
+  if(!e){continue}
   try{
    if(e.v!=1||typeof e.iv!='string'||typeof e.ct!='string')throw new Error('format');
    const key=await getKey(r.group_id,r.sender,e.k);
