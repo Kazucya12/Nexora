@@ -20,7 +20,7 @@ async function rl(req, res, name, max, sec) {
   let e = mem.get(key);
   if (!e || e.exp < now) { e = { n: 0, exp: now + sec * 1000 }; mem.set(key, e); }
   e.n++;
-  if (e.n > max) { res.setHeader('Retry-After', String(sec)); res.status(429).json({ error: 'terlalu sering, coba lagi sebentar' }); return false; }
+  if (e.n > max) { res.setHeader('Retry-After', String(sec)); res.status(429).json({ ok: false, error: 'terlalu sering, coba lagi sebentar' }); return false; }
   return true;
 }
 module.exports = rl;
