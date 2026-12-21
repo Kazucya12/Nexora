@@ -17,7 +17,7 @@ const hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
 const GID=/^[0-9a-f-]{36}$/i,KID=/^[0-9a-f]{16}$/,MIME=/^[\w.+\/-]{1,100}(;codecs=[\w.,]+)?$/;
 const DECOY=['🧩','🗳️'];
 const LOCK='🔒 Pesan terenkripsi — tidak bisa dibuka di perangkat ini';
-let off=0,wt=0;const status={};
+let off=0,wt=0;const status={},why={};
 const warn=m=>{if(Date.now()-wt<60000)return;wt=Date.now();try{T(m)}catch(e){}};
 
 // ---------- penyimpanan kunci pengirim (di perangkat) ----------
@@ -39,11 +39,12 @@ const locks={};
 function prep(gid){const p=(locks[gid]||Promise.resolve()).catch(()=>{}).then(()=>prep1(gid));locks[gid]=p;return p}
 async function prep1(gid){
  try{
+  delete why[gid];
   const sb=SB(),me=ME();
   if(off||!sb||!me||!GID.test(gid||'')||!window.NXE||!NXE.ready())return null;
   const ids=await members(gid);if(!ids||!ids.includes(me.id))return null;
   const fps={};
-  for(const id of ids){const p=await NXE.peer(id);if(!p||!p.pub){status[gid]=0;warn('Grup: ada anggota yang belum mengaktifkan enkripsi, pesan dikirim tanpa enkripsi');return null}fps[id]=p.fp}
+  for(const id of ids){const p=await NXE.peer(id);if(!p||!p.pub){if(NXE.noKey(id)){status[gid]=0;why[gid]=id}return null}fps[id]=p.fp}
   const S=load();let g=S[gid];
   if(g&&Object.keys(g.w||{}).some(i=>!ids.includes(i))){ // ada anggota keluar -> ganti kunci
    g={kid:'',k:'',w:{},old:{...(g.old||{}),[g.kid]:g.k}}}
@@ -105,9 +106,15 @@ async function getKey(gid,sender,kid){
   key=await aes(b64(raw))}
  rk.set(ck,key);return key}
 
+function gate(gid,ask){
+ if(!window.NXE)return'wait';
+ if(!NXE.ready()||!why[gid])return NXE.hold();
+ return NXE.consent('g:'+gid+':'+why[gid],'Ada anggota grup yang belum mengaktifkan enkripsi. Kirim ke grup ini TANPA enkripsi?',ask)}
+
 async function open(rows,meId){
  for(const r of rows||[]){
-  const e=r&&r.meta&&r.meta.e2g;if(!e||r.sender==meId)continue;
+  const e=r&&r.meta&&r.meta.e2g;if(!r||r.sender==meId)continue;
+  if(!e){if((r.kind=='text'||r.kind=='edit')&&!DECOY.includes(r.body))r.body='🔓 '+(r.body||'');continue}
   try{
    if(e.v!=1||typeof e.iv!='string'||typeof e.ct!='string')throw new Error('format');
    const key=await getKey(r.group_id,r.sender,e.k);
@@ -137,7 +144,7 @@ if(dr0)window.draw=()=>{dr0();
 const oc0=window.openChat;
 if(oc0)window.openChat=n=>{oc0(n);try{const c=C.find(x=>x.n==n);if(c&&c.gid&&window.NXE)prep(c.gid).then(()=>{if(typeof cur!='undefined'&&cur==n&&window.draw)draw()})}catch(e){}};
 
-window.NXG={prep,encBlob,seal,open,decBlob,status:()=>status};
+window.NXG={gate,prep,encBlob,seal,open,decBlob,status:()=>status};
 
 // ---------- cadangan: sertakan paket stiker pribadi ----------
 const STK_MAX=24,SIMG=/^image\/(png|gif|webp|jpeg)$/;
