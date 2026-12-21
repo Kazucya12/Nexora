@@ -25,6 +25,7 @@ public class NxActionReceiver extends BroadcastReceiver {
         final String from = NxMessagingService.nz(i.getStringExtra("from"));
         final String cid = NxMessagingService.nz(i.getStringExtra("cid"));
         final boolean group = i.getBooleanExtra("group", false);
+        final String gid = NxMessagingService.nz(i.getStringExtra("gid"));
         final NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
 
         if ("nx.dismiss".equals(act)) {
@@ -64,8 +65,8 @@ public class NxActionReceiver extends BroadcastReceiver {
                 try {
                     String apiAct = decline ? "decline" : reply ? (group ? "greply" : "reply") : "read";
                     JSONObject x = null;
-                    if (reply && !group) {
-                        x = seal(c, from, text); // gagal = tidak dikirim, tidak pernah teks polos
+                    if (reply) {
+                        x = group ? sealGroup(c, gid, text) : seal(c, from, text); // gagal = tidak dikirim, tidak pernah teks polos
                         ok = x != null && post(api, rt, apiAct, "", x.getString("cid"), x.getJSONObject("e2"));
                     } else ok = post(api, rt, apiAct, text, cid, null);
                 } catch (Exception e) {
@@ -97,6 +98,7 @@ public class NxActionReceiver extends BroadcastReceiver {
                         Map<String, String> d = new HashMap<String, String>();
                         d.put("type", group ? "group" : "chat");
                         d.put("from", from);
+                        d.put("gid", gid);
                         d.put("rt", rt);
                         d.put("api", api);
                         NxMessagingService.show(c, d, "⚠ Balasan gagal terkirim. Buka chat ini di aplikasi, lalu coba lagi");
@@ -124,6 +126,26 @@ public class NxActionReceiver extends BroadcastReceiver {
         ci.updateAAD((k.getString("me") + "|" + k.getString("peer") + "|" + cid + "|text").getBytes("UTF-8"));
         byte[] ct = ci.doFinal(new JSONObject().put("b", text).put("m", new JSONObject()).toString().getBytes("UTF-8"));
         JSONObject e2 = new JSONObject().put("v", 1).put("sp", k.getJSONObject("sp")).put("rp", k.getJSONObject("rp"))
+                .put("iv", android.util.Base64.encodeToString(iv, 2)).put("ct", android.util.Base64.encodeToString(ct, 2));
+        return new JSONObject().put("cid", cid.toString()).put("e2", e2);
+    }
+
+    /** Sama dengan seal() di fitur58.js: AAD = gid|pengirim|cid|text|kid|m */
+    static JSONObject sealGroup(Context c, String gid, String text) throws Exception {
+        String raw = c.getSharedPreferences("nxe2e", 0).getString("g:" + gid, "");
+        if (raw.isEmpty()) return null;
+        JSONObject k = new JSONObject(raw);
+        byte[] iv = new byte[12], id = new byte[10];
+        java.security.SecureRandom rnd = new java.security.SecureRandom();
+        rnd.nextBytes(iv); rnd.nextBytes(id);
+        StringBuilder cid = new StringBuilder();
+        for (byte v : id) cid.append(String.format("%02x", v));
+        String kid = k.getString("kid");
+        javax.crypto.Cipher ci = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        ci.init(1, new javax.crypto.spec.SecretKeySpec(android.util.Base64.decode(k.getString("key"), 0), "AES"), new javax.crypto.spec.GCMParameterSpec(128, iv));
+        ci.updateAAD((gid + "|" + k.getString("me") + "|" + cid + "|text|" + kid + "|m").getBytes("UTF-8"));
+        byte[] ct = ci.doFinal(new JSONObject().put("b", text).put("m", JSONObject.NULL).toString().getBytes("UTF-8"));
+        JSONObject e2 = new JSONObject().put("v", 1).put("k", kid)
                 .put("iv", android.util.Base64.encodeToString(iv, 2)).put("ct", android.util.Base64.encodeToString(ct, 2));
         return new JSONObject().put("cid", cid.toString()).put("e2", e2);
     }
