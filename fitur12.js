@@ -24,7 +24,7 @@ const ID=/^[a-z0-9]{1,40}$/i, safe=v=>String(v||'file').replace(/[<>"'`&\\]/g,''
 const toData=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
 
 async function media(r,o){const x=r.meta||{};
- if(r.kind=='loc'){const lat=+x.lat,lng=+x.lng;if(isFinite(lat)&&isFinite(lng))o.loc={lat,lng};return}
+ if(r.kind=='loc'){const lat=+x.lat,lng=+x.lng;if(isFinite(lat)&&isFinite(lng)){o.loc={lat,lng};const e=+x.ll;if(e>Date.now()&&e<Date.now()+9*36e5)o.lv=e}return}
  let d=await sb.storage.from('media').download(`${r.sender}/${r.recipient}/${r.client_id}`);
  if(d.error)d=await sb.storage.from('media').download(`${r.sender}/${r.recipient}/${r.client_id}`);
  let b=d.data;if(!b){o.x='📎 Media tidak tersedia';return}
@@ -41,6 +41,10 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
   const miss=[...new Set(data.map(r=>r.sender==mine.id?r.recipient:r.sender))];const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);if(!P)break;
   for(const r of data){const out=r.sender==mine.id,p=P.find(x=>x.id==(out?r.recipient:r.sender));if(!p||!/^[a-z0-9_]{3,20}$/.test(p.username)||!ID.test(r.client_id))continue;const n=contact(p.username,p.id);if(!out&&blk(n))continue;
    const pm=r.meta||{};
+   // pembaruan lokasi langsung dari lawan bicara (kind 'loc' + meta.ref = id pesan lokasi awal); bukan pesan baru
+   if(r.kind=='loc'&&pm.ref){if(out)continue;const ref=String(pm.ref);if(!ID.test(ref))continue;const lm=M[n].find(x=>x.id=='r'+ref);
+    if(lm&&lm.loc&&lm.lv){if(pm.end)lm.lv=Date.now();else if(lm.lv>Date.now()){const la=+pm.lat,ln=+pm.lng;if(isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180){lm.loc={lat:la,lng:ln};lm.lu=Date.now()}}}
+    continue}
    if(r.kind=='text'&&pm.bd&&window.bdRecv){bdRecv(n,pm,out);continue}
    if(r.kind=='text'&&(pm.pv||pm.pc||pm.gv)){const ref=String(pm.pv||pm.pc||pm.gv);if(!ID.test(ref))continue;const cm=pm.o?out:!out,m=M[n].find(m=>m.id==(cm?ref:'r'+ref));
     if(m&&m.poll){if(pm.pc){if(pm.o)m.poll.cl=1}
@@ -79,7 +83,7 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   else if(m.ct){row.kind='ct';row.meta={name:String(m.ct.name||''),phone:String(m.ct.phone||'')}}
   else if(m.once){if(!IMG.test(m.img||'')){m.net=2;continue}row.kind='once';row.img=m.img}
   else if(m.img||m.stk){row.kind=m.img?'img':'stk';row.img=m.img||m.stk}
-  else if(m.loc){row.kind='loc';row.meta=m.loc}
+  else if(m.loc){row.kind='loc';row.meta=m.ll?{...m.loc,ll:m.ll}:m.loc}
   else if(m.vn){row.kind='vn';blob=await(await fetch(m.vn)).blob()}
   else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video')};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
   else{row.kind='text';row.body=plain(m.x||'')}
@@ -94,8 +98,8 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
    if(error&&!/exist|Duplicate/i.test(error.message)){if(temp(error))return;fail(m,error,n);continue}}
   const{error}=await sb.from('messages').insert(row);
   if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(m.sth&&error.code=='23514'){delete m.sth;save();setTimeout(flush,60)}else if(temp(error))return;else fail(m,error,n)}
-  for(const e of [...(O().ev||[])]){if(window.NXE&&(e.kind=='edit'||e.kind=='re'||e.kind=='text')&&!(e.meta&&e.meta.e2)){const sl=await NXE.seal(e,e.recipient,null);if(sl)put({ev:(O().ev||[]).map(x=>x.client_id==e.client_id?e:x)})}
-  if((e.kind=='edit'||e.kind=='re'||e.kind=='text')&&!(e.meta&&e.meta.e2)&&(!window.NXE||await NXE.gate(e.recipient,false)!='send'))continue;
+  for(const e of [...(O().ev||[])]){if(window.NXE&&(e.kind=='edit'||e.kind=='re'||e.kind=='text'||e.kind=='loc')&&!(e.meta&&e.meta.e2)){const sl=await NXE.seal(e,e.recipient,null);if(sl)put({ev:(O().ev||[]).map(x=>x.client_id==e.client_id?e:x)})}
+  if((e.kind=='edit'||e.kind=='re'||e.kind=='text'||e.kind=='loc')&&!(e.meta&&e.meta.e2)&&(!window.NXE||await NXE.gate(e.recipient,false)!='send'))continue;
   const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
@@ -106,6 +110,8 @@ const pev=(m,k,x)=>{const to=(O().ids||{})[cur];if(!to||!mine||!m||!m.poll)retur
 const pv0=window.pv;window.pv=(id,i)=>{pv0(id,i);const m=fm(id);if(m&&m.poll&&!m.poll.cl)pev(m,'pv',{i:m.poll.o.map((o,j)=>o.v.includes('me')?j:-1).filter(j=>j>=0)})};
 window.gmSend=(m,x)=>pev(m,'gv',x);
 window.bdSend=op=>{const to=(O().ids||{})[cur];if(!to||!mine)return;put({ev:[...(O().ev||[]),{sender:mine.id,recipient:to,client_id:rid(),kind:'text',body:'🧩',meta:op}]});flush()};
+window.llSend=(n,ref,p,end)=>{const to=(O().ids||{})[n];if(!to||!mine||!ID.test(String(ref)))return;const meta=end?{ref,end:1}:{ref,lat:+(+p.lat).toFixed(6),lng:+(+p.lng).toFixed(6)};
+ put({ev:[...(O().ev||[]).filter(e=>!(e.kind=='loc'&&e.meta&&e.meta.ref==ref)),{sender:mine.id,recipient:to,client_id:rid(),kind:'loc',meta}]});flush()};
 const pc0=window.pClose;window.pClose=id=>{const m=fm(id);pc0(id);if(m&&m.poll&&m.me)pev(m,'pc',{})};
 
 // ---------- blokir & laporan online (butuh blokir-laporan.sql) ----------
