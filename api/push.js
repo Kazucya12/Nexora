@@ -27,6 +27,23 @@ async function accessToken(sa) {
   return cache.t;
 }
 
+// Kirim satu pesan FCM. Coba ulang sekali bila 429/5xx/jaringan. Token dihapus HANYA bila FCM bilang token sudah tidak terdaftar
+// (dulu semua 400 ikut menghapus token, termasuk 400 karena isi pesan salah, jadi token sehat bisa hilang). Kegagalan dicatat di log Vercel.
+async function fcm(url, at, db, token, message) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+      if (r.ok) return true;
+      const txt = await r.text().catch(() => '');
+      if (r.status === 404 || (r.status === 400 && /UNREGISTERED|registration token|not a valid FCM/i.test(txt))) { await db.from('push_tokens').delete().eq('token', token); return false; }
+      console.error('fcm', r.status, txt.slice(0, 200));
+      if (r.status !== 429 && r.status < 500) return false;
+    } catch (e) { console.error('fcm net', e && e.message); }
+    await new Promise((ok) => setTimeout(ok, 400));
+  }
+  return false;
+}
+
 const LABEL = { img: '📷 Foto', stk: '🏷️ Stiker', once: '👁️ Foto sekali lihat', vn: '🎤 Pesan suara', video: '🎬 Video', file: '📎 File', loc: '📍 Lokasi', ct: '👤 Kontak', cap: '⏳ Kapsul Waktu' };
 
 // Story baru -> notifikasi ke orang yang menyalakan "Dapatkan notifikasi" (tabel story_watch).
@@ -51,15 +68,11 @@ async function storyPush(b, rec, sa, res) {
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
     let sent = 0;
     await Promise.all(tokens.map(async (token) => {
-      const r = await fetch(url, {
-        method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: { token, data: { nx: '1', type: 'story', from, body }, android: { priority: 'HIGH', ttl: '86400s' } } }),
-      });
-      if (r.ok) sent++;
-      else if (r.status === 404 || r.status === 400) await db.from('push_tokens').delete().eq('token', token);
+      if (await fcm(url, at, db, token, { token, data: { nx: '1', type: 'story', from, body }, android: { priority: 'HIGH', ttl: '86400s' } })) sent++;
     }));
     return res.status(200).json({ ok: true, sent });
   } catch (e) {
+    console.error('push gagal', e && e.message);
     return res.status(500).json({ ok: false, error: 'gagal kirim' });
   }
 }
@@ -89,15 +102,11 @@ async function groupPush(b, rec, sa, req, res) {
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
     let sent = 0;
     await Promise.all(rows.map(async (row) => {
-      const r = await fetch(url, {
-        method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: { token: row.token, data: { nx: '1', type: 'group', from: title, body: who + ': ' + text, api, rt: sign(String(row.user_id), gid) }, android: { priority: 'HIGH', ttl: '86400s' } } }),
-      });
-      if (r.ok) sent++;
-      else if (r.status === 404 || r.status === 400) await db.from('push_tokens').delete().eq('token', row.token);
+      if (await fcm(url, at, db, row.token, { token: row.token, data: { nx: '1', type: 'group', from: title, body: who + ': ' + text, api, rt: sign(String(row.user_id), gid) }, android: { priority: 'HIGH', ttl: '86400s' } })) sent++;
     }));
     return res.status(200).json({ ok: true, sent });
   } catch (e) {
+    console.error('push gagal', e && e.message);
     return res.status(500).json({ ok: false, error: 'gagal kirim' });
   }
 }
@@ -135,17 +144,13 @@ module.exports = async (req, res) => {
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
     let sent = 0;
     await Promise.all(tokens.map(async (token) => {
-      const r = await fetch(url, {
-        method: 'POST', headers: { Authorization: 'Bearer ' + at, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: isCall
+      if (await fcm(url, at, db, token, isCall
           ? { token, data: { nx: '1', type: 'call', from, body, cid: String(rec.call_id || ''), ct: rec.call_type === 'video' ? 'video' : 'voice', grp: grp ? '1' : '', sid: String(rec.sender), api, rt }, android: { priority: 'HIGH', ttl: '45s' } }
-          : { token, data: { nx: '1', type: 'chat', from, body, sid: String(rec.sender), api, rt }, android: { priority: 'HIGH', ttl: '86400s' } } }),
-      });
-      if (r.ok) sent++;
-      else if (r.status === 404 || r.status === 400) await db.from('push_tokens').delete().eq('token', token);
+          : { token, data: { nx: '1', type: 'chat', from, body, sid: String(rec.sender), api, rt }, android: { priority: 'HIGH', ttl: '86400s' } })) sent++;
     }));
     return res.status(200).json({ ok: true, sent });
   } catch (e) {
+    console.error('push gagal', e && e.message);
     return res.status(500).json({ ok: false, error: 'gagal kirim' });
   }
 };
