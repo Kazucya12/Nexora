@@ -15,7 +15,7 @@ async function frLoad(){const sb=SB(),m=ME();if(!sb||!m||FOFF||busy)return;busy=
   if(need.length){const{data:P}=await sb.from('profiles').select('id,username').in('id',need);(P||[]).forEach(p=>{if(UN.test(p.username))U[p.id]=p.username})}
   const ok=new Set(),out=new Set(),inn=[];
   for(const r of data){const o=other(r),u=U[o];if(!u)continue;
-   if(r.status=='accepted'){ok.add(o);NX().contact(u,o)}
+   if(r.status=='accepted'){ok.add(o);if(!(S().hid||[]).includes('@'+u))NX().contact(u,o)}
    else if(r.requester==m.id)out.add(o);else inn.push({rid:r.id,id:o,u})}
   F={ok,out,inn};
   const fresh=inn.filter(x=>!seenIn.has(x.id));fresh.forEach(x=>seenIn.add(x.id));
