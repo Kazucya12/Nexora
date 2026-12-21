@@ -204,7 +204,19 @@ window.endCall=()=>{
 
 // ---------- kontrol lain ----------
 const cadd0=window.cadd;
-window.cadd=()=>CL&&CL.on?T('Panggilan grup online belum tersedia'):cadd0();
+window.cadd=()=>{
+ const o=CL&&CL.on;if(!o)return cadd0();
+ if(CL.st!='live')return T('Tunggu sampai panggilan tersambung');
+ const ids=IDS(),list=K.filter(n=>UU.test(ids[n]||'')&&ids[n]!=o.to&&!blk(n));
+ if(!list.length)return T('Tidak ada kontak online lain');
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:flex-end';
+ w.innerHTML='<div style="width:100%;max-height:60%;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:#0d2230;color:#fff"><b>Tambah peserta</b><p style="font-size:13px;opacity:.7;margin:6px 0">Panggilan dialihkan ke panggilan grup. Lawan bicara perlu menjawab lagi.</p></div>';
+ w.onclick=e=>{if(e.target==w)w.remove()};
+ list.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.style.cssText='display:block;width:100%;padding:14px 4px;text-align:left;color:#fff';
+  b.onclick=()=>{w.remove();if(!CL||CL.on!==o)return T('Panggilan sudah berakhir');
+   const ps=[o.n,n],type=CL.type;endCall();window.startCall({title:ps.join(', '),ps,type,dir:'out'})};
+  w.firstChild.appendChild(b)});
+ document.body.appendChild(w)};
 const cf0=window.cflip;
 if(cf0)window.cflip=async()=>{
  await cf0();const o=CL&&CL.on,t=CL&&CL.s&&CL.s.getVideoTracks()[0],sd=o&&o.pc&&vsender(o.pc);
