@@ -67,14 +67,18 @@ function lgSet(l){sv({lg:l});sheetX();trAll();try{render()}catch(e){}}
 let LW=null,LT=0;
 function llSheet(){sheet('<h3>📡 Lokasi langsung</h3>'+[['15 menit',9e5],['1 jam',36e5],['8 jam',288e5]].map(a=>sr('📡',a[0],'',`llStart(${a[1]})`)).join('')+'<p class="mu" style="padding:8px 16px">Lokasi diperbarui di perangkat ini; penerima sungguhan butuh server.</p>')}
 function llStart(ms){if(!navigator.geolocation)return T('Lokasi tidak didukung');const n=cur;navigator.geolocation.getCurrentPosition(p=>{tambah(n,{id:rid(),loc:{lat:p.coords.latitude,lng:p.coords.longitude},ll:Date.now()+ms},'📡 Lokasi langsung');llWatch()},()=>T('Izin lokasi ditolak'),{enableHighAccuracy:true,timeout:10000})}
-function llWatch(){if(LW!==null||!navigator.geolocation)return;LW=navigator.geolocation.watchPosition(p=>{const t=Date.now();if(t-LT<8e3)return;LT=t;let a=0;for(const n in M)for(const m of M[n])if(m.ll>t){m.loc={lat:p.coords.latitude,lng:p.coords.longitude};a=1}if(a){save();cur&&keep(draw)}else llStop()},()=>{},{enableHighAccuracy:true,maximumAge:5e3})}
+// kirim posisi terbaru ke lawan bicara (maks 1x/20 dtk, dan hanya bila bergeser >=20 m atau sudah 2 menit)
+function llPush(n,m){if(!m.me||!window.llSend)return;const t=Date.now(),L=m.loc;if(!m.ls){m.ls={t,la:L.lat,lo:L.lng};return}
+ const q=m.ls,dy=(L.lat-q.la)*111320,dx=(L.lng-q.lo)*111320*Math.cos(L.lat*Math.PI/180),far=Math.hypot(dx,dy)>=20;
+ if(t-q.t<2e4||(!far&&t-q.t<12e4))return;m.ls={t,la:L.lat,lo:L.lng};llSend(n,m.id,L)}
+function llWatch(){if(LW!==null||!navigator.geolocation)return;LW=navigator.geolocation.watchPosition(p=>{const t=Date.now();if(t-LT<8e3)return;LT=t;let a=0;for(const n in M)for(const m of M[n])if(m.ll>t){m.loc={lat:p.coords.latitude,lng:p.coords.longitude};a=1;llPush(n,m)}if(a){save();cur&&keep(draw)}else llStop()},()=>{},{enableHighAccuracy:true,maximumAge:5e3})}
 function llStop(){if(LW!==null){navigator.geolocation.clearWatch(LW);LW=null}}
-function llOff(id){const m=fm(id);if(!m)return;m.ll=Date.now();save();keep(draw);T('Berbagi lokasi dihentikan')}
+function llOff(id){const m=fm(id);if(!m)return;m.ll=Date.now();if(window.llSend&&m.me)for(const n in M)if(M[n].includes(m)){llSend(n,m.id,null,1);break}save();keep(draw);T('Berbagi lokasi dihentikan')}
 setTimeout(()=>{if(!guest&&!uid)return;for(const n in M)if(M[n].some(m=>m.ll>Date.now()))return llWatch()},2500);
 
 // ---------- kait ----------
 const bub0=window.bub;
-window.bub=m=>{let h=bub0(m);if(!m||m.sys||m.del)return h;if(m.ll)h=h.replace('<small>',()=>`<small>📡 ${m.ll>Date.now()?'Langsung hingga '+new Date(m.ll).toTimeString().slice(0,5):'Berakhir'} · `);if(m.bc)h=h.replace('<small>','<small>📣 ');return h};
+window.bub=m=>{let h=bub0(m);if(!m||m.sys||m.del)return h;{const e=m.ll||m.lv;if(e)h=h.replace('<small>',()=>`<small>📡 ${e>Date.now()?'Langsung hingga '+new Date(e).toTimeString().slice(0,5)+(!m.me&&m.lu?' (diperbarui '+new Date(m.lu).toTimeString().slice(0,5)+')':''):'Berakhir'} · `)}if(m.bc)h=h.replace('<small>','<small>📣 ');return h};
 const op0=window.openChat;window.openChat=n=>{op0(n);const v=$('#chat .inp [aria-label="Pesan suara"]');v&&!$('#chat [aria-label="Emoji"]')&&v.insertAdjacentHTML('beforebegin','<button class="ib" aria-label="Emoji" onclick="emSheet()">😊</button>')};
 const at0=window.attSheet;window.attSheet=()=>{at0();const g=$('#sheet .ag2');g&&g.insertAdjacentHTML('beforeend','<button onclick="sheetX();dikte()"><span>🎙️</span>Dikte</button><button onclick="sheetX();llSheet()"><span>📡</span>Lokasi langsung</button>')};
 const ma0=window.mact;window.mact=(ev,id)=>{ma0(ev,id);const m=fm(id),b=$('#sheet.on .sbox');if(!b||!m||m.del||m.sys)return;let r='';if(m.x&&!m.sch)r+=sr('🔊','Bacakan','',`baca('${id}')`);if(m.ll>Date.now())r+=sr('🛑','Hentikan lokasi langsung','',`llOff('${id}')`);if(!r)return;const x=b.querySelector('.rxr');x?x.insertAdjacentHTML('afterend',r):b.insertAdjacentHTML('afterbegin',r)};
