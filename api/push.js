@@ -102,7 +102,7 @@ async function groupPush(b, rec, sa, req, res) {
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
     let sent = 0;
     await Promise.all(rows.map(async (row) => {
-      if (await fcm(url, at, db, row.token, { token: row.token, data: { nx: '1', type: 'group', from: title, body: who + ': ' + text, api, rt: sign(String(row.user_id), gid) }, android: { priority: 'HIGH', ttl: '86400s' } })) sent++;
+      if (await fcm(url, at, db, row.token, { token: row.token, data: { nx: '1', type: 'group', gid, from: title, body: who + ': ' + text, api, rt: sign(String(row.user_id), gid) }, android: { priority: 'HIGH', ttl: '86400s' } })) sent++;
     }));
     return res.status(200).json({ ok: true, sent });
   } catch (e) {
