@@ -21,6 +21,7 @@ window.chGo=(n,del)=>{
  const c=C.find(x=>x.n==n);
  if(del){
   C=C.filter(x=>x.n!=n);
+  sS({hid:[...new Set([...(S().hid||[]),n])]});
   const d=S().f11||{},f=S().f8||{},o={};
   ['pin','fav'].forEach(k=>{if((d[k]||[]).includes(n))o[k]=d[k].filter(x=>x!=n)});
   if(Object.keys(o).length)sS({f11:{...d,...o}});
