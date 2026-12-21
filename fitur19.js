@@ -30,6 +30,7 @@ async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending
   if(!m.me||m.sys||m.del||m.sch||(m.net!==undefined&&m.net!==0))continue;
   const row={group_id:c.gid,sender:me.id,client_id:String(m.id||'')};if(!/^[a-z0-9]{1,40}$/i.test(row.client_id))continue;
   const gk=window.NXG?await NXG.prep(c.gid):null;
+  if(!gk){const g=window.NXG?NXG.gate(c.gid,true):'wait';if(g=='no'){m.net=2;save();if(cur==c.n)draw()}if(g!='send')continue}
   if(m.img||m.stk){if(!IMG.test(m.img||m.stk||''))continue;row.kind=m.img?'img':'stk';row.img=m.img||m.stk}
   else if(m.loc){row.kind='loc';row.meta=m.loc}
   else if(m.vn||m.vid||m.file){let blob=null;try{blob=m.vn?await(await fetch(m.vn)).blob():await bGet(m.vid||m.file.fid)}catch(e){}if(!blob){m.net=2;save();continue}
@@ -41,6 +42,7 @@ async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending
   const{error}=await sb.from('group_messages').insert(row);
   m.net=error&&!/duplicate/i.test(error.message)?2:1;if(error&&m.net==2)T('Pesan grup gagal: '+error.message);save();if(cur==c.n)draw()}}
   for(const e of evq()){if(window.NXG&&!(e.meta&&e.meta.e2g)){const gk=await NXG.prep(e.group_id);if(gk)try{await NXG.seal(gk,e,false)}catch(x){continue}}
+   if(!(e.meta&&e.meta.e2g)&&(!window.NXG||NXG.gate(e.group_id,false)!='send'))continue;
    const{error}=await sb.from('group_messages').insert(e);if(error&&!/duplicate/i.test(error.message)&&(!navigator.onLine||/fetch|network|load failed|timeout|jwt/i.test(error.message)))break;evs(evq().filter(x=>x.client_id!=e.client_id))}}
  finally{sending=0}}
 
