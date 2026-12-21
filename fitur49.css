@@ -1,7 +1,7 @@
 /* fitur49 — penyesuaian layar lebar (PC/laptop) */
 :root{--sw:390px}
 @media(min-width:900px){
- #app{max-width:min(1480px,98vw);height:min(920px,96vh)}
+ #app{max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
  #main,#sub{width:var(--sw)}
  #chat{left:var(--sw)}
  #sheet.dock{left:var(--sw)!important}
