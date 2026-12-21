@@ -167,7 +167,7 @@ async function open(rows,me){
   if(!r)continue;
   if(!r.meta||!r.meta.e2){
    if(r.sender!=me){
-    if(r.kind=='text'||r.kind=='edit')r.body='🔓 '+(r.body||'');
+    if(r.kind=='text'||r.kind=='edit'){}
     else if(r.kind!='re'&&Date.now()-warnedPlain>60000){warnedPlain=Date.now();try{T('🔓 Ada media masuk tanpa enkripsi')}catch(e){}}}
    continue}
   try{await openOne(r,me)}
