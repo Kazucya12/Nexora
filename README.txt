@@ -7,8 +7,8 @@ Online (lewat Supabase): Reels (video pendek, fitur54), chat 1-1, grup, story (f
 Login: username, email, atau nomor HP + kata sandi. Daftar & lupa sandi memakai kode OTP lewat email (Gmail) atau lewat WhatsApp/SMS bila memakai nomor HP.
 Enkripsi ujung-ke-ujung (fitur45.js): chat 1-lawan-1 online. Terenkripsi: teks, edit, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
   Juga terenkripsi: lokasi, kontak, kapsul waktu, reaksi, polling/mini game (chat 1-lawan-1), dan SEMUA jenis pesan di chat grup (fitur58.js, butuh grup-e2e.sql).
-  Belum: balasan cepat dari notifikasi (grup), dan metadata (siapa-ke-siapa, jenis pesan, waktu). Grup tetap terkirim tanpa enkripsi bila ada anggota yang belum aktif enkripsinya.
-Berbagi layar: bisa di panggilan suara maupun video (pengirim harus di browser desktop; HP/WebView belum mendukung getDisplayMedia, tapi menerima bisa di semua perangkat).
+  Balas cepat grup dari notifikasi APK juga terenkripsi (grup perlu pernah dibuka sekali). Belum: metadata (siapa-ke-siapa, jenis pesan, waktu). Grup tetap terkirim tanpa enkripsi bila ada anggota yang belum aktif enkripsinya.
+Berbagi layar: bisa di panggilan suara maupun video (pengirim dari browser desktop atau APK Android lewat fitur55; browser HP belum bisa mengirim, tapi menerima bisa di semua perangkat).
 Tanpa TURN, panggilan bisa gagal di jaringan seluler tertentu (lihat langkah 3).
 
 === SETUP DEPLOY ===
