@@ -123,9 +123,30 @@ async function openOne(r,me){
  const m=p.m&&typeof p.m=='object'?p.m:{};delete m.e2;delete m.e2b;
  r.body=typeof p.b=='string'?p.b:'';
  r.meta={...(r.meta||{}),...m}}
+// gerbang kirim: 'send' boleh dikirim polos (sudah disetujui), 'wait' tahan, 'no' ditolak pengguna
+let held=0;
+const hold=()=>{if(Date.now()-held>60000){held=Date.now();try{T('Pesan ditahan: enkripsi belum siap. Dicoba lagi otomatis')}catch(e){}}return'wait'};
+function consent(key,msg,ask){
+ const K='nx-e2e-plain-'+((ME()||{}).id);let C={};try{C=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+ if(C[key])return'send';if(!ask)return'wait';
+ if(!confirm(msg))return'no';
+ C[key]=1;try{localStorage.setItem(K,JSON.stringify(C))}catch(e){}return'send'}
+const noKey=id=>{const c=st.peers[id];return!!c&&!c.pub&&Date.now()-c.t<300000};
+async function gate(id,ask){
+ if(st.state!='ready')return hold();
+ await getPeer(id);
+ if(!noKey(id))return hold();
+ if(pins()[id]){if(ask)try{T('Kunci lawan bicara hilang dari server. Pesan ditahan')}catch(e){}return'wait'}
+ return consent(id,'Lawan bicara belum mengaktifkan enkripsi. Kirim TANPA enkripsi?',ask)}
+let warnedPlain=0;
 async function open(rows,me){
  for(const r of rows||[]){
-  if(!r||!r.meta||!r.meta.e2)continue;
+  if(!r)continue;
+  if(!r.meta||!r.meta.e2){
+   if(r.sender!=me){
+    if(r.kind=='text'||r.kind=='edit')r.body='🔓 '+(r.body||'');
+    else if(r.kind!='re'&&Date.now()-warnedPlain>60000){warnedPlain=Date.now();try{T('🔓 Ada media masuk tanpa enkripsi')}catch(e){}}}
+   continue}
   try{await openOne(r,me)}
   catch(e){r.body=r.kind=='text'?'🔒 Pesan terenkripsi — tidak bisa dibuka di perangkat ini':'';r.meta={...r.meta,nxefail:1}}}}
 async function openBlob(b,r,me){
@@ -252,40 +273,4 @@ window.nxeInfo=async()=>{
  const id=peerId(),n=curN();if(!id)return T('Chat ini tidak online');
  sheet('<h3>Enkripsi ujung-ke-ujung</h3><p class="mu" style="padding:0 16px">Memuat…</p>');
  const peer=await getPeer(id,true),mk=curKey();
- if(!peer||!mk){sheet(`<h3>Belum terenkripsi</h3><p class="mu" style="padding:0 16px">${!mk?'Enkripsi di perangkatmu belum aktif (lihat Pengaturan › Keamanan akun › Enkripsi).':esc(n)+' belum mengaktifkan enkripsi, jadi pesan ke dia dikirim tanpa enkripsi ujung-ke-ujung. Setelah dia memperbarui aplikasi dan masuk, chat ini otomatis terenkripsi.'}</p>`);return}
- const num=await safety(mk.pub,peer.pub),p=pins()[id]||{};
- sheet(`<h3>🔒 Chat ini terenkripsi</h3><p class="mu" style="padding:0 16px">${p.chg?'⚠️ Kode keamanan '+esc(n)+' berubah (mungkin ia ganti HP atau pasang ulang). ':''}Untuk memastikan tak ada pihak ketiga, cocokkan angka ini dengan yang tampil di HP ${esc(n)} (bacakan lewat telepon atau bertemu langsung). Kalau sama, chat kalian aman.</p><div class="pad" style="gap:10px"><div style="font:600 18px/1.7 ui-monospace,monospace;letter-spacing:1px;text-align:center;word-spacing:6px;user-select:all">${num.slice(0,4).join(' ')}<br>${num.slice(4,8).join(' ')}<br>${num.slice(8,12).join(' ')}</div><button class="btn" onclick="nxeVerify()">${p.ok?'✓ Sudah terverifikasi':'Tandai sudah cocok'}</button></div>`)};
-window.nxeVerify=async()=>{const id=peerId(),peer=id&&await getPeer(id);if(!peer)return;const P=pins();P[id]={fp:peer.fp,ok:true};savePins(P);sheetX();T('Ditandai terverifikasi');window.draw&&draw()};
-
-// baris di Keamanan akun & menu chat
-const sp0=window.secPage;
-if(sp0)window.secPage=async()=>{await sp0();const b=document.querySelector('#sub .body');
- if(b&&SB()&&!b.querySelector('[data-nxe]'))b.insertAdjacentHTML('afterbegin',`<div data-nxe class="sec">Enkripsi</div>`+rw('🔒','Enkripsi ujung-ke-ujung',label(),'nxePage()'))};
-const cm0=window.cmenu;
-if(cm0)window.cmenu=()=>{cm0();const b=document.querySelector('#sheet .sbox');
- if(b&&peerId())b.insertAdjacentHTML('beforeend',sr('🔒','Enkripsi ujung-ke-ujung',st.state=='ready'?'Lihat kode keamanan':label(),'nxeInfo()'))};
-
-// spanduk di atas pesan
-const dr0=window.draw;
-if(dr0)window.draw=()=>{dr0();
- const id=peerId(),ms=document.getElementById('ms');if(!id||!ms)return;
- const c=st.peers[id],p=pins()[id]||{};
- let t='';
- if(st.state=='ready'&&c&&c.pub)t=p.chg?'⚠️ Kode keamanan lawan bicara berubah. Ketuk untuk memeriksa.':'🔒 Pesan di chat ini dienkripsi ujung-ke-ujung. Ketuk untuk verifikasi.';
- else if(st.state=='ready'&&c&&!c.pub)t='🔓 Lawan bicara belum mengaktifkan enkripsi, pesan belum terenkripsi.';
- else if(st.state=='restore'||st.state=='conflict')t='🔓 Kunci enkripsi perlu dipulihkan di perangkat ini. Ketuk untuk memperbaiki.';
- if(t)ms.insertAdjacentHTML('afterbegin',`<button class="nxeb" onclick="${st.state=='restore'||st.state=='conflict'?'nxePage()':'nxeInfo()'}">${t}</button>`)};
-const op0=window.openChat;
-if(op0)window.openChat=n=>{op0(n);const id=(NXO().ids&&NXO().ids()||{})[n];if(id)getPeer(id).then(()=>{if(curN()==n&&window.draw)draw()}).catch(()=>{})};
-const css=document.createElement('style');
-css.textContent='.nxeb{display:block;margin:6px auto 10px;max-width:92%;border:0;border-radius:12px;padding:7px 12px;font:inherit;font-size:12px;line-height:1.4;text-align:center;background:rgba(255,214,102,.14);color:inherit;opacity:.85;cursor:pointer}';
-document.head.appendChild(css);
-
-// bantuan untuk enkripsi grup (fitur58.js): membungkus/membuka kunci pengirim grup dengan kunci pasangan ECDH
-async function pairFor(id){const peer=await getPeer(id),mk=curKey();if(!peer||!mk)return null;
- return{key:await shared(mk,peer.pub),sp:{x:mk.pub.x,y:mk.pub.y},rp:{x:peer.pub.x,y:peer.pub.y},fp:peer.fp}}
-async function pairOpen(sp,rp,mine){if(!okXY(sp)||!okXY(rp))throw new Error('format');
- const sf=await fpOf(sp),rf=await fpOf(rp),mk=st.ring.find(k=>k.fp==(mine?sf:rf));if(!mk)throw new Error('kunci');
- return shared(mk,mine?rp:sp)}
-window.NXE={pairFor,pairOpen,peer:getPeer,ready:()=>st.state=='ready',seal,open,openBlob,state:()=>st.state,label,_t:{gen,wrap,unwrap,getPeer,get st(){return st},set st(v){st=v},kc}};
-})();
+ if(!peer||!mk){sheet(`<h3>Belum terenkripsi</h3><p class="mu" style="padding:0 16px">${!mk?'Enkripsi di perangkatmu belum aktif (lihat Pengaturan › K
