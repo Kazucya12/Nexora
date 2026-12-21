@@ -25,7 +25,7 @@ const OUT = path.resolve(pos[1] || 'dist');
 // library yang sudah minify: cukup digabung, tidak diproses ulang
 const RAW = new Set(['supabase.js']);
 // Nama merek yang tampil di aplikasi (judul, teks, manifest, notifikasi web). Kode sumber tetap memakai kata "Nexora";
-// diganti saat build. Ubah lewat env var BRAND (mis. BRAND=Nexora untuk kembali ke nama lama). Kunci penyimpanan
+// diganti saat build. Ubah lewat env var BRAND (mis. BRAND=Nexora untuk memakai nama Nexora). Kunci penyimpanan
 // (huruf kecil: nexora_v1, nexora_tema, dst.) sengaja tidak disentuh supaya data pengguna lama tetap terbaca.
 const BRAND = process.env.BRAND || 'ChatHub';
 const HALF = Math.ceil(BRAND.length / 2);
