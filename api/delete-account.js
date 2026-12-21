@@ -44,6 +44,7 @@ async function handOver(db, table, members, key, id, posts) {
 module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  if (!(await require('./_rl')(req, res, 'del', 10, 600))) return; // batas per IP
   const b = req.body || {};
   const token = String(b.token || ''), password = String(b.password || '');
   if (!token || !password || password.length > 72) return res.status(400).json({ ok: false, error: 'Isi password' });
