@@ -85,13 +85,17 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   else{row.kind='text';row.body=plain(m.x||'')}
   if(m.q){const p=m.q.split('<br>'),h={qt:plain((p[1]!==undefined?p.slice(1).join(' '):p[0]).replace(/<[^>]*>/g,'')).slice(0,150)};
    if(m.rid){h.rid=m.rid.replace(/^r/,'');h.qm=!m.rid.startsWith('r')}if(m.sth&&IMG.test(m.sth)&&m.sth.length<30000)h.st=m.sth;row.meta={...row.meta,...h}}
-  if(window.NXE){const sl=await NXE.seal(row,id,blob);if(sl)blob=sl.blob||null}
+  if(!window.NXE)continue;
+  const sl=await NXE.seal(row,id,blob);
+  if(sl)blob=sl.blob||null;
+  else{const g=await NXE.gate(id,true);if(g=='no'){m.net=2;save();if(cur==n)draw()}if(g!='send')continue}
   if(blob){if(blob.size>20971520){m.net=2;save();T('Maksimal 20 MB per file');continue}
    const{error}=await sb.storage.from('media').upload(`${mine.id}/${id}/${m.id}`,blob,{contentType:blob.type||'application/octet-stream'});
    if(error&&!/exist|Duplicate/i.test(error.message)){if(temp(error))return;fail(m,error,n);continue}}
   const{error}=await sb.from('messages').insert(row);
   if(!error||error.code=='23505'){m.net=1;save();if(cur==n)draw()}else if(m.sth&&error.code=='23514'){delete m.sth;save();setTimeout(flush,60)}else if(temp(error))return;else fail(m,error,n)}
   for(const e of [...(O().ev||[])]){if(window.NXE&&(e.kind=='edit'||e.kind=='re'||e.kind=='text')&&!(e.meta&&e.meta.e2)){const sl=await NXE.seal(e,e.recipient,null);if(sl)put({ev:(O().ev||[]).map(x=>x.client_id==e.client_id?e:x)})}
+  if((e.kind=='edit'||e.kind=='re'||e.kind=='text')&&!(e.meta&&e.meta.e2)&&(!window.NXE||await NXE.gate(e.recipient,false)!='send'))continue;
   const{error}=await sb.from('messages').insert(e);if(error&&temp(error))return;put({ev:(O().ev||[]).filter(x=>x.client_id!=e.client_id)})}
  }finally{sending=0}}
 
