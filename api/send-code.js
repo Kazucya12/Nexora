@@ -22,7 +22,9 @@ async function suggest(db, base) {
 const notFound = (e) => e && (e.status === 404 || /not found/i.test(e.message || ''));
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (!(await require('./_rl')(req, res, 'send', 15, 600))) return; // batas per IP
 
   const b = req.body || {};
   if (b.phone) return require('./_phone').send(req, res, b); // jalur nomor HP
