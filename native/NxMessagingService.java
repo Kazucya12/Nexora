@@ -277,7 +277,7 @@ public class NxMessagingService extends MessagingService {
 
         if (!story && rt.length() > 0 && api.startsWith("https://")) {
             Intent r = new Intent(c, NxActionReceiver.class).setAction("nx.reply");
-            r.putExtra("id", id).putExtra("rt", rt).putExtra("api", api).putExtra("from", from).putExtra("group", group);
+            r.putExtra("id", id).putExtra("rt", rt).putExtra("api", api).putExtra("from", from).putExtra("group", group).putExtra("gid", nz(d.get("gid")));
             int mut = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
             PendingIntent rp = PendingIntent.getBroadcast(c, id, r, PendingIntent.FLAG_UPDATE_CURRENT | mut);
             RemoteInput ri = new RemoteInput.Builder(KEY_REPLY).setLabel("Ketik balasan…").build();
