@@ -10,7 +10,8 @@
   "scripts": {
     "check": "for f in *.js api/*.js; do node --check \"$f\" || exit 1; done",
     "build": "node vendor.js && node build.js",
-    "vendor": "node vendor.js"
+    "vendor": "node vendor.js",
+    "test": "node --test test/api.test.js"
   },
   "engines": {
     "node": ">=18"
