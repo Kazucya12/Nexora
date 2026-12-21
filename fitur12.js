@@ -18,7 +18,7 @@ async function start(id){const{data,error}=await sb.from('profiles').select('use
  msgCh=sb.channel('pesan').on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages',filter:'sender=eq.'+id},()=>reads()).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+id},()=>{pull();deliv()}).subscribe((s,e)=>{rt=s;if(s=='SUBSCRIBED'){rtErr='';pull();deliv();beat();blkSync()}else if(s=='CHANNEL_ERROR'||s=='TIMED_OUT'){rtErr=(e&&e.message)||s;if(!rtTry)rtTry=setTimeout(()=>{rtTry=0;if(sb&&mine&&owner==uid)start(mine.id)},5000)}})}
 
 window.NXO={rt:()=>({s:rt,e:rtErr}),sb:()=>sb,mine:()=>mine,err:()=>err,retry:()=>connect(),ids:()=>O().ids||{},contact:(u,id)=>contact(u,id)};
-function contact(u,id){const n='@'+u;put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
+function contact(u,id){const n='@'+u;if((S().hid||[]).includes(n))sS({hid:S().hid.filter(x=>x!=n)});put({ids:{...(O().ids||{}),[n]:id}});if(!K.includes(n))K.push(n);if(!M[n])M[n]=[];if(!C.some(c=>c.n==n))C.unshift({n,m:'Kontak online',t:now()});return n}
 
 const ID=/^[a-z0-9]{1,40}$/i, safe=v=>String(v||'file').replace(/[<>"'`&\\]/g,'').slice(0,80)||'file';
 const toData=b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
