@@ -1,5 +1,5 @@
-Nexora (dulu ChatHub) - Connect Beyond Limits
-Messenger berbahasa Indonesia: web/PWA (Vercel) + APK (Capacitor lewat GitHub Actions). Backend: Supabase + fungsi serverless di /api.
+ChatHub - Connect Beyond Limits
+Messenger berbahasa Indonesia (kode sumber memakai kata "Nexora", diganti jadi ChatHub saat build lewat BRAND di build.js): web/PWA (Vercel) + APK (Capacitor lewat GitHub Actions). Backend: Supabase + fungsi serverless di /api.
 
 === STATUS FITUR ===
 Online (lewat Supabase): Reels (video pendek, fitur54), chat 1-1, grup, story (foto/video/teks/suara/musik), panggilan suara/video (WebRTC), komunitas & saluran,
