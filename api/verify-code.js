@@ -4,7 +4,9 @@ const MODES = ['register', 'reset', 'legacy'];
 const fail = (res, code, error) => res.status(code).json({ ok: false, error });
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed');
+  if (!(await require('./_rl')(req, res, 'verify', 30, 600))) return; // batas per IP
 
   const b = req.body || {};
   if (b.phone) return require('./_phone').verify(req, res, b); // jalur nomor HP
