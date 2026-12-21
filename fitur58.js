@@ -60,6 +60,9 @@ async function prep1(gid){
    if(error){if(/relation|schema cache|does not exist|group_keys/i.test(error.message)){off=1;warn('Enkripsi grup belum aktif di server: jalankan grup-e2e.sql di Supabase')}return null}
    need.forEach(i=>g.w[i]=fps[i])}
   S[gid]=g;store(S);status[gid]=1;
+  // APK: titipkan kunci kirim grup ke Android supaya "Balas" di notifikasi bisa terenkripsi
+  const N=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NxBridge;
+  if(N&&N.e2eKey)N.e2eKey({from:'g:'+gid,data:JSON.stringify({me:me.id,gid,kid:g.kid,key:g.k})}).catch(()=>{});
   return{gid,kid:g.kid,key:await aes(g.k)}
  }catch(e){console.warn('NXG prep',e);return null}}
 
