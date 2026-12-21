@@ -3,7 +3,9 @@ const { isEmail, isUser, admin, hit, ensureProfile } = require('./_otp');
 const SALAH = 'Username/email atau password salah. Akun lama tanpa password? Pakai "Lupa password".';
 
 module.exports = async (req, res) => {
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  if (!(await require('./_rl')(req, res, 'login', 30, 600))) return; // batas per IP
 
   const b = req.body || {};
   const id = String(b.id || '').trim().toLowerCase();
