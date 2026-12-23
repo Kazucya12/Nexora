@@ -11,6 +11,9 @@ env:
   APP_ID: com.nexora.app
   APP_NAME: ChatHub
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -330,3 +333,14 @@ jobs:
           path: |
             cap/android/app/build/outputs/apk/release/app-release.apk
             cap/android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Terbitkan ke GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.${{ github.run_number }}
+        run: |
+          OUT=cap/android/app/build/outputs
+          cp $OUT/apk/release/app-release.apk ChatHub-$TAG.apk
+          cp $OUT/bundle/release/app-release.aab ChatHub-$TAG.aab
+          gh release create "$TAG" ChatHub-$TAG.apk ChatHub-$TAG.aab --title "ChatHub $TAG" --generate-notes --target "$GITHUB_SHA" \
+            || gh release upload "$TAG" ChatHub-$TAG.apk ChatHub-$TAG.aab --clobber
