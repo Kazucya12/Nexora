@@ -112,6 +112,9 @@ async function groupPush(b, rec, sa, req, res) {
 }
 
 module.exports = async (req, res) => {
+  // /api/push-test diarahkan ke sini lewat vercel.json (hemat jumlah fungsi di paket gratis)
+  if (req.query && req.query.t === 'test') return require('./_pushtest')(req, res);
+  if (req.query && req.query.t === 'rt') return require('./_rtapi')(req, res);
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
   if (!process.env.PUSH_SECRET || req.headers['x-push-secret'] !== process.env.PUSH_SECRET) return res.status(401).json({ ok: false });
   let sa;
