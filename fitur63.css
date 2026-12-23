@@ -1,0 +1,28 @@
+html:root[data-gaya="1"][data-theme]{--ac:#2f8cff;--on:#fff;--bg:#030716;--bg2:#071030;--card:#0d1a42;--in:#132455;--tx:#eaf1ff;--mu:#8ea3d6;--bd:#2f8cff33;--gl:#0d1a42e6;--hi:#2f8cff18;--glow:#2f8cff44;--r63:20px}
+html:root[data-gaya="2"][data-theme]{--ac:#9b4dff;--on:#fff;--bg:#12062b;--bg2:#1d0b42;--card:#2a1259;--in:#351a6b;--tx:#f3ecff;--mu:#b29ddb;--bd:#9b4dff33;--gl:#2a1259e6;--hi:#9b4dff18;--glow:#9b4dff44;--r63:24px}
+html:root[data-gaya="3"][data-theme]{--ac:#f2b84b;--on:#1d1303;--bg:#0b0906;--bg2:#141009;--card:#1f1910;--in:#2a2216;--tx:#fbf1dc;--mu:#b3a283;--bd:#f2b84b33;--gl:#1f1910e6;--hi:#f2b84b18;--glow:#f2b84b44;--r63:8px}
+html:root[data-gaya="4"][data-theme]{--ac:#e8407f;--on:#fff;--bg:#fff5f9;--bg2:#ffe9f2;--card:#ffffff;--in:#ffe0ec;--tx:#46102a;--mu:#96607a;--bd:#e8407f33;--gl:#ffffffe6;--hi:#e8407f18;--glow:#e8407f44;--r63:28px}
+html:root[data-gaya="5"][data-theme]{--ac:#22d3bd;--on:#02211d;--bg:#021412;--bg2:#052521;--card:#0a332e;--in:#0f423b;--tx:#e6fffa;--mu:#85bdb4;--bd:#22d3bd33;--gl:#0a332ee6;--hi:#22d3bd18;--glow:#22d3bd44;--r63:18px}
+html:root[data-gaya="6"][data-theme]{--ac:#0d63e8;--on:#fff;--bg:#f3f9ff;--bg2:#e2f0ff;--card:#ffffff;--in:#dbeaff;--tx:#0a2247;--mu:#526c96;--bd:#0d63e833;--gl:#ffffffe6;--hi:#0d63e818;--glow:#0d63e844;--r63:22px}
+html:root[data-gaya="7"][data-theme]{--ac:#ff7a1a;--on:#240b00;--bg:#140703;--bg2:#241006;--card:#32180a;--in:#41200e;--tx:#fff1e8;--mu:#c7a08a;--bd:#ff7a1a33;--gl:#32180ae6;--hi:#ff7a1a18;--glow:#ff7a1a44;--r63:16px}
+html:root[data-gaya="8"][data-theme]{--ac:#6f7bff;--on:#fff;--bg:#080a24;--bg2:#10133a;--card:#191d4f;--in:#232863;--tx:#eef0ff;--mu:#9da3d8;--bd:#6f7bff33;--gl:#191d4fe6;--hi:#6f7bff18;--glow:#6f7bff44;--r63:6px}
+html:root[data-gaya="9"][data-theme]{--ac:#3ccf6e;--on:#03220f;--bg:#03130a;--bg2:#072312;--card:#0d311c;--in:#134026;--tx:#eafff0;--mu:#90bd9f;--bd:#3ccf6e33;--gl:#0d311ce6;--hi:#3ccf6e18;--glow:#3ccf6e44;--r63:22px}
+html[data-gaya] #app :is(.btn,.fld,.srch,.row,.card,.chip){border-radius:var(--r63)}
+html[data-gaya] #app .nav{border-radius:var(--r63);border-color:var(--bd)}
+html[data-gaya] #app .nav button{border-radius:var(--r63);transition:background .25s,transform .2s}
+html[data-gaya] #app .nav button.on{animation:pop63 .4s}
+html[data-gaya] #app #chat .b{border-radius:var(--r63) var(--r63) var(--r63) 4px}
+html[data-gaya] #app #chat .b.me{border-radius:var(--r63) var(--r63) 4px var(--r63);color:var(--on)}
+html[data-gaya] #app .btn,html[data-gaya] #app #fab{color:var(--on)}
+html[data-gaya] #app .logo{background:var(--ik63) center/cover;border:0}
+html[data-gaya] #app .logo>*{visibility:hidden}
+#sp63{display:none}
+html[data-gaya] #sp63{display:block;width:150px;height:150px;margin:0 auto 12px;animation:pop63 .6s}
+html[data-gaya] #app .mark49{display:none}
+@keyframes pop63{50%{transform:scale(1.08)}}
+.g63{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g63 button{background:none;border:2px solid transparent;border-radius:20px;padding:6px;color:var(--tx);font:600 12px inherit;cursor:pointer;transition:transform .2s}
+.g63 button:active{transform:scale(.93)}
+.g63 button[aria-pressed=true]{border-color:var(--ac);background:var(--in)}
+.g63 img{width:100%;aspect-ratio:1;display:block;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){html[data-gaya] #app .nav button.on,#sp63{animation:none!important}}
