@@ -26,10 +26,10 @@ window.buat56=()=>{
  p.innerHTML=`<div class="pb58"></div><div class="pbx58" role="dialog" aria-label="Menu pintasan"><div class="ph58"><h3>Pintasan</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button><button class="ib" data-x58 aria-label="Tutup">✕</button></div><div class="body">${buat}${body.innerHTML}</div></div>`;
  p.classList.add('on')};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){const p=q('#plus58.on');if(p&&!q('#sheet.on')){tutup58()}}});
-// tombol pintasan kecil di pojok, di atas navigasi (tampil di Chat, Grup, Telepon)
+// tombol pintasan kecil di pojok, di atas navigasi (hanya di Chat; Grup dan Telepon sudah punya tombol di atas)
 function fab56(){const m=q('#main');if(!m)return;let b=q('#fab56');
  if(!b){b=document.createElement('button');b.id='fab56';b.setAttribute('aria-label','Pintasan');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';b.onclick=()=>buat56();m.appendChild(b)}
- b.hidden=![0,5,1].includes(tab)}
+ b.hidden=tab!==0}
 // halaman Grup: daftar semua grup (obrolan yang punya anggota), ketuk = buka
 const ESC=s=>String(s).replace(/</g,'&lt;');
 function grup(){
