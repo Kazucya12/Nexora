@@ -1,0 +1,15 @@
+/* fitur61: perapian tampilan */
+/* logo sama di layar sambutan, Masuk/Daftar, dan form */
+html #app :is(#gate48,#hero48,#login>.pad) .logo{background:url(icon-192.png) center/cover no-repeat!important;border:0!important}
+html #app :is(#gate48,#hero48,#login>.pad) .logo>*{visibility:hidden}
+html #app :is(#gate48,#hero48,#login>.pad) .logo::before,html #app :is(#gate48,#hero48,#login>.pad) .logo::after{display:none!important}
+/* tombol Daftar: garis tepi, tidak terlihat nonaktif */
+html #app #gate48 .btn.g{background:transparent!important;color:inherit!important;border:1.5px solid var(--ac)!important;box-shadow:none!important}
+html #app #gate48 p.mu{color:#a9d5dc}
+/* layar sambutan ikut tema terang, sama seperti onboarding */
+html[data-theme=light] #app :is(#gate48,#hero48){background:linear-gradient(180deg,#dff6f8,#f3fcfd)!important;color:#062a33}
+html[data-theme=light] #app #gate48 p.mu{color:#3d6b75}
+/* Grup kosong: cukup satu tombol "Buat grup baru" */
+#p5:has(.kosong56) .top .ib{display:none}
+/* ruang chat terang: hanya pendar atas, pojok bawah bersih */
+html[data-theme=light] #app #chat{background:radial-gradient(90% 38% at 85% -6%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),#f3fcfd!important}
