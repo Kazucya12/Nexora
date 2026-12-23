@@ -49,6 +49,7 @@
 <link rel="stylesheet" href="fitur57.css">
 <link rel="stylesheet" href="fitur58.css">
 <link rel="stylesheet" href="fitur59.css">
+<link rel="stylesheet" href="fitur61.css">
 </head>
 <body>
 <div id="app">
@@ -70,7 +71,174 @@
 <circle class="dot" cx="90" cy="74" r="10"/><circle class="dot" cx="119" cy="74" r="10"/><circle class="dot" cx="148" cy="74" r="10"/>
 <ellipse class="ring" cx="130" cy="100" rx="122" ry="34" transform="rotate(-15 130 100)" pathLength="100"/>
 </svg>
-<h1>Chat<em>Hub</em></h1><p class="tag">Chat • Share • Connect</p>
+<h1>Chat<em>Hub</em></h1><p class="tag">Chat. Connect. Together.</p>
+<div class="bar49"><i></i></div>
+<div class="safe49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5zM8 12l3 3 5-6"/></svg><span>Pesan lebih aman<br>dan menyenangkan</span></div>
+</div></section>
+
+ <section class="scr" id="onb"><div class="center"><div class="hero" id="hero">💬</div><h2 id="ot">Terhubung dengan Semua Orang</h2><p class="mu" id="od">Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.</p><div class="dots" id="dots"><i class="on"></i><i></i><i></i></div></div>
+  <div class="pad" style="flex:none"><button class="btn" id="nx">Mulai</button><button class="mu" onclick="mode('in');go('login')">Lewati</button></div></section>
+
+ <section class="scr" id="login"><div class="pad" style="align-items:center;text-align:center;overflow:auto"><div class="logo" style="width:56px;height:56px;font-size:34px;border-radius:16px;margin-top:auto;flex:none"><b>C</b></div><h2 id="jd"></h2><p class="mu" id="js"></p>
+  <input class="fld" id="rn" placeholder="Nama lengkap" maxlength="30" autocomplete="name"><input class="fld" id="em" placeholder="Email atau No. HP" autocomplete="username"><input class="fld" type="password" id="pw" placeholder="Kata sandi (min. 8 karakter)"><input class="fld" type="password" id="pw2" placeholder="Ulangi kata sandi" autocomplete="new-password">
+  <label class="mu" id="rm"><input type="checkbox" id="ing" checked> Ingat saya · <button type="button" onclick="mode('lupa')">Lupa kata sandi?</button></label>
+  <p id="er" role="alert" style="color:#ff6b81;font-size:13px"></p><button class="btn" id="ok" onclick="kirim()"></button><button class="mu" id="ganti" onclick="mode(md=='in'?'up':'in')"></button><button class="btn g" onclick="tamu()" style="margin-bottom:auto">👀 Masuk sebagai Pengunjung</button></div></section>
+
+ <section class="scr" id="otp"><div class="pad" style="justify-content:center;text-align:center;align-items:center"><div style="font-size:54px">🛡️</div><h2>Verifikasi Akun</h2><p class="mu">Masukkan kode 6 digit yang dikirim ke nomormu</p>
+  <div class="otp" id="ob"></div><p class="mu" id="rs" onclick="if(sec<=0)kode()"></p><p class="mu" id="dm"></p><button class="btn" id="vf">Verifikasi</button></div></section>
+
+ <section class="scr" id="prof"><div class="pad" style="justify-content:center;text-align:center;align-items:center"><h2>Lengkapi Profilmu</h2><p class="mu">Tambahkan foto dan nama</p><div class="ring"><div class="av" style="width:96px;height:96px;font-size:34px;background:linear-gradient(135deg,#ff7eb3,#7b4dff)">👤</div></div>
+  <input class="fld" id="nm" placeholder="Nama lengkap" maxlength="30"><input class="fld" placeholder="Bio (opsional)" id="bio" maxlength="80"><button class="btn" onclick="selesai()">Lanjutkan</button></div></section>
+
+ <section class="scr" id="main">
+  <div id="gb" hidden><span>👀 Mode Pengunjung · data tidak disimpan</span><button onclick="keluar()">Daftar</button></div>
+  <div id="p0" class="pane" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+  <div id="p1" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
+  <div id="p2" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
+  <div id="p3" class="pane" style="display:none;flex-direction:column;flex:1;min-height:0"></div>
+  <nav class="nav" id="nav"></nav></section>
+
+ <section class="scr" id="chat"><div class="empty"><div class="logo"><b>C</b></div><b>ChatHub Web</b><span>Pilih obrolan untuk mulai</span></div></section>
+ <section class="scr" id="sub"></section>
+ <section class="scr" id="story"></section>
+</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+<script src="fitur.js"></script>
+<script src="fitur2.js"></script>
+<script src="fitur3.js"></script>
+<script src="fitur4.js"></script>
+<script src="fitur5.js"></script>
+<script src="fitur6.js"></script>
+<script src="fitur7.js"></script>
+<script src="fitur8.js"></script>
+<script src="fitur9.js"></script>
+<script src="fitur10.js"></script>
+<script src="fitur11.js"></script>
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="nxotp.js"></script>
+<script src="fitur12.js"></script>
+<script src="fitur13.js"></script>
+<script src="fitur14.js"></script>
+<script src="fitur15.js"></script>
+<script src="fitur16.js"></script>
+<script src="fitur17.js"></script>
+<script src="fitur18.js"></script>
+<script src="fitur19.js"></script>
+<script src="fitur20.js"></script>
+<script src="fitur21.js"></script>
+<script src="fitur22.js"></script>
+<script src="fitur23.js"></script>
+<script src="fitur24.js"></script>
+<script src="fitur25.js"></script>
+<script src="fitur26.js"></script>
+<script src="fitur27.js"></script>
+<script src="fitur28.js"></script>
+<script src="fitur30.js"></script>
+<script src="fitur31.js"></script>
+<script src="fitur32.js"></script>
+<script src="fitur33.js"></script>
+<script src="fitur34.js"></script>
+<script src="fitur35.js"></script>
+<script src="fitur36.js"></script>
+<script src="fitur38.js"></script>
+<script src="fitur39.js"></script>
+<script src="fitur40.js"></script>
+<script src="fitur41.js"></script>
+<script src="fitur42.js"></script>
+<script src="fitur43.js"></script>
+<script src="fitur45.js"></script>
+<script src="fitur46.js"></script>
+<script src="fitur47.js"></script>
+<script src="fitur48.js"></script>
+<script src="fitur49.js"></script>
+<script src="fitur50.js"></script>
+<script src="fitur51.js"></script>
+<script src="fitur52.js"></script>
+<script src="fitur53.js"></script>
+<script src="fitur54.js"></script>
+<script src="fitur55.js"></script>
+<script src="fitur56.js"></script>
+<script src="fitur57.js"></script>
+<script src="fitur58.js"></script>
+<script src="fitur59.js"></script>
+<script src="fitur60.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<title>ChatHub – Chat. Connect. Together.</title>
+<meta name="claude:search" content="ChatHub adalah aplikasi messenger premium berbahasa Indonesia bertema teal laut dengan efek kaca. Bisa masuk dengan OTP, mengobrol, berbagi file, story, panggilan, kunci aplikasi, personalisasi tema (Aqua Dream, Ocean Minimal, Forest Night, Galaxy Blue), Kapsul Waktu, mini game, dan stiker buatan sendiri. Mirip WhatsApp atau Telegram.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#031620">
+<script>try{var t=JSON.parse(localStorage.getItem("nexora_tema")||"{}"),m=t.t||"system",r=document.documentElement,l=m=="system"?matchMedia("(prefers-color-scheme: light)").matches:m=="light";r.dataset.theme=l?"light":"dark";if(localStorage.getItem("nexora_amoled"))r.setAttribute("data-amoled","");document.querySelector("meta[name=theme-color]").content=l?"#f3fcfd":"#031620"}catch(e){}</script>
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fitur2.css">
+<link rel="stylesheet" href="fitur3.css">
+<link rel="stylesheet" href="fitur4.css">
+<link rel="stylesheet" href="fitur5.css">
+<link rel="stylesheet" href="fitur6.css">
+<link rel="stylesheet" href="fitur7.css">
+<link rel="stylesheet" href="fitur8.css">
+<link rel="stylesheet" href="fitur9.css">
+<link rel="stylesheet" href="fitur10.css">
+<link rel="stylesheet" href="fitur11.css">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"></noscript>
+<link rel="stylesheet" href="fitur22.css">
+<link rel="stylesheet" href="fitur23.css">
+<link rel="stylesheet" href="fitur24.css">
+<link rel="stylesheet" href="fitur25.css">
+<link rel="stylesheet" href="fitur26.css">
+<link rel="stylesheet" href="fitur27.css">
+<link rel="stylesheet" href="fitur28.css">
+<link rel="stylesheet" href="fitur32.css">
+<link rel="stylesheet" href="fitur35.css">
+<link rel="stylesheet" href="fitur36.css">
+<link rel="stylesheet" href="fitur37.css">
+<link rel="stylesheet" href="fitur38.css">
+<link rel="stylesheet" href="fitur43.css">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="fitur44.css">
+<link rel="stylesheet" href="fitur46.css">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap"></noscript>
+<link rel="stylesheet" href="fitur47.css">
+<link rel="stylesheet" href="fitur48.css">
+<link rel="stylesheet" href="fitur49.css">
+<link rel="stylesheet" href="fitur52.css">
+<link rel="stylesheet" href="fitur53.css">
+<link rel="stylesheet" href="fitur54.css">
+<link rel="stylesheet" href="fitur56.css">
+<link rel="stylesheet" href="fitur57.css">
+<link rel="stylesheet" href="fitur58.css">
+<link rel="stylesheet" href="fitur59.css">
+<link rel="stylesheet" href="fitur61.css">
+</head>
+<body>
+<div id="app">
+ <section class="scr on" id="splash">
+<svg class="sky49" viewBox="0 0 390 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g class="star"><circle cx="23" cy="41" r="1.6"/><circle cx="120" cy="192" r="0.8"/><circle cx="217" cy="343" r="0.8"/><circle cx="314" cy="494" r="0.8"/><circle cx="21" cy="5" r="1.6"/><circle cx="118" cy="156" r="0.8"/><circle cx="215" cy="307" r="0.8"/><circle cx="312" cy="458" r="0.8"/><circle cx="19" cy="609" r="1.6"/><circle cx="116" cy="120" r="0.8"/><circle cx="213" cy="271" r="0.8"/><circle cx="310" cy="422" r="0.8"/><circle cx="17" cy="573" r="1.6"/><circle cx="114" cy="84" r="0.8"/><circle cx="211" cy="235" r="0.8"/><circle cx="308" cy="386" r="0.8"/><circle cx="15" cy="537" r="1.6"/><circle cx="112" cy="48" r="0.8"/><circle cx="209" cy="199" r="0.8"/><circle cx="306" cy="350" r="0.8"/><circle cx="13" cy="501" r="1.6"/><circle cx="110" cy="12" r="0.8"/><circle cx="207" cy="163" r="0.8"/><circle cx="304" cy="314" r="0.8"/><circle cx="11" cy="465" r="1.6"/><circle cx="108" cy="616" r="0.8"/><circle cx="205" cy="127" r="0.8"/><circle cx="302" cy="278" r="0.8"/><circle cx="9" cy="429" r="1.6"/><circle cx="106" cy="580" r="0.8"/><circle cx="203" cy="91" r="0.8"/><circle cx="300" cy="242" r="0.8"/><circle cx="7" cy="393" r="1.6"/><circle cx="104" cy="544" r="0.8"/></g>
+<path class="arc" d="M-20 115Q95 95 140-10"/>
+<g class="fl" transform="translate(36 110) scale(0.95)"><path class="mini" d="M8 0h44q8 0 8 8v28q0 8-8 8H30L16 56V44H8q-8 0-8-8V8q0-8 8-8z"/><circle cx="30" cy="16" r="8"/><path d="M16 36q14-18 28 0z"/></g>
+<g class="fl" transform="translate(318 158) scale(0.85)"><path class="mini" d="M8 0h44q8 0 8 8v28q0 8-8 8H30L16 56V44H8q-8 0-8-8V8q0-8 8-8z"/><path d="M30 34C8 20 18 6 30 17 42 6 52 20 30 34z"/></g>
+<g class="fl" transform="translate(14 425) scale(0.8)"><path class="mini" d="M8 0h44q8 0 8 8v28q0 8-8 8H30L16 56V44H8q-8 0-8-8V8q0-8 8-8z"/><circle cx="18" cy="22" r="4"/><circle cx="30" cy="22" r="4"/><circle cx="42" cy="22" r="4"/></g>
+<circle class="planet" cx="470" cy="850" r="290"/>
+<path class="arc" d="M-20 700C90 760 180 660 410 630"/><path class="arc thin" d="M-20 735C110 790 220 690 410 665"/>
+</svg>
+<div class="c49">
+<svg class="mark49" viewBox="0 0 260 180" role="img" aria-label="ChatHub">
+<defs><linearGradient id="g49" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
+<path class="back" d="M130 55h50q28 0 28 28v32q0 26-26 28l6 28-32-28h-26q-28 0-28-28V83q0-28 28-28z"/>
+<path class="front" d="M86 22h60q34 0 34 34v36q0 34-34 34h-40l-34 28 6-32q-22-8-22-30V56q0-34 30-34z"/>
+<circle class="dot" cx="90" cy="74" r="10"/><circle class="dot" cx="119" cy="74" r="10"/><circle class="dot" cx="148" cy="74" r="10"/>
+<ellipse class="ring" cx="130" cy="100" rx="122" ry="34" transform="rotate(-15 130 100)" pathLength="100"/>
+</svg>
+<h1>Chat<em>Hub</em></h1><p class="tag">Chat. Connect. Together.</p>
 <div class="bar49"><i></i></div>
 <div class="safe49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5zM8 12l3 3 5-6"/></svg><span>Pesan lebih aman<br>dan menyenangkan</span></div>
 </div></section>
