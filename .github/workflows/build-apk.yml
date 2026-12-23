@@ -47,7 +47,7 @@ jobs:
           # 1) salin sumber ke folder sementara (cap/src), lalu ubah di sana
           rm -rf cap/src cap/www
           mkdir -p cap/src
-          cp index.html manifest.webmanifest *.js *.css icon-*.png badge-96.png cap/src/
+          cp index.html manifest.webmanifest *.js *.css icon-*.png ikon-tema*.png badge-96.png cap/src/
           # panggilan /api diarahkan ke server Vercel (APK tidak punya server sendiri)
           sed -i "s#fetch(path,#fetch((window.NX_API_BASE||'')+path,#" cap/src/nxotp.js
           echo "window.NX_API_BASE='${API_BASE}';" >> cap/src/config.js
