@@ -51,6 +51,24 @@ public class NxBridgePlugin extends Plugin {
         call.resolve();
     }
 
+    /** Ganti ikon launcher: aktifkan satu activity-alias, matikan yang lain. */
+    @PluginMethod
+    public void setIcon(PluginCall call) {
+        int id = call.getInt("id", 0);
+        if (id < 0 || id > 9) { call.reject("ikon tidak ada"); return; }
+        try {
+            Context c = getContext();
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            String p = c.getPackageName();
+            pm.setComponentEnabledSetting(new android.content.ComponentName(p, p + ".Icon" + id), 1, 1);
+            for (int i = 0; i <= 9; i++)
+                if (i != id) pm.setComponentEnabledSetting(new android.content.ComponentName(p, p + ".Icon" + i), 2, 1);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("gagal mengganti ikon");
+        }
+    }
+
     @PluginMethod
     public void takeShare(PluginCall call) {
         JSObject r = new JSObject();
