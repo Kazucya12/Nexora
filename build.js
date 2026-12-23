@@ -35,6 +35,7 @@ const brand = s => BRAND === 'Nexora' ? s : s
   .replace(/<b>N<\/b>/g, '<b>' + BRAND[0].toUpperCase() + '</b>')
   .replace(/Nexora/g, BRAND).replace(/NEXORA/g, BRAND.toUpperCase());
 const STATIC = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
+if (!APK) STATIC.push('privasi.html'); // halaman publik, hanya untuk web
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
 const kb = n => (n / 1024).toFixed(1) + ' KB';
