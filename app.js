@@ -29,7 +29,7 @@ function selesai(){const A=baca(AK,{});const name=bersih($('#nm').value)||tmp.na
  const lama=baca(SK,null);if(lama){tulis(SK+':'+tmp.id,lama);localStorage.removeItem(SK)}
  guest=false;muat(tmp.id);sesi(uid,true);tmp={};enter()}
 function go(id){document.querySelectorAll('#app>.scr:not(#main):not(#chat):not(#sub):not(#story)').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on')}
-setTimeout(()=>me?enter():go('onb'),window.Capacitor&&location.hostname=='localhost'?1100:1800);
+setTimeout(()=>me?enter():go('onb'),window.Capacitor&&location.hostname=='localhost'?300:500);
 const OB=[['💬','Terhubung dengan Semua Orang','Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.'],['🛡️','Privasi Dijaga','Kamu yang mengatur siapa yang bisa melihat story, status online, dan profilmu.'],['✨','Asisten Pintar','Rangkum obrolan dan periksa tulisan dengan asisten bawaan di perangkatmu.']];let oi=0;
 $('#nx').onclick=()=>{if(oi<2){oi++;$('#hero').textContent=OB[oi][0];$('#ot').textContent=OB[oi][1];$('#od').textContent=OB[oi][2];[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i==oi));if(oi==2)$('#nx').textContent='Mulai Sekarang'}else{mode('in');go('login')}};
 $('#ob').innerHTML=[...Array(6)].map(()=>'<input inputmode="numeric" maxlength="1" aria-label="Digit kode">').join('');
