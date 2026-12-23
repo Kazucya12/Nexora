@@ -34,7 +34,7 @@ const brand = s => BRAND === 'Nexora' ? s : s
   .replace(/Nex<em>ora<\/em>/g, BRAND.slice(0, HALF) + '<em>' + BRAND.slice(HALF) + '</em>')
   .replace(/<b>N<\/b>/g, '<b>' + BRAND[0].toUpperCase() + '</b>')
   .replace(/Nexora/g, BRAND).replace(/NEXORA/g, BRAND.toUpperCase());
-const STATIC = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png'];
+const STATIC = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'badge-96.png', ...[1,2,3,4,5,6,7,8,9].map(i => 'ikon-tema' + i + '.png')];
 if (!APK) STATIC.push('privasi.html'); // halaman publik, hanya untuk web
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
