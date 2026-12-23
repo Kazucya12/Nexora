@@ -19,5 +19,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/push-test",
+      "destination": "/api/push?t=test"
+    },
+    {
+      "source": "/api/rt",
+      "destination": "/api/push?t=rt"
+    }
   ]
 }
