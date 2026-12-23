@@ -230,6 +230,42 @@ jobs:
           grep -n "NxCallService\|FOREGROUND_SERVICE\|WAKE_LOCK" cap/android/app/src/main/AndroidManifest.xml
           grep -n "registerPlugin" "$D/MainActivity.java"
 
+      - name: Ikon pilihan tema (activity-alias)
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from PIL import Image, ImageFilter
+          main = 'cap/android/app/src/main'
+          res = main + '/res'
+          os.makedirs(res + '/mipmap-anydpi-v26', exist_ok=True)
+          for i in range(1, 10):
+              src = Image.open('ikon-tema%d.png' % i).convert('RGBA')
+              bg = src.resize((640, 640)).crop((104, 104, 536, 536)).resize((432, 432)).filter(ImageFilter.GaussianBlur(18))
+              fg = src.resize((322, 322), Image.LANCZOS)
+              bg.alpha_composite(fg, (55, 55))
+              os.makedirs(res + '/mipmap-xxxhdpi', exist_ok=True)
+              src.resize((192, 192), Image.LANCZOS).save(res + '/mipmap-xxxhdpi/ic_tema%d.png' % i)
+              bg.save(res + '/mipmap-xxxhdpi/ic_tema%d_bg.png' % i)
+              open(res + '/mipmap-anydpi-v26/ic_tema%d.xml' % i, 'w').write(
+                  '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">'
+                  '<background android:drawable="@mipmap/ic_tema%d_bg"/>'
+                  '<foreground android:drawable="@android:color/transparent"/></adaptive-icon>' % i)
+          m = main + '/AndroidManifest.xml'
+          x = open(m).read()
+          x, n = re.subn(r'\s*<intent-filter>\s*<action android:name="android.intent.action.MAIN"\s*/>\s*<category android:name="android.intent.category.LAUNCHER"\s*/>\s*</intent-filter>', '', x)
+          assert n == 1, 'intent-filter LAUNCHER tidak ditemukan'
+          al = ''
+          for i in range(10):
+              ic = '@mipmap/ic_tema%d' % i if i else '@mipmap/ic_launcher'
+              al += ('        <activity-alias android:name=".Icon%d" android:targetActivity=".MainActivity" android:exported="true" '
+                     'android:enabled="%s" android:icon="%s" android:roundIcon="%s">\n'
+                     '            <intent-filter><action android:name="android.intent.action.MAIN" />'
+                     '<category android:name="android.intent.category.LAUNCHER" /></intent-filter>\n'
+                     '        </activity-alias>\n') % (i, 'false' if i else 'true', ic, ic)
+          x = x.replace('</application>', al + '    </application>', 1)
+          open(m, 'w').write(x)
+          PY
+
       - name: Notifikasi native (Balas & Tandai Sudah Dibaca saat aplikasi ditutup)
         env:
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
