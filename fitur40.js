@@ -3,12 +3,13 @@
 const sbc=()=>(window.NXO&&NXO.sb&&NXO.sb())||null;
 
 window.delOnline=()=>sheet('<h3>Hapus akun</h3><p class="mu" style="padding:0 16px">Akun, pesan, story, dan file kamu dihapus permanen dari server. Tidak bisa dibatalkan.</p><div class="pad" style="gap:8px"><input class="fld" id="dlpw" type="password" placeholder="Masukkan password" autocomplete="current-password"><button class="btn" id="dlok" style="background:#e5384f" onclick="delOnlineOk()">Hapus akun permanen</button></div>');
+const rahasia=async(sb,pw)=>{const{data,error}=await sb.auth.getUser();if(error)throw error;const m=data.user.user_metadata||{};return m.nxpv===2?NXOTP.derive(pw,m.nxps):pw};
 window.delOnlineOk=async()=>{
  const pw=$('#dlpw').value,btn=$('#dlok'),sb=sbc();if(!pw)return T('Isi password');if(!sb)return T('Server belum terhubung');
  btn.disabled=true;
  try{
   const{data}=await sb.auth.getSession();if(!data.session){btn.disabled=false;return T('Sesi habis, masuk ulang')}
-  const r=await fetch((window.NX_API_BASE||'')+'/api/delete-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:data.session.access_token,password:pw})});
+  const r=await fetch((window.NX_API_BASE||'')+'/api/delete-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:data.session.access_token,password:await rahasia(sb,pw)})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.ok){btn.disabled=false;return T(d.error||'Gagal menghapus akun')}
  }catch(e){btn.disabled=false;return T('Tidak bisa menghubungi server')}
