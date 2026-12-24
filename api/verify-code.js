@@ -29,7 +29,8 @@ module.exports = async (req, res) => {
   if (mode === 'register' ? !isUser(username) : username && !isUser(username)) {
     return fail(res, 400, 'Username 3–20: huruf kecil, angka, _');
   }
-  if (mode !== 'legacy' && (password.length < 6 || password.length > 72)) {
+  const check = mode === 'reset' && b.check === true; // hanya cek kode
+  if (!check && mode !== 'legacy' && (password.length < 6 || password.length > 72)) {
     return fail(res, 400, 'Password 6–72 karakter');
   }
 
@@ -44,6 +45,11 @@ module.exports = async (req, res) => {
   const subject = mode === 'legacy' ? email : `${email}|${mode}`;
   if (!live.some((c) => safeEqual(sign(subject, c.exp, code), c.sig))) {
     return fail(res, 400, 'Kode salah. Pastikan memakai kode dari email terbaru');
+  }
+
+  if (check) {
+    await db.from('otp_log').update({ fails: 0 }).eq('email', email);
+    return res.status(200).json({ ok: true });
   }
 
   // ---- jalur lama tanpa password (halaman "Akun online") ----
