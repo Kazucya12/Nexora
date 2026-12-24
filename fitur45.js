@@ -208,19 +208,19 @@ async function publish(k){
  st.srv=k.fp;return true}
 // cadangan otomatis memakai password login (hanya disimpan di memori)
 async function simpanAuto(){const p=window.nxPass;if(!p||st.state!='ready')return;
- try{let ring=st.ring;
+ try{let ring=st.ring,simpan;
   const{data,error:e0}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(e0)return;
-  if(data)try{const lama=await unwrap(data.wrapped,p),ada=new Set(ring.map(k=>k.fp));ring=[...lama.filter(k=>!ada.has(k.fp)),...ring].slice(-RING_MAX)}catch(e){}
-  const w=await wrap(ring,p);const{error}=await SB().from('e2e_backup').upsert({user_id:st.uid,wrapped:w,updated_at:new Date().toISOString()});if(error)console.warn('E2E cadangan',error)}catch(e){console.warn('E2E cadangan',e)}}
+  if(data)try{const lama=await unwrap(data.wrapped,p),ada=new Set(ring.map(k=>k.fp));ring=[...lama.filter(k=>!ada.has(k.fp)),...ring].slice(-RING_MAX);simpan=data.wrapped.lama}catch(e){simpan=data.wrapped.lama||data.wrapped}
+  const w=await wrap(ring,p);if(simpan)w.lama=simpan;const{error}=await SB().from('e2e_backup').upsert({user_id:st.uid,wrapped:w,updated_at:new Date().toISOString()});if(error)console.warn('E2E cadangan',error)}catch(e){console.warn('E2E cadangan',e)}}
 async function pulihAuto(){const p=window.nxPass;if(!p)return false;
- try{const{data}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(!data)return false;
+ try{const{data,error}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(error)return null;if(!data)return false;
   const ring=await unwrap(data.wrapped,p);if(!ring.some(k=>k.fp==st.srv))return false;
   const seen=new Set(ring.map(k=>k.fp));st.ring=[...st.ring.filter(k=>!seen.has(k.fp)),...ring].slice(-RING_MAX);kc.clear();
   if(!await saveRing())return false;st.state='ready';return true}catch(e){return false}}
 async function setup(){
  const sb=SB(),me=ME();if(!sb||!me||setting)return;setting=1;
  try{
-  const uid=me.id;st={...fresh(),uid,state:'busy'};kc.clear();asked=0;
+  let auto;const uid=me.id;st={...fresh(),uid,state:'busy'};kc.clear();asked=0;
   try{st.ring=await loadRing(uid)}catch(e){console.warn('E2E load',e);st.ring=[]}
   if(st.uid!=uid)return;
   const{data,error}=await sb.from('e2e_keys').select('pub').eq('user_id',uid).maybeSingle();
@@ -236,9 +236,11 @@ async function setup(){
    if(!await saveRing()){st.ring=[];st.state='off';return}
    st.state=(await publish(k))?'ready':'off';
    if(st.state=='ready'&&!window.nxPass)T('🔒 Chat 1-lawan-1 kini dienkripsi ujung-ke-ujung. Buat cadangan kunci di Pengaturan › Keamanan akun')}
-  else if(!await pulihAuto()){st.state='restore';if(!asked){asked=1;setTimeout(()=>window.nxeRestore&&nxeRestore(1),1500)}}
-  if(st.state=='conflict')await pulihAuto();
-  await simpanAuto();
+  else if(!(auto=await pulihAuto())){st.state='restore';if(!window.nxPass&&!asked){asked=1;setTimeout(()=>window.nxeRestore&&nxeRestore(1),1500)}}
+  if(st.state=='conflict')auto=await pulihAuto();
+  // baru login & kunci lama tidak bisa dipulihkan: buat kunci baru otomatis
+  if(window.nxPass&&auto===false&&(st.state=='restore'||st.state=='conflict'))await nxeRotateOk();
+  else await simpanAuto();
  }finally{setting=0}}
 setInterval(()=>{const me=ME();
  if(!me||!SB()){if(st.uid){st=fresh();kc.clear()}return}
@@ -286,7 +288,7 @@ window.nxeRestoreOk=async()=>{
  try{
   const{data,error}=await SB().from('e2e_backup').select('wrapped').eq('user_id',ME().id).maybeSingle();
   if(error)throw error;if(!data)throw new Error('none');
-  let ring;try{ring=await unwrap(data.wrapped,p)}catch(e){b.disabled=false;b.textContent='Pulihkan';return T('Kata sandi cadangan salah')}
+  let ring;try{ring=await unwrap(data.wrapped,p)}catch(e){try{ring=await unwrap(data.wrapped.lama,p)}catch(x){b.disabled=false;b.textContent='Pulihkan';return T('Kata sandi cadangan salah')}}
   const seen=new Set(st.ring.map(k=>k.fp));for(const k of ring)if(!seen.has(k.fp)){st.ring.push(k);seen.add(k.fp)}
   st.ring=st.ring.slice(-RING_MAX);kc.clear();await saveRing();
   if(st.ring.some(k=>k.fp==st.srv)){st.state='ready';sheetX();T('Kunci dipulihkan. Pesan baru akan terbuka')}
