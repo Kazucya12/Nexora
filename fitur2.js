@@ -27,7 +27,7 @@ function fixP(n){const c=C.find(x=>x.n==n);if(!c)return;const l=[...(M[n]||[])].
 tambah=(n,m,label)=>{M[n]=M[n]||[];const o={id:rid(),me:1,t:now(),...m},d=(S().dis||{})[n];if(d&&!m.sch)o.ex=Date.now()+d;if(m.vn&&TRon){o.tr=esc(TRs.trim());TRm=o;TRon=0}M[n].push(o);if(!m.sch){const c=C.find(x=>x.n==n);if(c){c.m='Kamu: '+label;c.t=now()}}save();if(cur==n)draw();list();return o};
 snd=()=>{const i=$('#mi'),v=i.value.trim();if(!v||blk(cur))return;const n=cur;tambah(n,{x:esc(v)},esc(v));i.value='';};
 let qs='',qi=0;
-const lnk=t=>t.replace(/https?:\/\/[^\s<>"']+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const lnk=t=>t.replace(/<[^>]*>|https?:\/\/[^\s<>"']+/g,u=>u[0]=='<'?u:`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 const fico=f=>/\.pdf$/i.test(f.name)?'📕':/\.(zip|rar|7z)$/i.test(f.name)?'🗜️':/\.(xls|xlsx|csv)$/i.test(f.name)?'📊':/\.(doc|docx|txt|rtf)$/i.test(f.name)?'📝':'📄';
 function bub(m){if(m.sys)return`<div class="sysm">${m.x}</div>`;const hl=t=>qs?t.replace(new RegExp('(&lt;)|('+qs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),(a,b,c)=>b||`<mark>${c}</mark>`):lnk(t);let h='';
  if(m.del)h='<i class="mu">🚫 Pesan ini dihapus</i>';else{
