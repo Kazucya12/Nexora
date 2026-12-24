@@ -48,6 +48,9 @@ async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending
 
 async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;const who=uid;
  try{const{data:G,error:ge}=await sb.from('groups').select('id,name');if(ge){warn('gagal baca daftar grup — '+ge.message);return}if(!G||who!=uid)return;
+  // hanya grup yang keanggotaanku masih ada di server
+  const{data:K0,error:ke}=await sb.from('group_members').select('group_id').eq('user_id',ME().id);if(ke||who!=uid)return;
+  const ikut=new Set(K0.map(x=>x.group_id));for(let i=G.length-1;i>=0;i--)if(!ikut.has(G[i].id))G.splice(i,1);
   for(const g of G)if(!C.some(c=>c.gid==g.id)&&!nxLeft.has(g.id)){let n=bersih(g.name)||'Grup';if(C.some(c=>c.n==n))n+=' '+g.id.slice(0,4);C.unshift({n,gid:g.id,g:[],m:'Kamu ditambahkan ke grup',t:now()});M[n]=M[n]||[]}
   const gids=G.filter(g=>!nxLeft.has(g.id)).map(g=>g.id);if(!gids.length){save();list();return}
   const{data:R,error:re}=await sb.from('group_messages').select('*').in('group_id',gids).gt('id',last()).order('id').limit(100);if(re){warn('gagal baca pesan grup — '+re.message);return}if(!R||!R.length||who!=uid)return;
