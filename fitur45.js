@@ -211,7 +211,9 @@ async function simpanAuto(){const p=window.nxPass;if(!p||st.state!='ready')retur
  try{let ring=st.ring,simpan;
   const{data,error:e0}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(e0)return;
   if(data)try{const lama=await unwrap(data.wrapped,p),ada=new Set(ring.map(k=>k.fp));ring=[...lama.filter(k=>!ada.has(k.fp)),...ring].slice(-RING_MAX);simpan=data.wrapped.lama}catch(e){simpan=data.wrapped.lama||data.wrapped}
-  const w=await wrap(ring,p);if(simpan)w.lama=simpan;const{error}=await SB().from('e2e_backup').upsert({user_id:st.uid,wrapped:w,updated_at:new Date().toISOString()});if(error)console.warn('E2E cadangan',error)}catch(e){console.warn('E2E cadangan',e)}}
+  const baru=ring.some(k=>!st.ring.some(x=>x.fp==k.fp));if(baru){st.ring=ring;kc.clear();if(!await saveRing())return}
+  const w=await wrap(ring,p);if(simpan)w.lama=simpan;
+  if(baru&&window.nxMuat)setTimeout(nxMuat,500);const{error}=await SB().from('e2e_backup').upsert({user_id:st.uid,wrapped:w,updated_at:new Date().toISOString()});if(error)console.warn('E2E cadangan',error)}catch(e){console.warn('E2E cadangan',e)}}
 async function pulihAuto(){const p=window.nxPass;if(!p)return false;
  try{const{data,error}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(error)return null;if(!data)return false;
   const ring=await unwrap(data.wrapped,p);if(!ring.some(k=>k.fp==st.srv))return false;
