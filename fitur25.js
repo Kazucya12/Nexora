@@ -6,7 +6,7 @@ const GEAR=sv('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9 7 
 const QR=sv('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>');
 const BACK=sv('<path d="m15 5-7 7 7 7"/>');
 let SET=false;
-const uname=()=>me.toLowerCase().replace(/[^a-z0-9_]/g,'')||'pengguna';
+const uname=()=>(window.NXO&&NXO.mine&&NXO.mine()&&NXO.mine().u)||me.toLowerCase().replace(/[^a-z0-9_]/g,'')||'pengguna';
 
 // media & file dari chat; chat terkunci dan foto sekali lihat tidak ditampilkan di profil
 function media(){const kunci=(S().f8||{}).cl||[],A=[];
