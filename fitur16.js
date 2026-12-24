@@ -69,13 +69,15 @@ async function load(){const l=$('#kl');if(!l)return;const O=window.NXO,m=O&&O.sb
   l.innerHTML='<p class="mu">'+msg+'</p>'+(e?'<button class="btn g" onclick="NXO.retry()">Coba lagi</button>':'');
   rt=setTimeout(load,e?5000:1500);return}
  const fq=$('#frq');if(fq)fq.innerHTML=F.inn.length&&!FOFF?'<div class="sec">Permintaan teman</div>'+reqRows()+'<div class="sec">Cari pengguna</div>':'';
- const q=($('#kq').value||'').trim().toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,'');
- let r=O.sb().from('profiles').select('id,username').neq('id',m.id).order('username').limit(30);if(q)r=r.ilike('username','%'+q+'%');
- const{data,error}=await r;if(!$('#kl'))return;
+ const q=($('#kq').value||'').trim().toLowerCase().replace(/^@/,'').replace(/[^\p{L}\p{N}_ \-]/gu,'').trim();
+ const cari=nm=>{let r=O.sb().from('profiles').select(nm?'id,username,display_name':'id,username').neq('id',m.id).order('username').limit(30);
+  if(q)r=nm?r.or(`username.ilike.%${q}%,display_name.ilike.%${q}%`):r.ilike('username','%'+q+'%');return r};
+ let r=await cari(1);if(r.error)r=await cari(0); // nama.sql belum dijalankan: cari username saja
+ const{data,error}=r;if(!$('#kl'))return;
  if(error)return l.innerHTML='<p class="mu">Gagal memuat: '+esc(error.message)+'</p>';
  const st=id=>FOFF||F.ok.has(id)?['Chat','on']:F.out.has(id)?['Menunggu','']:F.inn.some(x=>x.id==id)?['Terima','on']:['Tambah teman','on'];
  const L=data.filter(p=>UUID.test(p.id)&&UN.test(p.username));
- l.innerHTML=L.length?L.map(p=>{const s=st(p.id);return`<div class="row" style="cursor:default">${av(p.username,40).replace('data-n="','data-n="@')}<span class="m"><b>@${p.username}</b></span><button class="chip ${s[1]}" onclick="kOpen('${p.id}','${p.username}')">${s[0]}</button></div>`}).join(''):'<p class="mu">Tidak ada pengguna.</p>'}
+ l.innerHTML=L.length?L.map(p=>{const s=st(p.id);return`<div class="row" style="cursor:default">${av(p.username,40).replace('data-n="','data-n="@')}<span class="m">${p.display_name?`<b>${esc(p.display_name)}</b><small class="mu" data-u62 style="display:block">@${p.username}</small>`:`<b>@${p.username}</b>`}</span><button class="chip ${s[1]}" onclick="kOpen('${p.id}','${p.username}')">${s[0]}</button></div>`}).join(''):'<p class="mu">Tidak ada pengguna.</p>'}
 window.kOpen=(id,u)=>{if(!UUID.test(id)||!UN.test(u))return;frAdd(id,u)};
 
 // tambah lewat QR / username: kirim permintaan teman, bukan kontak lokal
