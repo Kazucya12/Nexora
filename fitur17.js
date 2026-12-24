@@ -11,6 +11,37 @@ let loading=0,subSb=null,subFor=null,chS=null,cleaned=null,lt=0;
 const nameOf=id=>{for(const[n,i]of Object.entries(IDS()))if(i==id)return n;return names[id]||null};
 const temp=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test((e&&e.message)||'');
 
+// ---------- enkripsi story ----------
+// Tiap story punya kunci AES acak; kunci dibungkus untuk tiap kontak yang boleh melihat (kunci pasangan ECDH).
+const SU=window.crypto&&crypto.subtle,te=new TextEncoder(),td=new TextDecoder();
+const b64=a=>{a=new Uint8Array(a);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const AD=(...p)=>te.encode(['story',...p].join('|'));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function lock(key,data,ad){const iv=rnd(12);return{iv,ct:await SU.encrypt({name:'AES-GCM',iv,additionalData:ad},key,data)}}
+const unlock=(key,iv,ct,ad)=>SU.decrypt({name:'AES-GCM',iv,additionalData:ad},key,ct);
+async function sealStory(owner,cid,ids,pay){
+ const raw=rnd(32),key=await SU.importKey('raw',raw,'AES-GCM',false,['encrypt']),k={};let miss=0;
+ for(const id of ids){const p=await NXE.pairFor(id);if(!p){miss++;continue}
+  const w=await lock(p.key,raw,AD(owner,id,cid));k[id]={iv:b64(w.iv),ct:b64(w.ct),sp:p.sp,rp:p.rp}}
+ const c=await lock(key,te.encode(JSON.stringify(pay)),AD(owner,cid));
+ return{key,miss,e2e:{v:1,iv:b64(c.iv),ct:b64(c.ct),k}}}
+async function openStory(x,me){
+ const e=x.e2e,w=e&&e.v==1&&e.k&&e.k[me];if(!w||!window.NXE)return null;
+ try{
+  const pk=await NXE.pairOpen(w.sp,w.rp,false);
+  const raw=await unlock(pk,unb(w.iv),unb(w.ct),AD(x.owner,me,x.client_id));
+  const key=await SU.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const p=JSON.parse(td.decode(await unlock(key,unb(e.iv),unb(e.ct),AD(x.owner,x.client_id))));
+  return{key,p}}
+ catch(err){return null}}
+const MIME=/^(image|video|audio)\/[\w.+-]{1,40}(;codecs=[\w.,]+)?$/;
+async function plainUrl(url,s,part,type){
+ const r=await fetch(url);if(!r.ok)throw new Error('unduh');
+ const buf=new Uint8Array(await r.arrayBuffer());
+ const pt=await unlock(s.key,buf.slice(0,12),buf.slice(12),AD(s.owner,s.cid,part));
+ return URL.createObjectURL(new Blob([pt],{type:MIME.test(type||'')?type:''}))}
+
 // ---------- ambil story kontak ----------
 const conv=(x,n)=>({
  id:'s'+x.id,srv:x.id,n,type:['foto','video','teks'].includes(x.kind)?x.kind:'teks',
@@ -27,7 +58,10 @@ async function load(){
   if(error||!data)return;
   const R={};
   for(const x of data){const n=nameOf(x.owner);if(!n||!x.client_id)continue;
+   let o=null;
+   if(x.e2e){o=await openStory(x,m.id);if(!o)continue;x.body=o.p.t;x.caption=o.p.c}
    const s=conv(x,n),old=((RS[n]||[]).find(o=>o.srv==s.srv));
+   if(o){s.key=o.key;s.owner=x.owner;s.cid=x.client_id;s.mt=o.p.mt;s.at=o.p.at}
    if(old&&old.signed){s.d=old.d;s.signed=old.signed}
    (R[n]=R[n]||[]).push(s)}
   Object.keys(RS).forEach(k=>delete RS[k]);Object.assign(RS,R);
@@ -39,9 +73,9 @@ async function sign(L){
   if(s.signed&&Date.now()-s.signed<3e6)return;
   try{
    if(s.mp){const{data}=await sb.storage.from('stories').createSignedUrl(s.mp,3600),u=data&&data.signedUrl;
-    if(u&&HTTPS.test(u)){if(s.type=='foto')s.d=u;else UC.set(s.fid,u)}}
+    if(u&&HTTPS.test(u)){const v=s.key?await plainUrl(u,s,'m',s.mt):u;if(s.type=='foto')s.d=v;else UC.set(s.fid,v)}}
    if(s.ap){const{data}=await sb.storage.from('stories').createSignedUrl(s.ap,3600),u=data&&data.signedUrl;
-    if(u&&HTTPS.test(u))UC.set(s.mf,u)}
+    if(u&&HTTPS.test(u))UC.set(s.mf,s.key?await plainUrl(u,s,'a',s.at):u)}
    s.signed=Date.now()}
   catch(e){}}))}
 
@@ -127,19 +161,33 @@ async function push(r){
  busyP.add(r.id);
  const mark=f=>{const st=S().stories||[],a=st.find(x=>x.id==r.id);if(a){f(a);sS({stories:st})}f(r)};
  try{
-  const base=m.id+'/'+r.id;let mp=null,ap=null;
-  const up=async(path,b)=>{
+  const base=m.id+'/'+r.id,ids=IDS(),teks=r.type=='teks';
+  let media=null,audio=null,mp=null,ap=null;
+  if(r.type=='foto'){if(!r.d)throw new Error('Foto tidak ditemukan');media=await(await fetch(r.d)).blob()}
+  else if(r.type=='video'){media=r.fid&&await bGet(r.fid);if(!media)throw new Error('Video tidak ditemukan')}
+  if(r.mf)audio=await bGet(r.mf)||null;
+  let body=teks?un(r.text).slice(0,300):null,cap=teks?null:un(r.cap).slice(0,200)||null,sealed=null;
+  // enkripsi: 'off' = server belum menjalankan e2e.sql, story dikirim seperti biasa
+  if(window.NXE&&NXE.state()!='off'){
+   if(!NXE.ready())return; // kunci belum siap: dicoba lagi otomatis, jangan kirim polos
+   const pl=r.pl||[],who=Object.keys(ids).filter(n=>r.priv=='only'?pl.includes(n):r.priv=='except'?!pl.includes(n):true).map(n=>ids[n]);
+   sealed=await sealStory(m.id,r.id,who,{t:body,c:cap,mt:media&&media.type,at:audio&&audio.type});
+   body=teks?'🔒':null;cap=null}
+  const up=async(path,b,part)=>{
+   const type=sealed?'application/octet-stream':b.type||'application/octet-stream';
+   if(sealed){const x=await lock(sealed.key,await b.arrayBuffer(),AD(m.id,r.id,part));b=new Blob([x.iv,x.ct],{type})}
    if(b.size>52428800)throw new Error('File lebih dari 50 MB');
-   const{error}=await sb.storage.from('stories').upload(path,b,{contentType:b.type||'application/octet-stream',upsert:true});
+   const{error}=await sb.storage.from('stories').upload(path,b,{contentType:type,upsert:true});
    if(error)throw error};
-  if(r.type=='foto'){if(!r.d)throw new Error('Foto tidak ditemukan');await up(mp=base+'-m',await(await fetch(r.d)).blob())}
-  else if(r.type=='video'){const b=r.fid&&await bGet(r.fid);if(!b)throw new Error('Video tidak ditemukan');await up(mp=base+'-m',b)}
-  if(r.mf){const b=await bGet(r.mf);if(b)await up(ap=base+'-a',b)}
-  const ids=IDS(),pl=(r.pl||[]).map(n=>ids[n]).filter(Boolean),teks=r.type=='teks';
-  const{data,error}=await sb.from('stories').upsert({
-   client_id:r.id,kind:r.type,body:teks?un(r.text).slice(0,300):null,caption:teks?null:un(r.cap).slice(0,200)||null,
+  if(media)await up(mp=base+'-m',media,'m');
+  if(audio)await up(ap=base+'-a',audio,'a');
+  const row={client_id:r.id,kind:r.type,body,caption:cap,
    bg:teks&&GR.test(r.bg||'')?r.bg:null,mus:r.mus>=0?r.mus:-1,media_path:mp,audio_path:ap,
-   priv:r.priv||'all',pl,hl:!!r.hl},{onConflict:'owner,client_id'}).select('id').single();
+   priv:r.priv||'all',pl:(r.pl||[]).map(n=>ids[n]).filter(Boolean),hl:!!r.hl};
+  if(sealed)row.e2e=sealed.e2e;
+  const{data,error}=await sb.from('stories').upsert(row,{onConflict:'owner,client_id'}).select('id').single();
+  if(error&&/e2e/i.test(error.message))throw new Error('Jalankan story-e2e.sql di Supabase dulu');
+  if(sealed&&sealed.miss&&!error)T(sealed.miss+' kontak belum mengaktifkan enkripsi, jadi belum bisa melihat story ini');
   if(error)throw error;
   mark(a=>{a.srv=data.id})}
  catch(e){
