@@ -21,6 +21,9 @@ const rd=window.render;window.render=()=>{rd();muat();const b=$('#pro32 .p32note
 
 // ---------- ulang tahun diatur pemiliknya di Edit profil ----------
 const su=window.sub;window.sub=k=>{su(k);const i=$('#sub.on #eb');if(k!='edit'||!i||$('#bd67'))return;
+ const m=aku(),u=(m&&m.u)||'',en=$('#en');
+ if(en){en.insertAdjacentHTML('beforebegin',(u?`<span class="mu">Username (tidak bisa diubah)</span><div class="fld" id="un67" style="opacity:.7">@${safe(u)}</div>`:'')+'<label class="mu" for="en">Nama</label>');
+  i.insertAdjacentHTML('beforebegin','<label class="mu" for="eb">Bio</label>')}
  i.insertAdjacentHTML('afterend',`<label class="mu" for="bd67">Ulang tahun</label><input class="fld" type="date" id="bd67" value="${safe(my.birthday)}">`);
  $('#bd67').onchange=e=>simpan({birthday:e.target.value||null})};
 
