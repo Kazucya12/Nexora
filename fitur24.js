@@ -27,7 +27,11 @@ window.NXKOM=(items,buat)=>{ITEMS=items;NEW=buat;const p=$('#p2');if(!p)return;
  p.querySelectorAll('.kkat button').forEach(b=>b.onclick=()=>{F=b.dataset.k;p.querySelectorAll('.kkat button').forEach(x=>x.classList.toggle('on',x==b));isi()});isi()};
 // ================= EDITOR STORY LAYAR PENUH =================
 const WARNA=['#ffffff','#111111','#ff3b5c','#ffb020','#ffe84d','#2fd58a','#27b0e8','#9b5cff'],STK=['😀','😂','🥰','😎','🥳','😭','🔥','❤️','✨','🎉','👍','🙏','🌈','☕','🌙','📍'];
-let tool='',sel=-1,last=null;
+let tool='',sel=-1,last=null,pak='Emoji';
+const PAK={Emoji:STK,Ekspresi:['🤣','😘','🤩','🥺','😴','🤯','😡','🤔','🙄','🤗','😇','👀'],Pesta:['🎂','🎈','🎁','🏆','👑','💎','🚀','💯','⚡','🌟','🦋','🌸'],Label:['WKWK','OTW','MANTAP','GASS!','SANTUY','HBD 🎉','I ❤️ YOU','GOOD VIBES']},GAYA=['Polos','Garis putih','Label'];
+const css=document.createElement('style');
+css.textContent='#story .estk.lbl{font:800 13px sans-serif;background:#fff;color:#111;border-radius:99px;padding:8px 12px;width:auto;white-space:nowrap}#story .rg{flex:1;font-size:12px;color:#fff}#story .rg input{width:100%}#story .eit.g1{-webkit-text-stroke:4px #fff;paint-order:stroke fill}#story .eit.g2{background:#fff;border-radius:99px;padding:.15em .5em;white-space:nowrap}';
+document.head.appendChild(css);
 window.scomp=()=>{const o=$('#story'),t=SN.type;if(last!==SN){last=SN;tool='';sel=-1;SN.ov=[];SN.col=WARNA[0]}o.classList.add('on');
  const tools=[['teks','Teks'],['musik','Musik'],['stiker','Stiker'],['warna','Warna']].filter(x=>t!='video'||x[0]=='musik');
  o.innerHTML=`<div class="sv ed" style="background:${t=='teks'?SN.bg:'#000'}">
@@ -47,20 +51,23 @@ window.scomp=()=>{const o=$('#story'),t=SN.type;if(last!==SN){last=SN;tool='';se
  panel()};
 function panel(){const p=$('#story .epanel');if(!p)return;const t=SN.type;let h='';
  if(tool=='musik')h=`<div class="erow"><button class="chip${SN.mus<0&&!SN.mf?' on':''}" onclick="smus(-1)">Tanpa musik</button>${MUS.map((m,i)=>`<button class="chip${SN.mus==i?' on':''}" onclick="smus(${i})">${m[0]}</button>`).join('')}<button class="chip${SN.mf?' on':''}" onclick="smf()">Dari perangkat</button></div>`;
- if(tool=='stiker')h=`<div class="erow">${STK.map(e=>`<button class="estk" data-e="${e}">${e}</button>`).join('')}</div>`;
+  if(tool=='stiker')h=`<div class="erow">${Object.keys(PAK).map(k=>`<button class="chip${k==pak?' on':''}" data-pak="${k}">${k}</button>`).join('')}</div><div class="erow">${PAK[pak].map(e=>`<button class="estk${e.length>3?' lbl':''}" data-e="${e}">${e}</button>`).join('')}</div>`;
  if(tool=='warna')h=`<div class="erow">${(t=='teks'?BGS:WARNA).map((c,i)=>`<button class="esw${(t=='teks'?SN.bg:SN.col)==c?' on':''}" style="background:${c}" data-c="${i}" aria-label="Warna ${i+1}"></button>`).join('')}</div>`;
  if(tool=='teks')h=t=='foto'?`<div class="erow"><input class="fld" id="etx" maxlength="80" placeholder="Tulis teks di foto"><button class="chip on" id="eadd">Tambah</button></div>`:'';
- if(sel>=0&&SN.ov[sel])h+=`<div class="erow"><button class="chip" data-s="-1">A −</button><button class="chip" data-s="1">A +</button><button class="chip" data-s="0">Hapus</button><span class="mu">Geser untuk memindah</span></div>`;
+  if(sel>=0&&SN.ov[sel]){const v=SN.ov[sel];h+=`<div class="erow"><label class="rg">Ukuran<input type="range" min="4" max="40" value="${v.s*100}" data-r="s"></label><label class="rg">Putar<input type="range" min="-180" max="180" value="${v.r||0}" data-r="r"></label></div><div class="erow">${GAYA.map((g,i)=>`<button class="chip${(v.g||0)==i?' on':''}" data-g="${i}">${g}</button>`).join('')}<button class="chip" data-a="dup">Gandakan</button><button class="chip" data-a="top">Ke depan</button><button class="chip" data-a="del">Hapus</button></div>`}
  p.innerHTML=h;
  if(tool=='teks'&&t=='teks')$('#stt').focus();
  const add=(v,stk)=>{SN.ov.push({t:v,x:.5,y:stk?.35:.5,c:SN.col,s:stk?.18:.08,stk});sel=SN.ov.length-1;ovDraw();panel()};
  const a=$('#eadd');if(a){const go=()=>{const v=$('#etx').value.trim();if(v)add(v)};a.onclick=go;$('#etx').onkeydown=e=>{if(e.key=='Enter')go()}}
  p.querySelectorAll('.estk').forEach(b=>b.onclick=()=>{if(t=='foto')return add(b.dataset.e,1);const s=$('#stt');if((s.value+b.dataset.e).length<=140)SN.text=s.value+=b.dataset.e});
  p.querySelectorAll('.esw').forEach(b=>b.onclick=()=>{if(t=='teks'){SN.bg=BGS[b.dataset.c];$('#story .sv').style.background=SN.bg}else{SN.col=WARNA[b.dataset.c];if(SN.ov[sel])SN.ov[sel].c=SN.col;ovDraw()}panel()});
- p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const d=+b.dataset.s;if(!d){SN.ov.splice(sel,1);sel=-1}else SN.ov[sel].s=Math.min(.4,Math.max(.04,SN.ov[sel].s*(d>0?1.2:1/1.2)));ovDraw();panel()})}
+  p.querySelectorAll('[data-pak]').forEach(b=>b.onclick=()=>{pak=b.dataset.pak;panel()});
+  p.querySelectorAll('[data-r]').forEach(x=>x.oninput=()=>{const v=SN.ov[sel];if(x.dataset.r=='s')v.s=x.value/100;else v.r=+x.value;ovDraw()});
+  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SN.ov[sel].g=+b.dataset.g;ovDraw();panel()});
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const v=SN.ov[sel],a=b.dataset.a;if(a=='dup'){SN.ov.push({...v,x:Math.min(1,v.x+.06),y:Math.min(1,v.y+.06)});sel=SN.ov.length-1}else{SN.ov.splice(sel,1);if(a=='top'){SN.ov.push(v);sel=SN.ov.length-1}else sel=-1}ovDraw();panel()})}
 function ovDraw(){const l=$('#eov'),im=$('#eimg');if(!l||!im)return;const W=im.clientWidth;l.innerHTML='';
- SN.ov.forEach((v,i)=>{const e=document.createElement('div');e.className='eit'+(i==sel?' on':'')+(v.stk?' stk':'');e.textContent=v.t;
-  e.style.cssText=`left:${v.x*100}%;top:${v.y*100}%;color:${v.c};font-size:${v.s*W}px`;
+ SN.ov.forEach((v,i)=>{const e=document.createElement('div');e.className='eit'+(i==sel?' on':'')+(v.stk?' stk':'')+(v.g?' g'+v.g:'');e.textContent=v.t;
+  e.style.cssText=`left:${v.x*100}%;top:${v.y*100}%;color:${v.c};font-size:${v.s*W*(v.t.length>3&&v.stk?.5:1)}px;transform:translate(-50%,-50%) rotate(${v.r||0}deg)`;
   e.onpointerdown=ev=>{ev.preventDefault();e.setPointerCapture(ev.pointerId);const r=l.getBoundingClientRect(),dx=ev.clientX-v.x*r.width,dy=ev.clientY-v.y*r.height;
    e.onpointermove=m=>{v.x=Math.min(1,Math.max(0,(m.clientX-dx)/r.width));v.y=Math.min(1,Math.max(0,(m.clientY-dy)/r.height));e.style.left=v.x*100+'%';e.style.top=v.y*100+'%'};
    e.onpointerup=()=>{e.onpointermove=null;sel=i;ovDraw();panel()}};
@@ -69,9 +76,10 @@ function ovDraw(){const l=$('#eov'),im=$('#eimg');if(!l||!im)return;const W=im.c
 function bake(){const im=$('#eimg');if(!im||!SN.ov||!SN.ov.length||!im.naturalWidth)return;
  const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
  g.textAlign='center';g.textBaseline='middle';
- SN.ov.forEach(v=>{const f=v.s*W;g.font=`800 ${f}px Inter,sans-serif`;g.fillStyle=v.c;g.shadowColor='#0008';g.shadowBlur=f*.15;
+ SN.ov.forEach(v=>{const f=v.s*W*(v.t.length>3&&v.stk?.5:1);g.save();g.translate(v.x*W,v.y*H);g.rotate((v.r||0)*Math.PI/180);g.font=`800 ${f}px Inter,sans-serif`;g.fillStyle=v.c;g.shadowColor='#0008';g.shadowBlur=f*.15;
   const L=[''];for(const k of v.t.split(' ')){const n=L[L.length-1],t=n?n+' '+k:k;if(n&&g.measureText(t).width>W*.9)L.push(k);else L[L.length-1]=t}
-  L.forEach((s,i)=>g.fillText(s,v.x*W,v.y*H+(i-(L.length-1)/2)*f*1.2,W*.95))});
+  if(v.g==2){const w=Math.min(W*.95,Math.max(...L.map(x=>g.measureText(x).width)))+f,h=L.length*f*1.2+f*.3;g.save();g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(-w/2,-h/2,w,h,h/2):g.rect(-w/2,-h/2,w,h);g.fill();g.restore();g.shadowBlur=0}
+   L.forEach((s,i)=>{const y=(i-(L.length-1)/2)*f*1.2;if(v.g==1){g.lineWidth=f*.16;g.lineJoin='round';g.strokeStyle='#fff';g.strokeText(s,0,y,W*.95)}g.fillText(s,0,y,W*.95)});g.restore()});
  SN.d=c.toDataURL('image/jpeg',.88);SN.ov=[]}
 const post0=window.spost;window.spost=()=>{if(SN.type=='foto')bake();post0()};
 
