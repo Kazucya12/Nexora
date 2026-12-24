@@ -55,7 +55,7 @@ async function doLogin(){const id=val('i13').toLowerCase(),pass=$('#p13').value,
  lastId=id;b.disabled=true;
  try{const r=await NXOTP.login(id,pass);
   if(r.error)return T(r.error);
-  await done(r)
+  window.nxPass=pass;await done(r)
  }catch(e){T('Tidak bisa menghubungi server')}finally{b.disabled=false}}
 
 // ---------- Daftar ----------
@@ -134,7 +134,7 @@ async function verify(){if(vb)return;const token=val('c13').replace(/\D/g,''),b=
  try{const cek=pend.mode=='reset';const r=await NXOTP.finish(pend.email,token,cek?{...pend,check:true}:pend);
   if(r.error)return T(r.error);
   if(cek)return baru(token);
-  await done(r)
+  window.nxPass=pend.password;await done(r)
  }catch(e){T('Tidak bisa menghubungi server')}finally{vb=false;b.disabled=false}}
 
 // ---------- Password baru (setelah kode benar) ----------
@@ -150,7 +150,7 @@ ${pw('q13','Ulangi password','Ketik sekali lagi','new-password')}
   b.disabled=true;
   try{const r=await NXOTP.finish(pend.email,token,{...pend,password:p});
    if(r.error)return T(r.error);
-   await done(r)
+   window.nxPass=p;await done(r)
   }catch(e){T('Tidak bisa menghubungi server')}finally{b.disabled=false}};
  $('#s13').onclick=simpan;$('#q13').onkeydown=e=>{if(e.key=='Enter')simpan()}}
 
