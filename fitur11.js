@@ -29,14 +29,13 @@ function badge(){const b=$('#nav [data-t="0"] span');if(!b)return;const u=C.filt
 const fab=document.createElement('button');fab.id='fab';fab.textContent='＋';fab.setAttribute('aria-label','Buat baru');$('#main').appendChild(fab);
 fab.onclick=()=>sheet('<h3>Buat baru</h3>'+sr('👤','Cari pengguna','',"sub('kon')")+sr('👥','Grup baru','',"sub('grup')")+sr('🔳','Pindai / Kode QR','','qrOpen()')+sr('📣','Daftar siaran','','blPage()')+sr('🌐','Komunitas & saluran','','sw(2)')+sr('📁','Folder baru','','foNew()'));
 window.tap11=l=>{const b=$(`#p0 .top [aria-label="${l}"]`)||[...document.querySelectorAll('#p0 .top .ib:not(.n11)')].find(x=>x.textContent==l);b&&b.click()};
-window.homeMenu=()=>sheet('<h3>Menu</h3>'+sr('🔎','Cari pesan','',"tap11('Cari pesan')")+sr('👥','Grup baru','',"sub('grup')")+sr('📣','Daftar siaran','','blPage()')+sr('⭐','Pesan berbintang','',"sub('fav')")+sr('🌈','Aura Mood','',"tap11('🌈')")+sr('⚙️','Pengaturan','','sw(3)'));
+window.homeMenu=()=>sheet('<h3>Menu</h3>'+sr('🔎','Cari pesan','',"tap11('Cari pesan')")+sr('👥','Grup baru','',"sub('grup')")+sr('📣','Daftar siaran','','blPage()')+sr('⭐','Pesan berbintang','',"sub('fav')")+sr('⚙️','Pengaturan','','sw(3)'));
 
 // ---------- Pengaturan dikelompokkan ----------
 const GRP=[['Akun & keamanan',/^(Akun|Privasi|Status,)/],['Tampilan',/^(Tema|Bahasa)/],['Chat & notifikasi',/^(Notifikasi|Mode fokus|Balas cepat|Terjadwal|Daftar siaran|Chat$|Cadangan)/],['Data & bantuan',/./]];
-const HIDE=/^(Personalisasi 2|Bersihkan|Kode QR|Aura)/;
+const HIDE=/^(Personalisasi 2|Bersihkan|Kode QR)/;
 function settings(){const body=$('#p3 .body'),card=$('#p3 .card');if(!card)return;
  $('#p3 .top').innerHTML='<button class="ib" aria-label="Kembali" onclick="sw(0)">←</button><h3 style="flex:1">Pengaturan</h3><button class="ib" aria-label="Kode QR" onclick="qrOpen()">🔳</button>';
- const av0=card.querySelector('.av');if(av0)av0.onclick=()=>{const r=[...body.querySelectorAll('.row')].find(x=>/Aura/.test(x.textContent));r&&r.click()};
  const rows=[...body.querySelectorAll(':scope>.row')],used=new Set();
  GRP.forEach(([t,re])=>{const g=rows.filter(r=>{const n=(r.querySelector('b')||{}).textContent||'';return!used.has(r)&&!HIDE.test(n)&&re.test(n)});if(!g.length)return;
   body.insertAdjacentHTML('beforeend',`<div class="sec">${t}</div>`);g.forEach(r=>{used.add(r);if(r.querySelector('b').textContent=='Chat')r.querySelector('b').textContent='Cadangan & riwayat';body.appendChild(r)})});
