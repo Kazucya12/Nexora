@@ -67,6 +67,6 @@ module.exports = async (req, res) => {
     return fail(res, 400, 'Aksi tidak dikenal');
   } catch (e) {
     console.error('link gagal:', e.message);
-    return fail(res, 500, 'Gagal menautkan, coba lagi');
+    return fail(res, 500, /link_requests|device_names|schema cache|relation/i.test(e.message) ? 'Database belum siap: jalankan perangkat-tertaut.sql' : 'Gagal menautkan, coba lagi');
   }
 };
