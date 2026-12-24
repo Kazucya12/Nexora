@@ -57,8 +57,8 @@ const WARNA=['#12b5c2','#2f7bff','#1fc8a5','#f5a524','#f0457a','#9b5cff'];
 function tampil(){const c=$('#temaq');if(!c)return;const t=(baca('nexora_tema',{}).t)||'system',ac=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim().toLowerCase();
  c.innerHTML=`<div class="seg26">${[['light','Terang'],['dark','Gelap'],['system','Sistem']].map(x=>`<button class="${t==x[0]?'on':''}" data-t="${x[0]}">${x[1]}</button>`).join('')}</div><div class="ac26">${WARNA.map(w=>`<button class="${ac==w?'on':''}" style="background:${w}" data-a="${w}" aria-label="Warna aksen ${w}"></button>`).join('')}</div>`;
  c.querySelectorAll('button').forEach(b=>b.onclick=()=>{tema(b.dataset.t?{t:b.dataset.t}:{ac:b.dataset.a});tampil()})}
-function susun(){const s=$('#p3 .srch');if(s&&!$('#temaq')){s.insertAdjacentHTML('afterend','<div id="temaq"></div>');tampil();
-  const cari=s.oninput;s.oninput=e=>{cari&&cari(e);const k=!!e.target.value;$('#temaq').hidden=k;const o=$('#out26');o&&(o.hidden=k)}}
+function susun(){const s=$('#p3 .srch');if(s&&!s.dataset.k26){s.dataset.k26=1;
+  const cari=s.oninput;s.oninput=e=>{cari&&cari(e);const o=$('#out26');o&&(o.hidden=!!e.target.value)}}
  const body=$('#p3 .body');if(body&&!$('#out26'))body.insertAdjacentHTML('beforeend','<button id="out26" class="out26" onclick="keluar()">Keluar dari akun</button>')}
 const rd=window.render;window.render=()=>{rd();susun();arsip()};
 if($('#main').classList.contains('on'))render();
