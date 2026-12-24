@@ -24,6 +24,19 @@ window.NXOTP = {
       return { ok: false, d: { error: 'Tidak bisa menghubungi server' } };
     }
   },
+  // Sandi asli tidak dikirim ke server: yang dikirim hasil turunan PBKDF2 (600.000x).
+  // Sandi asli tetap di perangkat untuk membuka cadangan kunci enkripsi.
+  b64u(a) { return btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  async derive(password, salt) {
+    const te = new TextEncoder();
+    const k = await crypto.subtle.importKey('raw', te.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('nx-auth-v2|' + salt), iterations: 600000 }, k, 256);
+    return 'Nx1.' + NXOTP.b64u(bits);
+  },
+  async secret(password) {
+    const salt = NXOTP.b64u(crypto.getRandomValues(new Uint8Array(16)));
+    return { salt, password: await NXOTP.derive(password, salt) };
+  },
   // mode: 'register' | 'reset' | 'legacy'. Melempar Error bila gagal.
   // `email` boleh berisi nomor HP (tanpa "@") -> kode dikirim lewat WhatsApp/SMS
   isPhone(s) { s = String(s || '').trim(); return !s.includes('@') && /^\+?[\d\s\-().]{8,22}$/.test(s) && s.replace(/\D/g, '').length >= 8; },
@@ -47,8 +60,13 @@ window.NXOTP = {
     const list = NXOTP.load(email, p.mode);
     if (!list.length) return { error: 'Kode kedaluwarsa. Kirim ulang kode.' };
     const dest = NXOTP.isPhone(email) ? { phone: email } : { email };
+    let s = { password: '' };
+    if (p.password && !p.check) {
+      if (!window.crypto || !crypto.subtle) return { error: 'Buka lewat https://' };
+      s = await NXOTP.secret(p.password);
+    }
     const { ok, d } = await NXOTP.post('/api/verify-code', {
-      ...dest, code, mode: p.mode, username: p.username || '', password: p.password || '', check: !!p.check,
+      ...dest, code, mode: p.mode, username: p.username || '', password: s.password, salt: s.salt, check: !!p.check,
       sigs: list.map(x => ({ exp: x.exp, sig: x.sig }))
     });
     if (!ok) return { error: d.error || 'Kode salah' };
@@ -62,7 +80,21 @@ window.NXOTP = {
   },
   // Masuk dengan username/email + password
   async login(id, password) {
-    const { ok, d } = await NXOTP.post('/api/login', { id, password });
+    if (!window.crypto || !crypto.subtle) return { error: 'Buka lewat https://' };
+    const pre = await NXOTP.post('/api/login', { pre: true, id });
+    if (!pre.ok) return { error: pre.d.error || 'Gagal masuk' };
+    const pin = 'nx-pv2:' + id;
+    let body;
+    if (pre.d.v === 2) body = { id, password: await NXOTP.derive(password, pre.d.salt), v: 2 };
+    else {
+      // akun lama: sandi asli dikirim SEKALI untuk dicocokkan, lalu akun dipindah ke cara baru
+      let pinned = false;
+      try { pinned = !!localStorage.getItem(pin); } catch (e) {}
+      if (pinned) return { error: 'Server meminta cara masuk lama. Ditolak demi keamanan.' };
+      body = { id, password, upgrade: await NXOTP.secret(password) };
+    }
+    const { ok, d } = await NXOTP.post('/api/login', body);
+    if (ok) try { localStorage.setItem(pin, '1'); } catch (e) {}
     return ok ? d : { error: d.error || 'Gagal masuk' };
   },
 
