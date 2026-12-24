@@ -5,7 +5,7 @@ Messenger berbahasa Indonesia (kode sumber memakai kata "Nexora", diganti jadi C
 Online (lewat Supabase): Reels (video pendek, fitur54), chat 1-1, grup, story (foto/video/teks/suara/musik), panggilan suara/video (WebRTC), komunitas & saluran,
   feed, foto profil, perangkat tertaut (QR), polling, mini game, kapsul waktu, papan bersama, stiker, pesan suara, hapus akun.
 Login: username, email, atau nomor HP + kata sandi. Daftar & lupa sandi memakai kode OTP lewat email (Gmail) atau lewat WhatsApp/SMS bila memakai nomor HP.
-Enkripsi ujung-ke-ujung (fitur45.js): chat 1-lawan-1 online. Terenkripsi: teks, edit, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
+Enkripsi ujung-ke-ujung (fitur45.js): chat 1-lawan-1 online, dan story (fitur17.js, butuh story-e2e.sql). Sandi login tidak dikirim mentah (api/_pw.js). Terenkripsi: teks, edit, kutipan balasan, foto, stiker, foto sekali-lihat, pesan suara, video, file.
   Juga terenkripsi: lokasi, kontak, kapsul waktu, reaksi, polling/mini game (chat 1-lawan-1), dan SEMUA jenis pesan di chat grup (fitur58.js, butuh grup-e2e.sql).
   Balas cepat grup dari notifikasi APK juga terenkripsi (grup perlu pernah dibuka sekali). Belum: metadata (siapa-ke-siapa, jenis pesan, waktu). Grup tetap terkirim tanpa enkripsi bila ada anggota yang belum aktif enkripsinya.
 Berbagi layar: bisa di panggilan suara maupun video (pengirim dari browser desktop atau APK Android lewat fitur55; browser HP belum bisa mengirim, tapi menerima bisa di semua perangkat).
@@ -14,7 +14,7 @@ Tanpa TURN, panggilan bisa gagal di jaringan seluler tertentu (lihat langkah 3).
 === SETUP DEPLOY ===
 1. Supabase > SQL Editor, jalankan file SQL yang kamu punya: schema_panggilan, schema_story, story-24jam, teman, grup-online, komunitas-online,
    blokir-laporan, perangkat-tertaut, push-panggilan, realtime-fix, feed-online, foto-profil. Lalu jalankan grup-rls-fix.sql (perbaikan chat grup).
-   Tambahan baru: e2e.sql (enkripsi ujung-ke-ujung), telepon.sql (login nomor HP), dan grup-e2e.sql (enkripsi chat grup).
+   Tambahan baru: e2e.sql (enkripsi ujung-ke-ujung), telepon.sql (login nomor HP), grup-e2e.sql (enkripsi chat grup), dan story-e2e.sql (enkripsi story).
    Buat bucket: media, stories, posts (avatars dibuat oleh foto-profil.sql).
 2. Vercel: deploy folder ini. Env var yang dipakai /api: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GMAIL_USER, GMAIL_APP_PASSWORD, OTP_SECRET,
    UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN (pembatas percobaan), PUSH_SECRET, FIREBASE_SERVICE_ACCOUNT (notifikasi),
