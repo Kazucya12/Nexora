@@ -34,7 +34,7 @@ async function showQR(){
 }
 const login=document.getElementById('login');
 const addBtn=()=>{
- const s=document.getElementById('s13');if(!s||document.getElementById('lkbtn')||!window.nxMasuk)return;
+ const s=document.getElementById('s13');if(!s||!document.getElementById('f13')||document.getElementById('lkbtn')||!window.nxMasuk)return;
  const b=document.createElement('button');b.type='button';b.id='lkbtn';b.className='btn g';b.textContent='🔳 Tautkan dengan QR';b.onclick=showQR;s.after(b);
 };
 new MutationObserver(addBtn).observe(login,{childList:true,subtree:true});addBtn();
@@ -59,7 +59,7 @@ async function scan(){
  const stop=()=>st.getTracks().forEach(t=>t.stop());
  const frame=()=>{
   if(!open('lkv'))return stop();
-  if(v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;g.drawImage(v,0,0);
+  if(v.videoWidth){const k=Math.min(1,800/v.videoWidth);c.width=v.videoWidth*k|0;c.height=v.videoHeight*k|0;g.drawImage(v,0,0,c.width,c.height);
    const q=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height),m=q&&/^nxlink:([a-f0-9]{32})$/.exec(q.data);
    if(m){stop();sheetX();return confirmLink(m[1])}}
   setTimeout(frame,200);
