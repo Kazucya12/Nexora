@@ -48,11 +48,11 @@ window.NXOTP = {
     if (!list.length) return { error: 'Kode kedaluwarsa. Kirim ulang kode.' };
     const dest = NXOTP.isPhone(email) ? { phone: email } : { email };
     const { ok, d } = await NXOTP.post('/api/verify-code', {
-      ...dest, code, mode: p.mode, username: p.username || '', password: p.password || '',
+      ...dest, code, mode: p.mode, username: p.username || '', password: p.password || '', check: !!p.check,
       sigs: list.map(x => ({ exp: x.exp, sig: x.sig }))
     });
     if (!ok) return { error: d.error || 'Kode salah' };
-    try { localStorage.removeItem(NXOTP.key(email, p.mode)); } catch (e) {}
+    try { if (!p.check) localStorage.removeItem(NXOTP.key(email, p.mode)); } catch (e) {}
     return d;
   },
   // Cek username tersedia atau belum -> { available, suggestions } atau { error }
