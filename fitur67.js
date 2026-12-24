@@ -22,10 +22,37 @@ const rd=window.render;window.render=()=>{rd();muat();const b=$('#pro32 .p32note
 // ---------- ulang tahun diatur pemiliknya di Edit profil ----------
 const su=window.sub;window.sub=k=>{su(k);const i=$('#sub.on #eb');if(k!='edit'||!i||$('#bd67'))return;
  const m=aku(),u=(m&&m.u)||'',en=$('#en');
- if(en){en.insertAdjacentHTML('beforebegin',(u?`<span class="mu">Username (tidak bisa diubah)</span><div class="fld" id="un67" style="opacity:.7">@${safe(u)}</div>`:'')+'<label class="mu" for="en">Nama</label>');
+ if(en){en.insertAdjacentHTML('beforebegin',(u?`<label class="mu" for="un67">Username</label><input class="fld" id="un67" maxlength="20" autocapitalize="none" autocomplete="off" value="${safe(u)}">`:'')+'<label class="mu" for="en">Nama</label>');
   i.insertAdjacentHTML('beforebegin','<label class="mu" for="eb">Bio</label>')}
  i.insertAdjacentHTML('afterend',`<label class="mu" for="bd67">Ulang tahun</label><input class="fld" type="date" id="bd67" value="${safe(my.birthday)}">`);
  $('#bd67').onchange=e=>simpan({birthday:e.target.value||null})};
+
+// ---------- ganti username (butuh username.sql) ----------
+let sibuk=0;const sp=window.simpanProfil;
+window.simpanProfil=async()=>{const el=$('#un67'),m=aku();if(!el||!m)return sp();if(sibuk)return;
+ if(!$('#en').value.trim())return sp();
+ const u=el.value.trim().toLowerCase().replace(/^@/,'');if(u==m.u)return sp();
+ if(!/^[a-z0-9_]{3,20}$/.test(u))return T('Username 3–20: huruf kecil, angka, _');
+ sibuk=1;let error;try{({error}=await sbc().rpc('ganti_username',{baru:u}))}catch(e){error=e}sibuk=0;
+ if(error)return T(/dipakai/.test(error.message)?'Username sudah dipakai':'Gagal mengganti username. Jalankan username.sql di Supabase');
+ m.u=u;sp();T('Username diganti jadi @'+u)};
+
+// teman yang ganti username: pindahkan chat lama ke nama baru (dikenali lewat id akun)
+function ganti(lama,baru){
+ const k=x=>x===lama?baru:x==='c:'+lama?'c:'+baru:x;
+ const gabung=(a,b)=>Array.isArray(a)&&Array.isArray(b)?[...a,...b.filter(y=>!a.some(z=>z===y||(y&&y.id&&z&&z.id==y.id)))]:a;
+ const deep=v=>{if(Array.isArray(v))return v.map(deep);if(v&&typeof v=='object'){const o={};for(const[a,b]of Object.entries(v)){const n=k(a);o[n]=n in o?gabung(o[n],deep(b)):deep(b)}return o}return k(v)};
+ if(M[lama]){M[baru]=gabung(M[lama],M[baru]||[]);delete M[lama]}
+ const lm=C.find(c=>c.n==lama);if(lm){const i=C.findIndex(c=>c.n==baru);if(i>=0)C.splice(i,1);lm.n=baru}
+ K.splice(0,K.length,...new Set(K.map(k)));
+ setX(deep(X()));save();
+ if(cur==lama){cur=baru;openChat(baru)}list();render()}
+async function cekNama(){const m=aku(),n=O67();if(!m||document.hidden)return;
+ const ids=n.ids(),semua=[...new Set(Object.values(ids))];if(!semua.length)return;
+ const{data}=await sbc().from('profiles').select('id,username').in('id',semua);
+ for(const p of data||[]){if(!/^[a-z0-9_]{3,20}$/.test(p.username))continue;const baru='@'+p.username;
+  for(const[lama,id]of Object.entries(n.ids()))if(id==p.id&&lama!=baru&&lama[0]=='@')ganti(lama,baru)}}
+window.cekNama67=cekNama;setTimeout(cekNama,4000);setInterval(cekNama,15000);
 
 // ---------- ikon garis polos ----------
 const P={Cari:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5',Bisukan:'M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM4 4l16 16',
