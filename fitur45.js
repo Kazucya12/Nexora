@@ -206,6 +206,14 @@ async function publish(k){
  const{error}=await sb.from('e2e_keys').upsert({user_id:me.id,pub:k.pub,updated_at:new Date().toISOString()});
  if(error){if(noTbl(error)){st.off=1;warn('Enkripsi belum aktif di server: jalankan e2e.sql di Supabase')}else warn('Gagal menyimpan kunci enkripsi: '+error.message);return false}
  st.srv=k.fp;return true}
+// cadangan otomatis memakai password login (hanya disimpan di memori)
+async function simpanAuto(){const p=window.nxPass;if(!p||st.state!='ready')return;
+ try{const w=await wrap(st.ring,p);const{error}=await SB().from('e2e_backup').upsert({user_id:st.uid,wrapped:w,updated_at:new Date().toISOString()});if(error)console.warn('E2E cadangan',error)}catch(e){console.warn('E2E cadangan',e)}}
+async function pulihAuto(){const p=window.nxPass;if(!p)return false;
+ try{const{data}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(!data)return false;
+  const ring=await unwrap(data.wrapped,p);if(!ring.some(k=>k.fp==st.srv))return false;
+  const seen=new Set(ring.map(k=>k.fp));st.ring=[...st.ring.filter(k=>!seen.has(k.fp)),...ring].slice(-RING_MAX);kc.clear();
+  if(!await saveRing())return false;st.state='ready';return true}catch(e){return false}}
 async function setup(){
  const sb=SB(),me=ME();if(!sb||!me||setting)return;setting=1;
  try{
@@ -224,8 +232,10 @@ async function setup(){
    const k=await gen();st.ring=[k];
    if(!await saveRing()){st.ring=[];st.state='off';return}
    st.state=(await publish(k))?'ready':'off';
-   if(st.state=='ready')T('🔒 Chat 1-lawan-1 kini dienkripsi ujung-ke-ujung. Buat cadangan kunci di Pengaturan › Keamanan akun')}
-  else{st.state='restore';if(!asked){asked=1;setTimeout(()=>window.nxeRestore&&nxeRestore(1),1500)}}
+   if(st.state=='ready'&&!window.nxPass)T('🔒 Chat 1-lawan-1 kini dienkripsi ujung-ke-ujung. Buat cadangan kunci di Pengaturan › Keamanan akun')}
+  else if(!await pulihAuto()){st.state='restore';if(!asked){asked=1;setTimeout(()=>window.nxeRestore&&nxeRestore(1),1500)}}
+  if(st.state=='conflict')await pulihAuto();
+  await simpanAuto();
  }finally{setting=0}}
 setInterval(()=>{const me=ME();
  if(!me||!SB()){if(st.uid){st=fresh();kc.clear()}return}
@@ -289,7 +299,7 @@ window.nxeRotateOk=async()=>{
   else{k=await gen();st.ring.push(k);st.ring=st.ring.slice(-RING_MAX)}
   if(!await saveRing())return;
   kc.clear();
-  if(await publish(k)){st.state='ready';T('Kunci enkripsi diperbarui. Perbarui juga cadangan kuncimu');if(document.querySelector('#sub.on'))nxePage()}}
+  if(await publish(k)){st.state='ready';simpanAuto();T('Kunci enkripsi diperbarui. Perbarui juga cadangan kuncimu');if(document.querySelector('#sub.on'))nxePage()}}
  catch(e){T('Gagal membuat kunci')}};
 
 // kode keamanan per chat
