@@ -7,7 +7,7 @@ const I={plus:sv('<path d="M12 4v16M4 12h16"/>'),lock:sv('<rect x="5" y="10" wid
  grid:sv('<path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>'),video:sv('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4Z"/>'),
  media:sv('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>')};
 let TAB=0;
-const uname=()=>me.toLowerCase().replace(/[^a-z0-9_]/g,'')||'pengguna';
+const uname=()=>(window.NXO&&NXO.mine&&NXO.mine()&&NXO.mine().u)||me.toLowerCase().replace(/[^a-z0-9_]/g,'')||'pengguna';
 const foto=()=>(X().foto||S().foto||'');
 const pasang=(el,f)=>{if(f&&el){el.style.background=`url("${f}") center/cover`;el.textContent=''}};
 
