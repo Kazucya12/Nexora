@@ -23,3 +23,12 @@
 .pb28 button{flex:1;white-space:nowrap}.pb28 .rd28{flex:1.4}
 .pr28 input{flex:1;min-width:0;border:1px solid #ffffff30;background:#0006;color:#fff;border-radius:99px;padding:0 16px;font:inherit;font-size:14px;height:40px}
 .pr28 button{width:44px;flex:none;background:var(--ac)}
+
+/* popup mengikuti tema */
+html #pop28 .pc28{color:var(--tx);background:linear-gradient(color-mix(in srgb,var(--card) 92%,transparent),color-mix(in srgb,var(--bg) 94%,transparent)) padding-box,linear-gradient(120deg,var(--ac),var(--bd) 50%,var(--ac)) border-box;box-shadow:0 16px 40px #0005,0 0 24px color-mix(in srgb,var(--ac) 25%,transparent)}
+html #pop28 .pa28 small,html #pop28 .pt28{color:var(--mu)}
+html #pop28 .pg28{color:var(--ac)}
+html #pop28 .pi28 img{border-color:var(--ac);box-shadow:0 0 16px color-mix(in srgb,var(--ac) 45%,transparent)}
+html #pop28 .pi28 sup,html #pop28 .pa28 i{background:var(--ac);color:var(--on,#fff)}
+html #pop28 .pc28 button,html #pop28 .pr28 input{background:var(--in);color:var(--tx);border-color:var(--bd)}
+html #pop28 .pr28 button{background:var(--ac);color:var(--on,#fff)}
