@@ -19,7 +19,8 @@ css.textContent=`#login .pad>*:not(#l13):not(.logo){display:none!important}
 .sg13 span{font-size:13px;opacity:.7;width:100%}
 .sg13 button{border:1px solid rgba(255,255,255,.18);background:rgba(91,91,255,.18);color:inherit;padding:8px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:600}
 .cd13{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;margin:0;font-size:15px}
-.cd13.bad{color:#ff6b6b}`;
+.cd13.bad{color:#ff6b6b}
+html #app .btn.g,html[data-gaya] #app .btn.g{color:var(--tx)!important}`;
 document.head.appendChild(css);
 const box=document.createElement('div');box.id='l13';$('#login .pad').appendChild(box);
 const val=i=>$('#'+i).value.trim();
@@ -71,15 +72,14 @@ ${pw('p13','Password','Minimal 6 karakter','new-password')}
 function reset(){stop();pend=null;slide(1);
  box.innerHTML=`<h2>Atur ulang password</h2><p class="mu">Kode dikirim ke email atau WhatsApp (nomor HP). Akun lama yang belum punya password juga bisa memakai ini.</p>
 ${fld('m13','Email atau No. HP','mail','type="text" placeholder="kamu@email.com atau 08xxxxxxxxxx" autocomplete="username" autocapitalize="none"')}
-${pw('p13','Password baru','Minimal 6 karakter','new-password')}
 <button class="btn" id="s13">Kirim kode</button><button class="btn g" id="b13">Kembali</button>`;
  wire();if(lastId.includes('@'))$('#m13').value=lastId;
- $('#s13').onclick=()=>ask('reset');$('#b13').onclick=login;$('#p13').onkeydown=e=>{if(e.key=='Enter')ask('reset')}}
+ $('#s13').onclick=()=>ask('reset');$('#b13').onclick=login;$('#m13').onkeydown=e=>{if(e.key=='Enter')ask('reset')}}
 
-async function ask(mode){const email=val('m13').toLowerCase(),username=mode=='register'?val('u13').toLowerCase():'',password=$('#p13').value,b=$('#s13');
+async function ask(mode){const email=val('m13').toLowerCase(),username=mode=='register'?val('u13').toLowerCase():'',password=mode=='register'?$('#p13').value:'',b=$('#s13');
  if(!EM.test(email)&&!TL(email))return T('Isi email atau nomor HP yang benar');
  if(mode=='register'&&!US.test(username))return T('Username 3–20: huruf kecil, angka, _');
- if(password.length<6)return T('Password minimal 6 karakter');
+ if(mode=='register'&&password.length<6)return T('Password minimal 6 karakter');
  if(password.length>72)return T('Password maksimal 72 karakter');
  b.disabled=true;
  try{await NXOTP.request(email,mode,username);pend={mode,email,username,password};code()}
@@ -131,10 +131,28 @@ function code(){stop();slide(1);$('#login .pad').classList.add('otp13');
 
 let vb=false;
 async function verify(){if(vb)return;const token=val('c13').replace(/\D/g,''),b=$('#v13');if(token.length<6)return T('Kode belum lengkap');vb=true;b.disabled=true;
- try{const r=await NXOTP.finish(pend.email,token,pend);
+ try{const cek=pend.mode=='reset';const r=await NXOTP.finish(pend.email,token,cek?{...pend,check:true}:pend);
   if(r.error)return T(r.error);
+  if(cek)return baru(token);
   await done(r)
  }catch(e){T('Tidak bisa menghubungi server')}finally{vb=false;b.disabled=false}}
+
+// ---------- Password baru (setelah kode benar) ----------
+function baru(token){stop();slide(1);
+ box.innerHTML=`<h2>Password baru</h2><p class="mu">Kode benar. Buat password barumu.</p>
+${pw('p13','Password baru','Minimal 6 karakter','new-password')}
+${pw('q13','Ulangi password','Ketik sekali lagi','new-password')}
+<button class="btn" id="s13">Simpan password</button><button class="btn g" id="b13">Kembali</button>`;
+ wire();$('#b13').onclick=reset;
+ const simpan=async()=>{const p=$('#p13').value,b=$('#s13');
+  if(p.length<6||p.length>72)return T('Password 6–72 karakter');
+  if(p!==$('#q13').value)return T('Password tidak sama');
+  b.disabled=true;
+  try{const r=await NXOTP.finish(pend.email,token,{...pend,password:p});
+   if(r.error)return T(r.error);
+   await done(r)
+  }catch(e){T('Tidak bisa menghubungi server')}finally{b.disabled=false}};
+ $('#s13').onclick=simpan;$('#q13').onkeydown=e=>{if(e.key=='Enter')simpan()}}
 
 // ---------- Sesi berhasil -> masuk ke aplikasi ----------
 async function done(r){mail=r.email;cl=client();
