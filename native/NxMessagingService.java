@@ -182,7 +182,7 @@ public class NxMessagingService extends MessagingService {
                     .setGroup(GROUP)
                     .setGroupSummary(true)
                     .setAutoCancel(true)
-                    .setColor(0xFF12B5C2);
+                    .setColor(c.getSharedPreferences("nx_theme", 0).getInt("ac", 0xFF12B5C2));
             Intent open = launch(c);
             if (open != null) sb.setContentIntent(PendingIntent.getActivity(c, SUMMARY_ID, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable()));
             nm.notify(SUMMARY_ID, sb.build());
@@ -214,7 +214,7 @@ public class NxMessagingService extends MessagingService {
                 .setAutoCancel(false)
                 .setContentIntent(full)
                 .setFullScreenIntent(full, true)
-                .setColor(0xFF12B5C2);
+                .setColor(c.getSharedPreferences("nx_theme", 0).getInt("ac", 0xFF12B5C2));
         if (Build.VERSION.SDK_INT >= 26) {
             b.setTimeoutAfter(45000);
         } else {
@@ -259,7 +259,7 @@ public class NxMessagingService extends MessagingService {
                 .setAutoCancel(true)
                 .setShowWhen(true)
                 .setWhen(System.currentTimeMillis())
-                .setColor(0xFF12B5C2);
+                .setColor(c.getSharedPreferences("nx_theme", 0).getInt("ac", 0xFF12B5C2));
         if (Build.VERSION.SDK_INT < 26) {
             b.setPriority(Notification.PRIORITY_HIGH);
             b.setDefaults(Notification.DEFAULT_ALL);
