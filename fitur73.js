@@ -9,7 +9,7 @@ function panel(){
  sheet(`<div class="p73"><div class="ic">🔐</div><h3>Chat kamu dienkripsi ujung-ke-ujung</h3>
  <p class="mu">Pesan dikunci di HP kamu sebelum dikirim dan dibuka di HP penerima. Ini mencakup chat pribadi dan grup:</p>
  <ul>${li('💬','Pesan teks dan suara')}${li('📎','Foto, video, dan dokumen')}${li('📍','Berbagi lokasi')}</ul>
- <p class="mu" style="font-size:12px;text-align:left">Panggilan dienkripsi saat dikirim (WebRTC). Story, Reels, dan saluran tidak termasuk. Info pengirim dan waktu kirim tetap tercatat di server. Cadangan kunci dilindungi password loginmu. Jika lawan bicara belum punya kunci, kamu bisa diminta mengirim tanpa enkripsi.</p>
+ <p class="mu" style="font-size:12px;text-align:left">Panggilan dienkripsi saat dikirim (WebRTC). Story juga dikunci untuk kontak yang boleh melihat. Reels dan saluran tidak termasuk. Info pengirim dan waktu kirim tetap tercatat di server. Cadangan kunci dilindungi password loginmu. Jika lawan bicara belum punya kunci, kamu bisa diminta mengirim tanpa enkripsi.</p>
  <button class="btn" onclick="sheetX()">Mengerti</button></div>`);
 }
 function pasang(){
