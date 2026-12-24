@@ -107,3 +107,9 @@ const su=window.sub;window.sub=k=>{su(k);const b=$('#sub.on .body');if(k!='not'|
   +(NP()?rw('📡','Tes notifikasi saat aplikasi tertutup','Dikirim lewat server (FCM)','nfServer()')+'<div class="mu" id="nfst" style="padding:6px 20px 16px;font-size:13px;line-height:1.5"></div>':'');
  if(NP())nfStatus()};
 })();
+
+// warna aksen notifikasi Android mengikuti tema
+(()=>{const r=document.documentElement;
+const kirim=()=>{const b=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NxBridge,c=getComputedStyle(r).getPropertyValue('--ac').trim();
+ if(b&&b.setAccent&&/^#[0-9a-f]{6}$/i.test(c))b.setAccent({color:c}).catch(()=>{})};
+new MutationObserver(kirim).observe(r,{attributes:true,attributeFilter:['data-theme','data-gaya']});setTimeout(kirim,1500)})();
