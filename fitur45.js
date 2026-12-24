@@ -338,6 +338,7 @@ if(dr0)window.draw=()=>{dr0();
  if(st.state=='ready'&&c&&c.pub)t=p.chg?'⚠️ Kode keamanan lawan bicara berubah. Ketuk untuk memeriksa.':'🔒 Pesan di chat ini dienkripsi ujung-ke-ujung. Ketuk untuk verifikasi.';
  else if(st.state=='ready'&&c&&!c.pub)t='🔓 Lawan bicara belum mengaktifkan enkripsi, pesan belum terenkripsi.';
  else if(st.state=='restore'||st.state=='conflict')t='🔓 Kunci enkripsi perlu dipulihkan di perangkat ini. Ketuk untuk memperbaiki.';
+ if(t)ms.querySelectorAll('.sysm').forEach(e=>{if(e.textContent.startsWith('Pesan dikirim lewat server'))e.remove()});
  if(t)ms.insertAdjacentHTML('afterbegin',`<button class="nxeb" onclick="${st.state=='restore'||st.state=='conflict'?'nxePage()':'nxeInfo()'}">${t}</button>`)};
 const op0=window.openChat;
 if(op0)window.openChat=n=>{op0(n);const id=(NXO().ids&&NXO().ids()||{})[n];if(id)getPeer(id).then(()=>{if(curN()==n&&window.draw)draw()}).catch(()=>{})};
