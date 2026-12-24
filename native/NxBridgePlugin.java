@@ -122,6 +122,15 @@ public class NxBridgePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setAccent(PluginCall call) {
+        try {
+            getContext().getSharedPreferences("nx_theme", 0).edit()
+                .putInt("ac", android.graphics.Color.parseColor(call.getString("color"))).apply();
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
     public void notify(PluginCall call) {
         try {
             Context c = getContext();
@@ -162,7 +171,7 @@ public class NxBridgePlugin extends Plugin {
                     .setAutoCancel(true)
                     .setShowWhen(true)
                     .setWhen(System.currentTimeMillis())
-                    .setColor(0xFF12B5C2);
+                    .setColor(getContext().getSharedPreferences("nx_theme", 0).getInt("ac", 0xFF12B5C2));
             if (Build.VERSION.SDK_INT < 26) {
                 b.setPriority(Notification.PRIORITY_HIGH);
                 b.setDefaults(Notification.DEFAULT_ALL);
