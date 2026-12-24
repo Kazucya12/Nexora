@@ -81,6 +81,9 @@ async function verify(req, res, b) {
   const check = mode === 'reset' && b.check === true;
   if (!check && (password.length < 6 || password.length > 72)) return fail(400, 'Password 6–72 karakter');
 
+  const PW = require('./_pw');
+  if (!check && !PW.valid({ salt: b.salt, password })) return fail(426, PW.OLD);
+
   const db = admin();
   if (!(await hit(db, 'tel:' + phone, 'fails', 5))) return fail(429, 'Terlalu banyak percobaan, coba lagi nanti');
   const live = cands.filter((c) => Date.now() <= c.exp);
@@ -96,7 +99,7 @@ async function verify(req, res, b) {
   if (mode === 'register') {
     const email = phoneEmail(phone);
     const { data: created, error } = await db.auth.admin.createUser({
-      email, password, email_confirm: true, user_metadata: { username, phone },
+      email, password, email_confirm: true, user_metadata: { username, phone, ...PW.meta(b.salt) },
     });
     if (error) {
       console.error('createUser (HP) gagal:', error.message);
@@ -115,7 +118,7 @@ async function verify(req, res, b) {
   } else {
     user = await userByPhone(db, phone);
     if (!user) return fail(404, 'Nomor HP belum terdaftar');
-    const { error } = await db.auth.admin.updateUserById(user.id, { password, email_confirm: true });
+    const { error } = await db.auth.admin.updateUserById(user.id, { password, email_confirm: true, user_metadata: PW.meta(b.salt) });
     if (error) { console.error('updateUser (HP) gagal:', error.message); return fail(500, 'Gagal mengubah password: ' + error.message); }
   }
 
