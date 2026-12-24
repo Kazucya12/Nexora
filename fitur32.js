@@ -7,7 +7,6 @@ const I={plus:sv('<path d="M12 4v16M4 12h16"/>'),lock:sv('<rect x="5" y="10" wid
  grid:sv('<path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>'),video:sv('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4Z"/>'),
  media:sv('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>')};
 let TAB=0;
-const MOOD=['😄 Senang','😌 Santai','🔥 Semangat','💖 Romantis','🌧️ Sendu','🎯 Fokus','😴 Capek','🌙 Misterius'];
 const uname=()=>me.toLowerCase().replace(/[^a-z0-9_]/g,'')||'pengguna';
 const foto=()=>(X().foto||S().foto||'');
 const pasang=(el,f)=>{if(f&&el){el.style.background=`url("${f}") center/cover`;el.textContent=''}};
@@ -41,7 +40,7 @@ function profil(){
  if(nb){nb.innerHTML=av(me,26);nb.firstElementChild.classList.add('p32nav');pasang(nb.firstElementChild,foto())}
  if(!p.classList.contains('vpro'))return;
  const body=$('#p3 .body'),top=$('#p3 .top');if(!body||!top)return;
- const teman=K.filter(k=>!blk(k)&&(!window.NXFR||NXFR.isF(k))),st=myS(),a=(S().aura&&(!+S().aura.u||+S().aura.u>Date.now()))?MOOD[S().aura.i]:null;
+ const teman=K.filter(k=>!blk(k)&&(!window.NXFR||NXFR.isF(k))),st=myS();
 
  top.innerHTML=`<button class="ib" data-x="story" aria-label="Buat story">${I.plus}</button>
   <button class="p32user" data-x="akun">${I.lock}<span>${uname()}</span>${I.down}</button>
@@ -49,7 +48,7 @@ function profil(){
 
  let box=$('#pro32');if(!box){box=document.createElement('div');box.id='pro32';body.prepend(box)}
  box.innerHTML=`<div class="p32head">
-   <div class="p32ava"><button class="p32note" data-x="aura">${a?a:'Bagikan mood…'}</button>
+   <div class="p32ava"><button class="p32note" data-x="pikir">Apa yang sedang kamu pikirkan?</button>
     <button class="p32pic" data-x="foto" aria-label="Ganti foto profil">${av(me,92)}</button><button class="p32add" data-x="story" aria-label="Buat story">${I.plus}</button></div>
    <div class="p32info"><b class="p32name">${esc(me)}</b>
     <div class="p32stat"><button data-x="post"><b>${st.length}</b>postingan</button><button data-x="teman"><b>${teman.length}</b>teman</button><button data-x="sorot"><b>${st.filter(s=>s.hl).length}</b>sorotan</button></div></div>
@@ -67,7 +66,7 @@ function profil(){
  pasang(box.querySelector('.p32pic .av'),foto());
  const hl=$('#hlbox');hl&&$('#p32hl').appendChild(hl);
 
- const act={story:()=>snew(),akun:akunSheet,qr:()=>qrOpen(),set:()=>nxSet(),aura:()=>auraSheet(),
+ const act={story:()=>snew(),akun:akunSheet,qr:()=>qrOpen(),set:()=>nxSet(),pikir:()=>window.pikir67&&pikir67(),
   foto:()=>lock()||pilihFoto(d=>{setX({foto:d});render()}),edit:()=>lock()||sub('edit'),bagi:()=>nxShare(),
   teman:()=>sub('kon'),req:()=>frSheet(),post:()=>$('#p32grid').scrollIntoView({behavior:'smooth'}),
   sorot:()=>hlPick(),
