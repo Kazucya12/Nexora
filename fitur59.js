@@ -33,7 +33,7 @@ window.cunblock=id=>{const c=callsL().find(x=>x.id==id),n=one(c);if(!n)return;se
 window.cunblockN=i=>{const n=Object.keys(KB())[i];if(n==null)return;setCb(n,null);T('Blokir panggilan dibuka');cblList()};
 
 // ---------- menu per baris ----------
-window.cmenu=id=>{const c=callsL().find(x=>x.id==id);if(!c)return;
+window.clMenu59=id=>{const c=callsL().find(x=>x.id==id);if(!c)return;
  const n=one(c),v=n?KB()[n]:null;
  let h=`<h3>${E(nm(c))}</h3>`;
  h+=sr('🗑️','Hapus dari riwayat','',`cdel('${id}')`);
@@ -63,7 +63,7 @@ window.p1=()=>{p23();
   const m=(card.innerHTML.match(/tlCall\('([^']+)'/)||[])[1];if(!m)return;
   const c=callsL().find(x=>x.id==m),n=one(c);
   if(n&&KB()[n]){const s=card.querySelector('.tl-info span');if(s&&!s.querySelector('.cd-bl'))s.insertAdjacentHTML('beforeend',' · <em class="cd-bl">🚫 Diblokir</em>')}
-  if(!card.querySelector('.cd-dots')){const b=document.createElement('button');b.className='tl-btn cd-dots';b.setAttribute('aria-label','Opsi panggilan');b.textContent='⋮';b.onclick=()=>cmenu(m);card.appendChild(b)}})};
+  if(!card.querySelector('.cd-dots')){const b=document.createElement('button');b.className='tl-btn cd-dots';b.setAttribute('aria-label','Opsi panggilan');b.textContent='⋮';b.onclick=()=>clMenu59(m);card.appendChild(b)}})};
 refresh();
 
 // ---------- tegakkan blokir ----------
