@@ -9,7 +9,7 @@ async function muat(){
  try{
   for(const grup of[false,true]){
    const peta=new Map();
-   for(const c in M)for(const m of M[c])if(kunci(m)&&(m.id[0]=='g')==grup)peta.set(m.id.replace(/^[rg]/,''),{c,m});
+   for(const c in M){const g=!!(C.find(x=>x.n==c)||{}).gid;if(g==grup)for(const m of M[c])if(kunci(m))peta.set(m.me?m.id:m.id.replace(/^[rg]/,''),{c,m})}
    const ids=[...peta.keys()];
    for(let i=0;i<ids.length;i+=50){
     const{data,error}=await sb.from(grup?'group_messages':'messages').select('*').in('client_id',ids.slice(i,i+50));
@@ -38,5 +38,6 @@ async function muat(){
  }finally{busy=false}
  if(n){save();if(cur&&M[cur])draw();list();T('🔓 '+n+' pesan dibuka kembali')}
 }
+window.nxMuat=muat;
 setInterval(()=>{const r=!!(window.NXE&&NXE.ready()&&window.NXO&&NXO.mine&&NXO.mine());if(r&&!was)muat();was=r},4000);
 })();
