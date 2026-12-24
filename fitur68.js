@@ -4,7 +4,10 @@ const css=document.createElement('style');
 css.textContent='.vf68[data-b68="Kreator"]::after{content:"★";background:#9b5cff}.vf68[data-b68="Organisasi"]::after{content:"◆";background:#d99a00;border-radius:30%}.vf68::after{content:"✔";display:inline-grid;place-items:center;width:1.1em;height:1.1em;margin-left:.3em;border-radius:50%;background:#1d9bf0;color:#fff;font-size:.7em;vertical-align:middle}';
 document.head.appendChild(css);
 let V=new Map(),t=0;
-const tandai=()=>document.querySelectorAll('b,h3,h4,strong').forEach(e=>{
+// header "akbar / Online": bungkus namanya saja supaya badge menempel di nama
+const bungkus=()=>document.querySelectorAll('.me48>span:last-child').forEach(p=>{const t=p.firstChild;
+ if(t&&t.nodeType==3){const x=document.createElement('nx-n');p.insertBefore(x,t);x.appendChild(t)}});
+const tandai=()=>(bungkus(),document.querySelectorAll('b,h3,h4,strong,nx-n')).forEach(e=>{
  const s=e.textContent.trim(),m=window.NXO&&NXO.mine&&NXO.mine(),u=m&&m.u,
   k=s[0]=='@'?V.get(s.slice(1).toLowerCase()):u&&s===u&&V.get(u.toLowerCase()); // tanpa @ hanya untuk nama sendiri
  e.classList.toggle('vf68',!!k);if(k)e.dataset.b68=k});
