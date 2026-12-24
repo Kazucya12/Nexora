@@ -208,7 +208,10 @@ async function publish(k){
  st.srv=k.fp;return true}
 // cadangan otomatis memakai password login (hanya disimpan di memori)
 async function simpanAuto(){const p=window.nxPass;if(!p||st.state!='ready')return;
- try{const w=await wrap(st.ring,p);const{error}=await SB().from('e2e_backup').upsert({user_id:st.uid,wrapped:w,updated_at:new Date().toISOString()});if(error)console.warn('E2E cadangan',error)}catch(e){console.warn('E2E cadangan',e)}}
+ try{let ring=st.ring;
+  const{data,error:e0}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(e0)return;
+  if(data)try{const lama=await unwrap(data.wrapped,p),ada=new Set(ring.map(k=>k.fp));ring=[...lama.filter(k=>!ada.has(k.fp)),...ring].slice(-RING_MAX)}catch(e){}
+  const w=await wrap(ring,p);const{error}=await SB().from('e2e_backup').upsert({user_id:st.uid,wrapped:w,updated_at:new Date().toISOString()});if(error)console.warn('E2E cadangan',error)}catch(e){console.warn('E2E cadangan',e)}}
 async function pulihAuto(){const p=window.nxPass;if(!p)return false;
  try{const{data}=await SB().from('e2e_backup').select('wrapped').eq('user_id',st.uid).maybeSingle();if(!data)return false;
   const ring=await unwrap(data.wrapped,p);if(!ring.some(k=>k.fp==st.srv))return false;
