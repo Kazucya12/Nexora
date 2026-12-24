@@ -37,7 +37,7 @@ function bub(m){if(m.sys)return`<div class="sysm">${m.x}</div>`;const hl=t=>qs?t
   if(m.vid&&!m.gone)h+=`<video data-fid="${m.vid}" controls playsinline preload="metadata" class="mi"></video>`;
   if(m.vn)h+=`<audio controls src="${m.vn}" style="max-width:220px"></audio><button class="tr" onclick="trk('${m.id}')">${m.tro?'Sembunyikan teks':'Ubah ke teks'}</button>${m.tro?`<div class="trt">${m.tr||'Transkrip tidak tersedia'}</div>`:''}`;
   if(m.file&&!m.gone)h+=`<button class="fc" onclick="fopt('${m.id}')"><span class="ico">${fico(m.file)}</span><span class="m"><b>${m.file.name}</b><span>${fmtS(m.file.size)} · ${(m.file.name.split('.').pop()||'').toUpperCase()}</span></span><span>⬇</span></button>`;
-  if(m.loc)h+=`<a class="fc" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat=${m.loc.lat}&mlon=${m.loc.lng}#map=16/${m.loc.lat}/${m.loc.lng}"><span class="ico">📍</span><span class="m"><b>Lokasi saya</b><span>${(+m.loc.lat).toFixed(5)}, ${(+m.loc.lng).toFixed(5)}</span></span></a>`;
+  if(m.loc)h+=petaKartu(+m.loc.lat,+m.loc.lng);
   if(m.ct)h+=`<div class="fc"><span class="ico">👤</span><span class="m"><b>${m.ct.name}</b><span>${m.ct.phone||'Kontak Nexora'}</span></span><button class="ib" aria-label="Simpan kontak" onclick="ctSave('${m.id}')">＋</button></div>`;
   if(m.x)h+=hl(m.x)}
  return`<div class="b ${m.me?'me':''}${m.sch?' sch':''}" id="m${m.id}" onclick="mact(event,'${m.id}')" oncontextmenu="mact(event,'${m.id}');return false">${h}<small>${m.sch?'⏰ Terjadwal '+hm(m.sch)+' ':''}${m.fav?'⭐ ':''}${m.ex?'⏳ ':''}${m.ed?'diedit · ':''}${m.re||''} ${m.t}${m.me&&!m.sch?' ✓':''}</small></div>`}
@@ -257,3 +257,15 @@ async function pwOk(){const A=baca(AK,{}),a=A[uid],n=$('#pb').value;if(await aca
 function delSheet(){sheet('<h3>Hapus akun</h3><p class="mu">Semua chat, story, dan file di perangkat ini akan dihapus permanen.</p><div class="pad" style="gap:8px"><input class="fld" id="pd2" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password"><button class="btn" style="background:#e5384f" onclick="delOk()">Hapus akun permanen</button></div>')}
 async function delOk(){const A=baca(AK,{}),a=A[uid];if(await acak($('#pd2').value,a.salt)!=a.hash)return T('Kata sandi salah');const u=uid;try{const d=await idb();d.transaction('f','readwrite').objectStore('f').delete(IDBKeyRange.bound(u+':',u+':\uffff'))}catch(e){}delete A[u];tulis(AK,A);try{localStorage.removeItem(dkey());localStorage.removeItem(dkey()+':x')}catch(e){}sheetX();keluar();T('Akun dihapus')}
 const keluar2=keluar;keluar=()=>{if(CL)endCall();sclose();sheetX();keluar2()};
+
+// pratinjau peta (ubin OpenStreetMap) + buka di Google Maps
+function petaKartu(lat,lng){
+ if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>85||Math.abs(lng)>180)return'';
+ const n=2**16,px=(lng+180)/360*n*256,r=lat*Math.PI/180,py=(1-Math.asinh(Math.tan(r))/Math.PI)/2*n*256;
+ const W=240,H=140,x0=px-W/2,y0=py-H/2;let t='';
+ for(let x=Math.floor(x0/256);x*256<x0+W;x++)for(let y=Math.floor(y0/256);y*256<y0+H;y++)
+  t+=`<img src="https://tile.openstreetmap.org/16/${x}/${y}.png" alt="" referrerpolicy="origin" style="position:absolute;width:256px;height:256px;max-width:none;left:${Math.round(x*256-x0)}px;top:${Math.round(y*256-y0)}px">`;
+ const u=`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+ return`<a target="_blank" rel="noopener noreferrer" href="${u}" style="display:block;width:${W}px;max-width:100%;color:inherit;text-decoration:none">
+<div style="position:relative;height:${H}px;overflow:hidden;border-radius:12px;background:#8884">${t}<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-90%);font-size:28px">📍</span><small style="position:absolute;right:2px;bottom:0;font-size:9px;background:#fffc;color:#222;padding:0 3px">© OpenStreetMap</small></div>
+<b style="display:block;padding:6px 2px">Buka di Google Maps ↗</b></a>`}
