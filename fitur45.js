@@ -369,5 +369,5 @@ async function pairFor(id){const peer=await getPeer(id),mk=curKey();if(!peer||!m
 async function pairOpen(sp,rp,mine){if(!okXY(sp)||!okXY(rp))throw new Error('format');
  const sf=await fpOf(sp),rf=await fpOf(rp),mk=st.ring.find(k=>k.fp==(mine?sf:rf));if(!mk)throw new Error('kunci');
  return shared(mk,mine?rp:sp)}
-window.NXE={gate,consent,noKey,hold,pairFor,pairOpen,peer:getPeer,ready:()=>st.state=='ready',seal,open,openBlob,state:()=>st.state,label,_t:{gen,wrap,unwrap,getPeer,get st(){return st},set st(v){st=v},kc}};
+window.NXE={resave:simpanAuto,gate,consent,noKey,hold,pairFor,pairOpen,peer:getPeer,ready:()=>st.state=='ready',seal,open,openBlob,state:()=>st.state,label,_t:{gen,wrap,unwrap,getPeer,get st(){return st},set st(v){st=v},kc}};
 })();
