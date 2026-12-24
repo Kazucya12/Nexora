@@ -36,7 +36,7 @@ window.mdel=(id,f)=>{const m=fm(id);if(m&&!f)['cap','gm','stk'].forEach(k=>delet
 const att1=window.attSheet;
 window.attSheet=()=>{att1();const g=$('#sheet .ag2');if(g)g.insertAdjacentHTML('beforeend',[['⏳','Kapsul Waktu','capSheet()'],['🎮','Game','gameSheet()'],['🧩','Papan','boardOpen()'],['🏷️','Stiker','stkSheet()']].map(a=>`<button onclick="sheetX();${a[2]}"><span>${a[0]}</span>${a[1]}</button>`).join(''))};
 const cm1=window.cmenu;
-window.cmenu=()=>{cm1();const r=$('#sheet .sbox .row');if(r)r.insertAdjacentHTML('afterend',sr('🧩','Papan Bersama','Coret & catatan di chat ini','boardOpen()')+sr('🌈','Aura Mood','Warna avatar & chat','auraSheet()'))};
+window.cmenu=()=>{cm1();const r=$('#sheet .sbox .row');if(r)r.insertAdjacentHTML('afterend',sr('🧩','Papan Bersama','Coret & catatan di chat ini','boardOpen()'))};
 const open1=window.openChat;
 window.openChat=n=>{open1(n);const v=$('#chat .inp [aria-label="Pesan suara"]');if(v)v.insertAdjacentHTML('beforebegin','<button class="ib" aria-label="Stiker" onclick="stkSheet()">🏷️</button>');capNotify(n);boardBar()};
 const draw1=window.draw;window.draw=()=>{draw1();boardBar()};
@@ -105,29 +105,8 @@ function gmTap(id,i){if(selmode()||blk(cur))return;const m=fm(id);if(!m||m.del)r
  else return;
  m.gm=g;save();keep(draw)}
 
-// ================= 3. AURA MOOD =================
-const MOODS=[['😄','Senang','#ffc83d','#ffc83d','#ffab2e','#241700'],['😌','Santai','#2ee0b0','#0f9f82','#0b7f6a','#ffffff'],['🔥','Semangat','#ff7a3d','#e85d1a','#c4470f','#ffffff'],['💖','Romantis','#ff5fa2','#e0357f','#b8236a','#ffffff'],['🌧️','Sendu','#5fd0f2','#1fa3dd','#0a6ea8','#ffffff'],['🎯','Fokus','#a06bff','#7c4de0','#5f37b8','#ffffff'],['😴','Capek','#8e9ab8','#5b6788','#465170','#ffffff'],['🌙','Misterius','#6b5bff','#4a3fd6','#352ca8','#ffffff']];
-const AD=[['1 jam',36e5],['6 jam',216e5],['24 jam',DAY],['Sampai diganti',0]];let AUDUR=216e5;
-function aura(){const a=S().aura;if(!a||typeof a!='object')return null;const i=a.i|0,m=MOODS[i];if(!m)return null;if(+a.u&&+a.u<=Date.now())return null;return{i,u:+a.u||0,m}}
-function applyAura(){const r=document.documentElement,a=aura();
- if(a){const m=a.m;r.style.setProperty('--aura',m[2]);r.style.setProperty('--ag1',m[3]);r.style.setProperty('--ag2',m[4]);r.style.setProperty('--afg',m[5])}
- r.classList.toggle('aura-on',!!a&&!S().auraOff);r.classList.toggle('aura-ring',!!a);
- document.querySelectorAll('.auraem,.aurach').forEach(e=>e.remove());
- if(!a)return;
- document.querySelectorAll('.stories .ring,#p3 .card .av').forEach(e=>e.insertAdjacentHTML('beforeend',`<span class="auraem" aria-hidden="true">${a.m[0]}</span>`));
- const h=$('#p3 .card h3');if(h)h.insertAdjacentHTML('afterend',`<div class="aurach">${a.m[0]} ${a.m[1]} · ${a.u?'sisa '+fmtLeft(a.u-Date.now()):'sampai diganti'}</div>`)}
+// Fitur mood sudah dihapus
 const fmtLeft=d=>d>=DAY?Math.round(d/DAY)+' hari':d>=36e5?Math.floor(d/36e5)+' jam':Math.max(1,Math.ceil(d/6e4))+' mnt';
-const render1=window.render;
-window.render=()=>{render1();const t=$('#p0 .top .ib');if(t&&!$('#p0 [aria-label="Aura Mood"]'))t.insertAdjacentHTML('beforebegin','<button class="ib" aria-label="Aura Mood" onclick="auraSheet()">🌈</button>');
- const c=$('#p3 .card');if(c)c.insertAdjacentHTML('afterend',rw('🌈','Aura Mood',(aura()?aura().m[1]+' aktif':'Atur mood & warna aura'),'auraSheet()'));applyAura()};
-const keluar1=window.keluar;window.keluar=()=>{keluar1();applyAura()};
-function auraSheet(){const a=aura();
- sheet(`<h3>🌈 Aura Mood</h3><p class="mu">Cincin avatar dan warna chat-mu ikut berubah sesuai mood.</p><div class="cchips" id="adc" style="padding:0 16px 8px">${AD.map(d=>`<button class="chip${d[1]==AUDUR?' on':''}" data-d="${d[1]}" onclick="auraDur(this)">${d[0]}</button>`).join('')}</div><div class="ag2 mood">${MOODS.map((m,i)=>`<button class="${a&&a.i==i?'on':''}" style="--mc:${m[2]}" onclick="auraSet(${i})"><span>${m[0]}</span>${m[1]}</button>`).join('')}</div><div class="row" style="cursor:default"><span class="m"><b>Warnai chat sesuai aura</b><span class="mu">Bubble & tombol kirim ikut berwarna</span></span><button class="tg ${S().auraOff?'':'on'}" role="switch" aria-checked="${!S().auraOff}" aria-label="Warnai chat sesuai aura" onclick="auraTg(this)"></button></div>`+(a?sr('✖️','Matikan aura',a.m[1],'auraOffNow()'):''))}
-function auraDur(b){AUDUR=+b.dataset.d;document.querySelectorAll('#adc .chip').forEach(x=>x.classList.toggle('on',x===b))}
-function auraSet(i){if(!MOODS[i])return;sS({aura:{i,u:AUDUR?Date.now()+AUDUR:0}});sheetX();applyAura();T(MOODS[i][0]+' Aura '+MOODS[i][1]+' aktif')}
-function auraTg(b){b.classList.toggle('on');const on=b.classList.contains('on');b.setAttribute('aria-checked',on);sS({auraOff:!on});applyAura()}
-function auraOffNow(){sS({aura:null});applyAura();T('Aura dimatikan')}
-setInterval(()=>{if(document.documentElement.classList.contains('aura-ring')&&!aura())applyAura()},15000);
 
 // ================= 4. PAPAN BERSAMA =================
 const BCOL=['i','#ff5c7a','#ffb02e','#37d67a','#27b0e8','#a06bff'],BWD=[5,10,22],NCOL=['#ffe27a','#ffb3c7','#b5f0c2','#b3d9ff'],GW=1000,GH=1250,HEX=/^#[0-9a-f]{6}$/i;
@@ -317,9 +296,9 @@ window.nxClean=(m,o)=>{
  if(m.cap&&typeof m.cap=='object'&&+m.cap.o){const c={o:num(m.cap.o,0,9e15,0),k:num(m.cap.k,0,9e15,0)||num(m.cap.o,0,9e15,0),x:esc(String(m.cap.x||'').replace(/&lt;/g,'<').slice(0,1000))};if(typeof m.cap.i=='string'&&IMGR.test(m.cap.i))c.i=m.cap.i;if(m.cap.n)c.n=1;o.cap=c;o.x='⏳ Kapsul Waktu'}
  const g=gClean(m.gm);if(g){o.gm=g;o.x=g.k=='ttt'?'🎮 Tic-Tac-Toe':g.k=='rps'?'✊ Suit':g.t=='j'?'🫣 Jujur':'🔥 Berani';if(g.k=='tod')g.q=esc(g.q.replace(/&lt;/g,'<'))}
  if(typeof m.stk=='string'&&IMGR.test(m.stk)){o.stk=m.stk;o.x='🏷️ Stiker'}};
-window.nxCleanX=(x,o)=>{if(x.aura&&typeof x.aura=='object'&&MOODS[x.aura.i|0])o.aura={i:x.aura.i|0,u:num(x.aura.u,0,9e15,0)};o.auraOff=!!x.auraOff;
+window.nxCleanX=(x,o)=>{
  if(x.bd&&typeof x.bd=='object'){o.bd={};for(const k in x.bd)if(/^c:/.test(k)){const b=bdClean(x.bd[k]);if(b.s.length||b.n.length)o.bd[k]=b}}};
 
 window.nxGifEnc=gifEnc;
-Object.assign(window,{capSheet,capPick,capFoto,capSend,gameSheet,gmNew,gmTap,gmAgain,auraSheet,auraDur,auraSet,auraTg,auraOffNow,boardOpen,boardClose,boardSend,bdTool,bdCol,bdSize,bdUndo,bdClear,ntEdit,ntCol,ntOk,ntDel,stkSheet,stkMg,stkTap,stkSaveMsg,stkMake,stkVideo,skClose,skZoom,skTol,skBr,skLine,skTxt,svLen,skNext,skMode,skUndo,skAuto,skSave,skDraw,svClose,svSt,svPlay,svMake,svRedo,svSave});
+Object.assign(window,{capSheet,capPick,capFoto,capSend,gameSheet,gmNew,gmTap,gmAgain,boardOpen,boardClose,boardSend,bdTool,bdCol,bdSize,bdUndo,bdClear,ntEdit,ntCol,ntOk,ntDel,stkSheet,stkMg,stkTap,stkSaveMsg,stkMake,stkVideo,skClose,skZoom,skTol,skBr,skLine,skTxt,svLen,skNext,skMode,skUndo,skAuto,skSave,skDraw,svClose,svSt,svPlay,svMake,svRedo,svSave});
 })();
