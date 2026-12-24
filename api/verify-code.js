@@ -33,6 +33,8 @@ module.exports = async (req, res) => {
   if (!check && mode !== 'legacy' && (password.length < 6 || password.length > 72)) {
     return fail(res, 400, 'Password 6–72 karakter');
   }
+  const PW = require('./_pw');
+  if (!check && mode !== 'legacy' && !PW.valid({ salt: b.salt, password })) return fail(res, 426, PW.OLD);
 
   const db = admin();
 
@@ -73,7 +75,7 @@ module.exports = async (req, res) => {
       email,
       password,
       email_confirm: true,
-      user_metadata: { username },
+      user_metadata: { username, ...PW.meta(b.salt) },
     });
     if (error) {
       console.error('createUser gagal:', error.message);
@@ -85,7 +87,7 @@ module.exports = async (req, res) => {
   } else {
     const { data: g, error: ge } = await db.auth.admin.generateLink({ type: 'recovery', email });
     if (ge || !g || !g.user) return fail(res, 404, 'Email belum terdaftar');
-    const { error } = await db.auth.admin.updateUserById(g.user.id, { password, email_confirm: true });
+    const { error } = await db.auth.admin.updateUserById(g.user.id, { password, email_confirm: true, user_metadata: PW.meta(b.salt) });
     ownerUser = g.user;
     if (error) {
       console.error('updateUser gagal:', error.message);
