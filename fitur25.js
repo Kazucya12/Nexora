@@ -29,9 +29,8 @@ function susun(){
   const b=e&&e.nextElementSibling;if(b&&b.matches('p')){b.className='pbio';if(!b.textContent.trim()){b.textContent='Belum ada bio. Ketuk Edit Profil untuk menambahkan.';b.classList.add('kosong')}}}
  // aura, sorotan, media, QR
  const old=$('#pro25');old&&old.remove();
- const a=typeof aura=='function'?aura():null,A=media(),box=document.createElement('div');box.id='pro25';
- box.innerHTML=`<button class="paura" onclick="auraSheet()" style="--mc:${a?a.m[2]:'var(--ac)'}"><span class="pae">${a?a.m[0]:'🌈'}</span><span><b>Aura Mood</b><small>${a?a.m[1]+' · sedang aktif':'Pilih suasana hatimu'}</small></span><i>›</i></button>
- <div id="phl"></div>
+ const A=media(),box=document.createElement('div');box.id='pro25';
+ box.innerHTML=`<div id="phl"></div>
  <div class="phead"><span>Media dan file bersama</span><button onclick="sub('berkas')">${A.length?'Lihat semua ('+A.length+')':'Buka'}</button></div>
  ${A.length?`<div class="pgrid">${A.slice(0,6).map(tile).join('')}</div>`:'<p class="mu pnone">Belum ada foto atau file di obrolan.</p>'}
  <button class="pqr" onclick="qrOpen()">${QR}<span><b>QR profil</b><small>@${uname()} · Bagikan agar mudah ditambahkan</small></span><i>›</i></button>`;
