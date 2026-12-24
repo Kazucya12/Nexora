@@ -78,13 +78,19 @@ async function verify(req, res, b) {
 
   if (!phone || !MODES.includes(mode) || !/^\d{6}$/.test(code) || !cands.length) return fail(400, 'Data tidak lengkap, tekan "Kirim ulang kode"');
   if (mode === 'register' && !isUser(username)) return fail(400, 'Username 3–20: huruf kecil, angka, _');
-  if (password.length < 6 || password.length > 72) return fail(400, 'Password 6–72 karakter');
+  const check = mode === 'reset' && b.check === true;
+  if (!check && (password.length < 6 || password.length > 72)) return fail(400, 'Password 6–72 karakter');
 
   const db = admin();
   if (!(await hit(db, 'tel:' + phone, 'fails', 5))) return fail(429, 'Terlalu banyak percobaan, coba lagi nanti');
   const live = cands.filter((c) => Date.now() <= c.exp);
   if (!live.length) return fail(400, 'Kode kedaluwarsa, minta kode baru');
   if (!live.some((c) => safeEqual(sign(subj(phone, mode), c.exp, code), c.sig))) return fail(400, 'Kode salah. Pastikan memakai kode dari pesan terbaru');
+
+  if (check) {
+    await db.from('otp_log').update({ fails: 0 }).eq('email', 'tel:' + phone);
+    return res.status(200).json({ ok: true });
+  }
 
   let user = null;
   if (mode === 'register') {
