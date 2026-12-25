@@ -60,7 +60,7 @@ async function load(){
   for(const x of data){const n=nameOf(x.owner);if(!n||!x.client_id)continue;
    let o=null;
    if(x.e2e){o=await openStory(x,m.id);if(!o)continue;x.body=o.p.t;x.caption=o.p.c}
-   const s=conv(x,n),old=((RS[n]||[]).find(o=>o.srv==s.srv));
+   const s=conv(x,n);s.sh=x.e2e&&x.e2e.sh?1:0;const old=((RS[n]||[]).find(o=>o.srv==s.srv));
    if(o){s.key=o.key;s.owner=x.owner;s.cid=x.client_id;s.mt=o.p.mt;s.at=o.p.at}
    if(old&&old.signed){s.d=old.d;s.signed=old.signed}
    (R[n]=R[n]||[]).push(s)}
@@ -184,7 +184,7 @@ async function push(r){
   const row={client_id:r.id,kind:r.type,body,caption:cap,
    bg:teks&&GR.test(r.bg||'')?r.bg:null,mus:r.mus>=0?r.mus:-1,media_path:mp,audio_path:ap,
    priv:r.priv||'all',pl:(r.pl||[]).map(n=>ids[n]).filter(Boolean),hl:!!r.hl};
-  if(sealed)row.e2e=sealed.e2e;
+  if(sealed){row.e2e=sealed.e2e;if(r.sh)row.e2e.sh=1}
   const{data,error}=await sb.from('stories').upsert(row,{onConflict:'owner,client_id'}).select('id').single();
   if(error&&/e2e/i.test(error.message))throw new Error('Jalankan story-e2e.sql di Supabase dulu');
   if(sealed&&sealed.miss&&!error)T(sealed.miss+' kontak belum mengaktifkan enkripsi, jadi belum bisa melihat story ini');
