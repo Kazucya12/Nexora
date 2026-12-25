@@ -164,13 +164,13 @@ const bd0=window.bkDec;
 if(typeof bd0=='function')window.bkDec=async function(){const d=await bd0.apply(this,arguments);lastD=d;return d};
 const br0=window.bkRestore;
 if(typeof br0=='function')window.bkRestore=async function(){
- lastD=null;await br0.apply(this,arguments);
+ lastD=null;const hasil=await br0.apply(this,arguments);
  const d=lastD;lastD=null;
- if(!d||!Array.isArray(d.stkpack)||BKT!=='')return; // BKT kosong = pemulihan sukses
+ if(!d||!Array.isArray(d.stkpack)||BKT!=='')return hasil; // BKT kosong = pemulihan sukses
  try{const have=Array.isArray(S().stk)?S().stk.filter(s=>s&&typeof s.fid=='string'):[],ids=new Set(have.map(s=>String(s.id))),add=[];
   for(const s of d.stkpack){if(have.length+add.length>=STK_MAX)break;
    if(!s||!/^[a-z0-9]{1,24}$/i.test(String(s.id))||ids.has(String(s.id))||typeof s.d!='string'||s.d.length>3e6)continue;
    const t=SIMG.test(s.t||'')?s.t:'image/png',fid=await bPut(new Blob([unb64(s.d)],{type:t}));
    add.push({id:String(s.id),fid,k:s.k=='gif'?'gif':'png',...(window.nxSnd&&nxSnd.ok(s.snd)?{snd:s.snd}:{})});ids.add(String(s.id))}
-  if(add.length){sS({stk:[...have,...add]});save();T(add.length+' stiker pribadi ikut dipulihkan')}}catch(e){}};
+  if(add.length){sS({stk:[...have,...add]});save();T(add.length+' stiker pribadi ikut dipulihkan')}}catch(e){}return hasil};
 })();
