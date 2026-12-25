@@ -184,7 +184,7 @@ async function push(r){
   const row={client_id:r.id,kind:r.type,body,caption:cap,
    bg:teks&&GR.test(r.bg||'')?r.bg:null,mus:r.mus>=0?r.mus:-1,media_path:mp,audio_path:ap,
    priv:r.priv||'all',pl:(r.pl||[]).map(n=>ids[n]).filter(Boolean),hl:!!r.hl};
-  if(sealed){row.e2e=sealed.e2e;if(r.sh)row.e2e.sh=1}
+  if(sealed){row.e2e=sealed.e2e;try{if(JSON.parse(localStorage.getItem('nx_sp')).sh)row.e2e.sh=1}catch(e){}}
   const{data,error}=await sb.from('stories').upsert(row,{onConflict:'owner,client_id'}).select('id').single();
   if(error&&/e2e/i.test(error.message))throw new Error('Jalankan story-e2e.sql di Supabase dulu');
   if(sealed&&sealed.miss&&!error)T(sealed.miss+' kontak belum mengaktifkan enkripsi, jadi belum bisa melihat story ini');
