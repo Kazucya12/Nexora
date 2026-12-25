@@ -46,7 +46,7 @@ async function flush(){const sb=SB(),me=ME();if(!sb||!me||sending)return;sending
    const{error}=await sb.from('group_messages').insert(e);if(error&&!/duplicate/i.test(error.message)&&(!navigator.onLine||/fetch|network|load failed|timeout|jwt/i.test(error.message)))break;evs(evq().filter(x=>x.client_id!=e.client_id))}}
  finally{sending=0}}
 
-async function pull(){const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;const who=uid;
+async function pull(){if(window.nxSiap&&!nxSiap())return;const sb=SB(),me=ME();if(!sb||!me||busy)return;busy=1;const who=uid;
  try{const{data:G,error:ge}=await sb.from('groups').select('id,name');if(ge){warn('gagal baca daftar grup — '+ge.message);return}if(!G||who!=uid)return;
   // hanya grup yang keanggotaanku masih ada di server
   const{data:K0,error:ke}=await sb.from('group_members').select('group_id').eq('user_id',ME().id);if(ke||who!=uid)return;
