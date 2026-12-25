@@ -213,10 +213,22 @@ const O=()=>S().ol||{},tandai=o=>sS({ol:{...O(),...o,siap:1}});
 const GL=()=>'nx-glast-'+uid;
 // dipanggil sebelum menarik pesan dari server; false = tahan dulu
 window.nxSiap=()=>{
- if(O().siap){tutup();return true}
+ if(O().siap){tutup();ikut();return true}
  // perangkat lama (sudah punya riwayat) tidak ditanya
  if(O().last||+localStorage.getItem(GL())||Object.keys(M).some(n=>(n[0]=='@'||(C.find(c=>c.n==n)||{}).gid)&&M[n].length)){tandai();return true}
  periksa();return false};
+// kontak yang diikuti otomatis masuk daftar chat (sekali per kontak, jadi chat yang dihapus tidak muncul lagi)
+let ikutT=0;
+async function ikut(){
+ if(Date.now()-ikutT<60000||!window.NXO||!NXO.sb()||!NXO.mine())return;ikutT=Date.now();
+ const sb=NXO.sb(),siapa=uid,a=await sb.from('follows').select('following').eq('follower',NXO.mine().id);
+ const sudah=O().ikut||[],baru=(a.data||[]).map(x=>x.following).filter(i=>!sudah.includes(i));
+ if(!baru.length)return;
+ const p=await sb.from('profiles').select('id,username').in('id',baru);
+ if(siapa!=uid||!p.data)return;
+ const hid=S().hid||[];
+ p.data.forEach(x=>{if(x.username&&!hid.includes('@'+x.username))NXO.contact(x.username,x.id)});
+ sS({ol:{...O(),ikut:[...sudah,...p.data.map(x=>x.id)]}});save();render()}
 // id pesan server terbaru (opsional: sampai waktu tertentu)
 async function batas(tabel,sampai){const sb=NXO.sb();let q=sb.from(tabel).select('id');if(sampai)q=q.lte('created_at',new Date(sampai).toISOString());
  const{data,error}=await q.order('id',{ascending:false}).limit(1);return{id:data&&data[0]?data[0].id:0,error}}
