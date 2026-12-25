@@ -128,9 +128,9 @@ function bkPick(){if(lock()||needCrypto())return;const i=document.createElement(
 
 // --- pembersih data cadangan: file cadangan dianggap tidak tepercaya (isi dirender sebagai HTML) ---
 const IMG=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/,AUD=/^data:audio\/[\w.+-]+(;codecs=[\w.,-]+)?;base64,[A-Za-z0-9+\/=]+$/;
-const tmOk=t=>/^\d\d:\d\d$/.test(t)?t:'',sidOk=s=>/^[a-z0-9]{1,16}$/i.test(s)?s:rid(),tx=s=>esc(String(s||'').replace(/&lt;/g,'<')).slice(0,4000),ns=a=>Array.isArray(a)?[...new Set(a.map(nm).filter(Boolean))]:[];
-function cleanMsg(m,map){if(!m||typeof m!='object')return null;const o={id:sidOk(String(m.id||'')),t:tmOk(m.t)};if(m.me)o.me=1;if(m.sys){o.sys=1;o.x=tx(m.x);return o}
- if(typeof m.x=='string')o.x=tx(m.x);if(typeof m.q=='string')o.q=m.q.slice(0,300).replace(/<(?!\/?b>|br>)/g,'&lt;');if(typeof m.rid=='string'&&/^[a-z0-9]{1,16}$/i.test(m.rid))o.rid=m.rid;
+const tmOk=t=>/^\d\d:\d\d$/.test(t)?t:'',sidOk=s=>/^[a-z0-9]{1,41}$/i.test(s)?s:rid(),tx=s=>esc(String(s||'').replace(/&lt;/g,'<')).slice(0,4000),ns=a=>Array.isArray(a)?[...new Set(a.map(nm).filter(Boolean))]:[];
+function cleanMsg(m,map){if(!m||typeof m!='object')return null;const o={id:sidOk(String(m.id||'')),t:tmOk(m.t)};if(m.me){o.me=1;o.net=[1,2,3,4].includes(m.net)?m.net:1}if(/^[0-9a-f-]{36}$/i.test(m.gs||''))o.gs=m.gs;if(m.sys){o.sys=1;o.x=tx(m.x);return o}
+ if(typeof m.x=='string'){const g=/^<b>(@[a-z0-9_]{3,20}|@anggota)<\/b><br>/.exec(m.x);o.x=g?g[0]+tx(m.x.slice(g[0].length)):tx(m.x)}if(typeof m.q=='string')o.q=m.q.slice(0,300).replace(/<(?!\/?b>|br>)/g,'&lt;');if(typeof m.rid=='string'&&/^[a-z0-9]{1,16}$/i.test(m.rid))o.rid=m.rid;
  if(typeof m.re=='string')o.re=m.re.replace(/[<>&"'`\\$]/g,'').slice(0,4);['fav','ed','del','gone','fw'].forEach(k=>{if(m[k])o[k]=1});if(+m.pin)o.pin=+m.pin;if(+m.sch)o.sch=+m.sch;if(+m.ex)o.ex=+m.ex;
  if(typeof m.img=='string'&&IMG.test(m.img))o.img=m.img;if(typeof m.vn=='string'&&AUD.test(m.vn))o.vn=m.vn;if(typeof m.tr=='string')o.tr=tx(m.tr);
  if(m.vid&&map[m.vid]){o.vid=map[m.vid];o.fm={name:fnm(m.fm&&m.fm.name),size:+(m.fm&&m.fm.size)||0}}
@@ -157,7 +157,7 @@ async function bkRestore(){const pw=$('#bkp').value,mode=$('#bkm').value;if(!pw)
   const have=new Set();for(const old in (d.files||{})){const nid=map[old],f=d.files[old];if(!nid||!f||typeof f.d!='string')continue;await putRaw(nid,new Blob([unb64(f.d)],{type:/^[\w.+-]+\/[\w.+-]+$/.test(f.t||'')?f.t:''}));have.add(nid)}
   // pesan yang filenya tidak ada di cadangan ditandai "dihapus dari perangkat"
   const nC=[],nM={},nK=ns(d.data.K),seen=new Set();
-  d.data.C.forEach(c=>{if(!c||typeof c!='object')return;const n=nm(c.n);if(!n||seen.has(n))return;seen.add(n);const o={n,m:tx(c.m).slice(0,120),t:tmOk(c.t),u:Math.max(0,Math.min(999,+c.u||0)),on:c.on?1:0};if(Array.isArray(c.g))o.g=ns(c.g);nC.push(o)});
+  d.data.C.forEach(c=>{if(!c||typeof c!='object')return;const n=nm(c.n);if(!n||seen.has(n))return;seen.add(n);const o={n,m:tx(c.m).slice(0,120),t:tmOk(c.t),u:Math.max(0,Math.min(999,+c.u||0)),on:c.on?1:0};if(Array.isArray(c.g))o.g=ns(c.g);if(/^[0-9a-f-]{36}$/i.test(c.gid||''))o.gid=c.gid;nC.push(o)});
   for(const k in d.data.M){const n=nm(k);if(!n)continue;if(!seen.has(n)){seen.add(n);nC.push({n,m:'Belum ada pesan',t:'',u:0,on:0})}nM[n]=(Array.isArray(d.data.M[k])?d.data.M[k]:[]).map(m=>{const o=cleanMsg(m,map);if(!o)return null;if(o.vid&&!have.has(o.vid))o.gone=1;if(o.file&&!have.has(o.file.fid))o.gone=1;return o}).filter(Boolean)}
   nC.forEach(c=>{nM[c.n]=nM[c.n]||[]});const nX=cleanX(d.x,map,have);
   if(mode=='ganti'){const lama=new Set();for(const n in M)M[n].forEach(m=>payFid(m).forEach(f=>lama.add(f)));(S().stories||[]).forEach(s=>{s.fid&&lama.add(s.fid);s.mf&&lama.add(s.mf)});
@@ -167,9 +167,10 @@ async function bkRestore(){const pw=$('#bkp').value,mode=$('#bkm').value;if(!pw)
   else{nK.forEach(k=>{if(!K.includes(k))K.push(k)});nC.forEach(c=>{if(!C.some(x=>x.n==c.n))C.push(c)});
    for(const n in nM){M[n]=M[n]||[];const ada=new Set(M[n].map(m=>m.id));nM[n].forEach(m=>{if(!ada.has(m.id))M[n].push(m)})}
    const st=S().stories||[];nX.stories.forEach(s=>{if(!st.some(x=>x.id==s.id))st.push(s)});sS({stories:st})}
-  save();BKT='';sheetX();quiet();if(cur&&!M[cur])closeChat();render();T('Cadangan dipulihkan ✅')}
+  save();BKT='';sheetX();quiet();if(cur&&!M[cur])closeChat();render();T('Cadangan dipulihkan ✅');return d}
  catch(e){T('Gagal memulihkan: '+(e&&e.name=='QuotaExceededError'?'memori penuh':'file tidak bisa dibaca'))}
  finally{const g2=$('#bkg');if(g2){g2.disabled=false;g2.textContent='Pulihkan'}}}
+window.bkIsi=t=>{BKT=t};
 const enter0=window.enter;window.enter=()=>{enter0();setTimeout(bkCheck,2500)};
 function bkCheck(){if(guest||!uid)return;const s=S();if(s.bkRem&&Date.now()-(s.bkLast||0)>6048e5)T('Sudah 7 hari belum dicadangkan · Pengaturan › Chat › Cadangan')}
 
@@ -203,4 +204,54 @@ window.sub=k=>{if(k=='dev'){if(lock())return;return devPage()}if(k=='bak'){if(lo
 
 // ekspor fungsi untuk onclick="..." di HTML
 Object.assign(window,{replyTo,rpX,jumpMsg,pinT,pinGo,pinList,pinOff,selOn,selOff,selFwd,selCopy,selFav,selDel,selDo,fwdSheet,fwdGo,syncNow,devDel,bkStart,bkRun,bkDl,bkShare,bkPick,bkRestore,recSheet,recGen,recLogin,recGo,recDone});
+})();
+
+// ================= PERANGKAT BARU: pulihkan dari file cadangan, atau mulai kosong =================
+(()=>{
+let cek=false,box=null;
+const O=()=>S().ol||{},tandai=o=>sS({ol:{...O(),...o,siap:1}});
+const GL=()=>'nx-glast-'+uid;
+// dipanggil sebelum menarik pesan dari server; false = tahan dulu
+window.nxSiap=()=>{
+ if(O().siap){tutup();return true}
+ // perangkat lama (sudah punya riwayat) tidak ditanya
+ if(O().last||+localStorage.getItem(GL())||Object.keys(M).some(n=>(n[0]=='@'||(C.find(c=>c.n==n)||{}).gid)&&M[n].length)){tandai();return true}
+ periksa();return false};
+// id pesan server terbaru (opsional: sampai waktu tertentu)
+async function batas(tabel,sampai){const sb=NXO.sb();let q=sb.from(tabel).select('id');if(sampai)q=q.lte('created_at',new Date(sampai).toISOString());
+ const{data,error}=await q.order('id',{ascending:false}).limit(1);return{id:data&&data[0]?data[0].id:0,error}}
+const tutup=()=>{if(box){box.remove();box=null}};
+async function periksa(){
+ if(cek||box||!window.NXO||!NXO.sb()||!NXO.mine())return;cek=true;const siapa=uid;
+ try{const a=await batas('messages'),b=await batas('group_messages');
+  if(siapa!=uid||a.error)return;
+  if(!a.id&&!b.id){tandai();return}
+  tanya()}finally{cek=false}}
+function tanya(){
+ box=document.createElement('div');box.id='nxbaru';
+ box.innerHTML=`<div><h3>Kembalikan chat lama?</h3><p class="mu">Pilih file cadangan ChatHub dan isi kata sandinya. Kalau tidak punya, mulai dengan chat kosong.</p>
+  <input class="fld" id="nxf" type="file" accept=".json,application/json" aria-label="File cadangan">
+  <input class="fld" id="bkp" type="password" placeholder="Kata sandi cadangan" autocomplete="off">
+  <input id="bkm" type="hidden" value="gabung">
+  <button class="btn" id="bkg">Pulihkan chat</button><button class="btn g" id="nxk">Mulai kosong</button></div>`;
+ document.body.appendChild(box);
+ box.querySelector('#bkg').onclick=pulih;box.querySelector('#nxk').onclick=kosong}
+async function kosong(){
+ const a=await batas('messages'),b=await batas('group_messages');
+ if(a.error)return T('Server belum bisa dihubungi, coba lagi');
+ localStorage.setItem(GL(),b.id);tandai({last:a.id});tutup();save();T('Mulai dengan chat kosong')}
+async function pulih(){
+ const f=box.querySelector('#nxf').files[0];if(!f)return T('Pilih file cadangan dulu');
+ if(f.size>150e6)return T('File terlalu besar');
+ bkIsi(await f.text());const d=await bkRestore();if(!d)return;
+ // pesan yang masuk setelah cadangan dibuat tetap diambil dari server
+ const a=await batas('messages',+d.at||Date.now()),b=await batas('group_messages',+d.at||Date.now());
+ if(a.error)return T('Server belum bisa dihubungi, ketuk Pulihkan lagi');
+ // sambungkan lagi kontak online supaya bisa langsung dibalas
+ const u=Object.keys(M).filter(n=>/^@[a-z0-9_]{3,20}$/.test(n)).map(n=>n.slice(1));
+ if(u.length){const{data}=await NXO.sb().from('profiles').select('id,username').in('username',u);(data||[]).forEach(p=>NXO.contact(p.username,p.id))}
+ localStorage.setItem(GL(),b.id);tandai({last:a.id});tutup();save();render();NXO.retry()}
+const css=document.createElement('style');
+css.textContent='#nxbaru{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);color:var(--tx)}#nxbaru>div{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}#toast{z-index:100!important}';
+document.head.appendChild(css);
 })();
