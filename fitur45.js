@@ -309,6 +309,10 @@ window.nxeRotateOk=async()=>{
   if(await publish(k)){st.state='ready';simpanAuto();T('Kunci enkripsi diperbarui. Perbarui juga cadangan kuncimu');if(document.querySelector('#sub.on'))nxePage()}}
  catch(e){T('Gagal membuat kunci')}};
 
+// salin kode keamanan (ada cara cadangan bila clipboard ditolak, mis. di WebView)
+window.nxeSalin=async t=>{
+ try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return T('Gagal menyalin')}
+ T('Kode disalin')};
 // kode keamanan per chat
 window.nxeInfo=async()=>{
  const id=peerId(),n=curN();if(!id)return T('Chat ini tidak online');
@@ -316,7 +320,7 @@ window.nxeInfo=async()=>{
  const peer=await getPeer(id,true),mk=curKey();
  if(!peer||!mk){sheet(`<h3>Belum terenkripsi</h3><p class="mu" style="padding:0 16px">${!mk?'Enkripsi di perangkatmu belum aktif (lihat Pengaturan › Keamanan akun › Enkripsi).':esc(n)+' belum mengaktifkan enkripsi, jadi pesan ke dia dikirim tanpa enkripsi ujung-ke-ujung. Setelah dia memperbarui aplikasi dan masuk, chat ini otomatis terenkripsi.'}</p>`);return}
  const num=await safety(mk.pub,peer.pub),p=pins()[id]||{};
- sheet(`<h3>🔒 Chat ini terenkripsi</h3><p class="mu" style="padding:0 16px">${p.chg?'⚠️ Kode keamanan '+esc(n)+' berubah (mungkin ia ganti HP atau pasang ulang). ':''}Untuk memastikan tak ada pihak ketiga, cocokkan angka ini dengan yang tampil di HP ${esc(n)} (bacakan lewat telepon atau bertemu langsung). Kalau sama, chat kalian aman.</p><div class="pad" style="gap:10px"><div style="font:600 18px/1.7 ui-monospace,monospace;letter-spacing:1px;text-align:center;word-spacing:6px;user-select:all">${num.slice(0,4).join(' ')}<br>${num.slice(4,8).join(' ')}<br>${num.slice(8,12).join(' ')}</div><div id="nxqr"></div><button class="btn g" onclick="nxeQR('${num.join('')}')">Tampilkan QR</button><button class="btn g" onclick="nxeScan('${num.join('')}')">Pindai QR lawan bicara</button><button class="btn" onclick="nxeVerify()">${p.ok?'✓ Sudah terverifikasi':'Tandai sudah cocok'}</button></div>`)};
+ sheet(`<h3>🔒 Chat ini terenkripsi</h3><p class="mu" style="padding:0 16px">${p.chg?'⚠️ Kode keamanan '+esc(n)+' berubah (mungkin ia ganti HP atau pasang ulang). ':''}Untuk memastikan tak ada pihak ketiga, cocokkan angka ini dengan yang tampil di HP ${esc(n)} (bacakan lewat telepon atau bertemu langsung). Kalau sama, chat kalian aman.</p><div class="pad" style="gap:10px"><div style="font:600 18px/1.7 ui-monospace,monospace;letter-spacing:1px;text-align:center;word-spacing:6px;user-select:all">${num.slice(0,4).join(' ')}<br>${num.slice(4,8).join(' ')}<br>${num.slice(8,12).join(' ')}</div><div id="nxqr"></div><button class="btn g" onclick="nxeSalin('${num.slice(0,12).join(' ')}')">📋 Salin kode</button><button class="btn g" onclick="nxeQR('${num.join('')}')">Tampilkan QR</button><button class="btn g" onclick="nxeScan('${num.join('')}')">Pindai QR lawan bicara</button><button class="btn" onclick="nxeVerify()">${p.ok?'✓ Sudah terverifikasi':'Tandai sudah cocok'}</button></div>`)};
 const lib=(g,src)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 window.nxeQR=async code=>{try{await lib('qrcode','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
  const q=qrcode(0,'M');q.addData('nxsafe:'+code);q.make();const b=$('#nxqr');
