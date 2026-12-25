@@ -8,7 +8,7 @@ html body{background:var(--bg2)}
 /* latar laut + cahaya aurora */
 html #app .scr{background:radial-gradient(90% 38% at 85% -6%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),radial-gradient(80% 40% at 0 100%,color-mix(in srgb,#2f7bff 16%,transparent),transparent 70%),linear-gradient(180deg,var(--bg2),var(--bg))}
 html #app #story{background:#000}
-html #app #chat .msgs{background:var(--wp,radial-gradient(120% 60% at 80% 0,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),linear-gradient(180deg,var(--bg2),var(--bg)))}
+html #app #chat .msgs{background:var(--wp,var(--bg))}
 
 /* kaca */
 html #app .nav,html #app .inp,html #app #chat .top,html #app #sub .top,html #sheet .sbox,html #toast{background:var(--gl);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--bd);box-shadow:inset 0 1px 0 var(--hi),var(--sh)}
