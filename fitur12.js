@@ -30,7 +30,7 @@ async function media(r,o){const x=r.meta||{};
  let b=d.data;if(!b){o.x='📎 Media tidak tersedia';return}
  if(x.e2b){if(!window.NXE){o.x='🔒 Media terenkripsi';return}
   try{b=await NXE.openBlob(b,r,mine.id)}catch(e){o.x='🔒 Media terenkripsi — tidak bisa dibuka di perangkat ini';return}
-  if(x.k=='img'||x.k=='stk'||x.k=='once'){const u=await toData(b);if(IMG.test(u)){o[x.k=='once'?'img':x.k]=u;if(x.k=='once')o.once=1}else o.x='📎 Media tidak tersedia';return}}
+  if(x.k=='img'||x.k=='stk'||x.k=='once'){const u=await toData(b);if(IMG.test(u)){o[x.k=='once'?'img':x.k]=u;if(x.k=='stk'&&window.nxSnd&&nxSnd.ok(x.snd))o.snd=x.snd;if(x.k=='once')o.once=1}else o.x='📎 Media tidak tersedia';return}}
  if(r.kind=='vn'){const u=await toData(b);if(/^data:audio\/[\w.+-]+(;codecs=[\w.,]+)?;base64,[A-Za-z0-9+\/=]*$/.test(u))o.vn=u;return}
  const name=safe(x.name),fid=await bPut(b);
  if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size}}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}
@@ -55,7 +55,7 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
    if(r.kind=='re'||r.kind=='del'||r.kind=='edit'){const ref=(r.meta||{}).ref;if(!ID.test(ref))continue;
     if(r.kind=='re'){const m=M[n].find(m=>m.id==ref||m.id=='r'+ref);if(m)m.re=[...(r.body||'')].slice(0,2).join('').replace(/[<>&"']/g,'')}
     else if(r.kind=='edit'){const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out&&!m.del&&r.body){m.x=esc(r.body);m.ed=1;delete m.tl;if(M[n][M[n].length-1]===m){const c=C.find(x=>x.n==n);if(c)c.m=m.x}}}
-    else{const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out){for(const k of['x','img','vn','vid','file','loc','stk','q','re'])delete m[k];m.del=1}}
+    else{const m=M[n].find(m=>m.id==(out?ref:'r'+ref));if(m&&!!m.me==out){for(const k of['x','img','vn','vid','file','loc','stk','snd','q','re'])delete m[k];m.del=1}}
     continue}
    const id=out?r.client_id:'r'+r.client_id;if(M[n].some(m=>m.id==id))continue;
    const o={id,t:new Date(r.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})};if(out){o.me=1;o.net=r.read_at?3:(r.delivered_at?4:1);if(r.read_at)o.ra=Date.parse(r.read_at)||0}
@@ -63,7 +63,7 @@ async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=o
    if(r.kind=='cap'){o.x='⏳ Kapsul Waktu';o.cap={o:+k0.o||0,k:+k0.k||0,x:esc(String(k0.x||'').slice(0,2000))};if(IMG.test(k0.i||''))o.cap.i=k0.i}
    else if(r.kind=='ct')o.ct={name:String(k0.name||'').replace(/[<>"'`&\\]/g,'').slice(0,60),phone:String(k0.phone||'').replace(/[^\d+]/g,'').slice(0,20)};
    else if(r.kind=='once'){if(IMG.test(r.img||'')){o.img=r.img;o.once=1}}
-   else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img}else if(r.kind=='text'&&pm.gm&&window.gmIn){const G=gmIn(pm.gm,out);if(!G)continue;o.gm=G;o.x=esc(String(r.body||'🎮').slice(0,40))}else if(r.kind=='text'&&pm.poll&&typeof pm.poll.q=='string'&&Array.isArray(pm.poll.o)){const P=pm.poll,t=P.o.filter(s=>typeof s=='string').map(s=>s.slice(0,60)).filter(Boolean).slice(0,6);if(t.length<2||!P.q)continue;o.poll={q:P.q.slice(0,120),o:t.map(x=>({t:x,v:[]})),mc:P.mc?1:0}}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
+   else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img;if(r.kind=='stk'&&window.nxSnd&&nxSnd.ok(k0.snd))o.snd=k0.snd}else if(r.kind=='text'&&pm.gm&&window.gmIn){const G=gmIn(pm.gm,out);if(!G)continue;o.gm=G;o.x=esc(String(r.body||'🎮').slice(0,40))}else if(r.kind=='text'&&pm.poll&&typeof pm.poll.q=='string'&&Array.isArray(pm.poll.o)){const P=pm.poll,t=P.o.filter(s=>typeof s=='string').map(s=>s.slice(0,60)).filter(Boolean).slice(0,6);if(t.length<2||!P.q)continue;o.poll={q:P.q.slice(0,120),o:t.map(x=>({t:x,v:[]})),mc:P.mc?1:0}}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
    const k=r.meta||{};if(typeof k.qt=='string'){const qt=esc(k.qt.slice(0,150));
     if(ID.test(k.rid||'')){const theirs=!!k.qm!=out;o.q=`<b>${theirs?esc(n):'Kamu'}</b><br>${qt}`;o.rid=(theirs?'r':'')+k.rid}else o.q=qt;if(typeof k.st=='string'&&k.st.length<30000&&IMG.test(k.st))o.q=`<img class="qst" src="${k.st}" alt="Story"><br>`+o.q}
    if(who!=uid)return;M[n].push(o);
@@ -83,7 +83,7 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   else if(m.cap){const c=m.cap;row.kind='cap';row.meta={o:+c.o||0,k:+c.k||0,x:plain(c.x||'')};if(IMG.test(c.i||''))row.meta.i=c.i}
   else if(m.ct){row.kind='ct';row.meta={name:String(m.ct.name||''),phone:String(m.ct.phone||'')}}
   else if(m.once){if(!IMG.test(m.img||'')){m.net=2;continue}row.kind='once';row.img=m.img}
-  else if(m.img||m.stk){row.kind=m.img?'img':'stk';row.img=m.img||m.stk}
+  else if(m.img||m.stk){row.kind=m.img?'img':'stk';row.img=m.img||m.stk;if(m.stk&&m.snd)row.meta={snd:m.snd}}
   else if(m.loc){row.kind='loc';row.meta=m.ll?{...m.loc,ll:m.ll}:m.loc}
   else if(m.vn){row.kind='vn';blob=await(await fetch(m.vn)).blob()}
   else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video')};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
