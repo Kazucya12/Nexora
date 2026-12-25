@@ -105,26 +105,26 @@ const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=3
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const kdf=async(pw,salt,it)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
 async function bkEnc(o,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await kdf(pw,salt,2e5),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)));return JSON.stringify({nexora:2,kdf:'PBKDF2-SHA256',it:2e5,salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
-async function bkDec(txt,pw){let j;try{j=JSON.parse(txt)}catch(e){throw new Error('format')}if(!j||j.nexora!==2||!j.ct||!j.salt||!j.iv)throw new Error('format');
+async function bkDec(txt,pw){let j;try{j=JSON.parse(txt)}catch(e){throw new Error('format')}if(j&&j.app=='nexora'&&j.data)return j;if(!j||j.nexora!==2||!j.ct||!j.salt||!j.iv)throw new Error('format');
  try{const key=await kdf(pw,unb64(j.salt),Math.min(+j.it||2e5,1e6)),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},key,unb64(j.ct));return JSON.parse(new TextDecoder().decode(pt))}catch(e){throw new Error('pw')}}
 async function bkBuild(withFiles){for(const n in M)M[n].forEach(m=>m.id||(m.id=rid()));const x={...S()};delete x.lk;delete x.dev;delete x.log;delete x.rep;
  const fids=new Set();for(const n in M)M[n].forEach(m=>payFid(m).forEach(f=>fids.add(f)));(x.stories||[]).forEach(s=>{s.fid&&fids.add(s.fid);s.mf&&fids.add(s.mf)});
  const files={};let tot=0,skip=0,cnt=0;if(withFiles)for(const f of fids){const b=await bGet(f);if(!b)continue;if(tot+b.size>LIM){skip++;continue}tot+=b.size;files[f]={t:b.type,d:b64(await b.arrayBuffer())};cnt++}
  return{o:{app:'nexora',v:2,at:Date.now(),data:{C,M,K},x,pers:PR(),tema:baca('nexora_tema',{}),files},skip,n:cnt}}
-function bakPage(){const last=S().bkLast;hal2('Cadangan & pemulihan',`<div class="dif">🔒 Cadangan dienkripsi di perangkatmu (AES-256) memakai kata sandi cadangan. Tidak ada data yang dikirim ke server.</div>`+
+function bakPage(){const last=S().bkLast;hal2('Cadangan & pemulihan',`<div class="dif">🔒 Isi kata sandi agar file cadangan terenkripsi (AES-256). Tidak ada data yang dikirim ke server.</div>`+
  rw('☁️','Cadangkan sekarang','Chat, kontak, story, file & pengaturan','bkStart()')+rw('♻️','Pulihkan dari file','Pilih file cadangan ChatHub','bkPick()')+tgp('Ingatkan tiap 7 hari','Pengingat muncul saat ChatHub dibuka','bkRem')+
  `<p class="mu" style="padding:8px 16px">${last?'Cadangan terakhir: '+new Date(last).toLocaleString('id-ID'):'Belum pernah dicadangkan.'}</p><p class="mu" style="padding:0 16px 16px">Cadangan cloud otomatis butuh server (Firebase/Supabase). Sementara itu, simpan file cadangan ke Google Drive/iCloud lewat tombol Bagikan.</p>`,'obr')}
 const needCrypto=()=>!(window.crypto&&crypto.subtle)&&(T('Enkripsi butuh HTTPS. Buka lewat alamat https://'),1);
-function bkStart(){if(lock()||needCrypto())return;sheet(`<h3>Buat cadangan</h3><p class="mu">Kata sandi ini dibutuhkan saat memulihkan. Jika lupa, cadangan tidak bisa dibuka.</p><div class="pad" style="gap:8px"><input class="fld" id="bk1" type="password" placeholder="Kata sandi cadangan (min. 6)" autocomplete="new-password"><input class="fld" id="bk2" type="password" placeholder="Ulangi kata sandi" autocomplete="new-password"><label class="chk" style="padding:4px 0"><input type="checkbox" id="bkf" checked> Sertakan file, foto & video (maks. 40 MB)</label><button class="btn" id="bkg" onclick="bkRun()">Buat cadangan</button></div>`)}
-async function bkRun(){const p=$('#bk1').value;if(p.length<6)return T('Kata sandi minimal 6 karakter');if(p!=$('#bk2').value)return T('Ulangan kata sandi tidak sama');const g=$('#bkg');g.disabled=true;g.textContent='Membuat cadangan…';
- try{const{o,skip,n}=await bkBuild($('#bkf').checked),txt=await bkEnc(o,p),name='nexora-cadangan-'+new Date().toISOString().slice(0,10)+'.json';BKB={blob:new Blob([txt],{type:'application/json'}),name};
+function bkStart(){if(lock()||needCrypto())return;sheet(`<h3>Buat cadangan</h3><p class="mu">Kata sandi boleh dikosongkan. Tanpa sandi, siapa pun yang memegang file ini bisa membaca chatmu. Kalau diisi lalu lupa, cadangan tidak bisa dibuka.</p><div class="pad" style="gap:8px"><input class="fld" id="bk1" type="password" placeholder="Kata sandi (opsional, min. 6)" autocomplete="new-password"><input class="fld" id="bk2" type="password" placeholder="Ulangi kata sandi" autocomplete="new-password"><label class="chk" style="padding:4px 0"><input type="checkbox" id="bkf" checked> Sertakan file, foto & video (maks. 40 MB)</label><button class="btn" id="bkg" onclick="bkRun()">Buat cadangan</button></div>`)}
+async function bkRun(){const p=$('#bk1').value;if(p&&p.length<6)return T('Kata sandi minimal 6 karakter');if(p!=$('#bk2').value)return T('Ulangan kata sandi tidak sama');const g=$('#bkg');g.disabled=true;g.textContent='Membuat cadangan…';
+ try{const{o,skip,n}=await bkBuild($('#bkf').checked),txt=p?await bkEnc(o,p):JSON.stringify(o),name='nexora-cadangan-'+new Date().toISOString().slice(0,10)+'.json';BKB={blob:new Blob([txt],{type:'application/json'}),name};
   sheet(`<h3>Cadangan siap ✅</h3><div class="dif">${fmtS(BKB.blob.size)} · ${n} file${skip?` · ${skip} file dilewati (melebihi 40 MB)`:''}<br>${esc(name)}</div><div class="pad" style="gap:8px"><button class="btn" onclick="bkShare()">☁️ Bagikan / simpan ke Drive</button><button class="btn g" onclick="bkDl()">⬇️ Unduh ke perangkat</button></div>`)}
  catch(e){sheetX();T('Gagal membuat cadangan'+(e&&e.name=='QuotaExceededError'?': memori penuh':''))}}
 const bkDone=()=>{sS({bkLast:Date.now()});T('Cadangan disimpan')};
 function bkDl(){if(!BKB)return;const a=document.createElement('a');a.href=URL.createObjectURL(BKB.blob);a.download=BKB.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);bkDone()}
 function bkShare(){if(!BKB)return;const f=new File([BKB.blob],BKB.name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Cadangan ChatHub'}).then(bkDone).catch(()=>{});else{T('Berbagi tidak didukung, file diunduh');bkDl()}}
 function bkPick(){if(lock()||needCrypto())return;const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;if(f.size>150e6)return T('File terlalu besar');BKT=await f.text();
- sheet(`<h3>Pulihkan cadangan</h3><p class="mu">${esc(f.name.replace(/[&"']/g,''))}</p><div class="pad" style="gap:8px"><input class="fld" id="bkp" type="password" placeholder="Kata sandi cadangan" autocomplete="off"><select class="fld" id="bkm" aria-label="Mode pemulihan"><option value="gabung">Gabungkan (tambah yang belum ada)</option><option value="ganti">Ganti semua data di akun ini</option></select><button class="btn" id="bkg" onclick="bkRestore()">Pulihkan</button></div>`)};i.click()}
+ sheet(`<h3>Pulihkan cadangan</h3><p class="mu">${esc(f.name.replace(/[&"']/g,''))}</p><div class="pad" style="gap:8px"><input class="fld" id="bkp" type="password" placeholder="Kata sandi (kosongkan jika tanpa sandi)" autocomplete="off"><select class="fld" id="bkm" aria-label="Mode pemulihan"><option value="gabung">Gabungkan (tambah yang belum ada)</option><option value="ganti">Ganti semua data di akun ini</option></select><button class="btn" id="bkg" onclick="bkRestore()">Pulihkan</button></div>`)};i.click()}
 
 // --- pembersih data cadangan: file cadangan dianggap tidak tepercaya (isi dirender sebagai HTML) ---
 const IMG=/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/,AUD=/^data:audio\/[\w.+-]+(;codecs=[\w.,-]+)?;base64,[A-Za-z0-9+\/=]+$/;
@@ -148,7 +148,7 @@ function cleanX(x,map,have){x=x&&typeof x=='object'?x:{};const o={};
  if(window.nxCleanX)window.nxCleanX(x,o);
  o.stories=(Array.isArray(x.stories)?x.stories:[]).map(s=>cleanStory(s,map,have)).filter(Boolean);return o}
 async function putRaw(id,b){BC.set(id,b);const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(b,id);t.oncomplete=ok;t.onerror=no})}
-async function bkRestore(){const pw=$('#bkp').value,mode=$('#bkm').value;if(!pw)return T('Isi kata sandi cadangan');const g=$('#bkg');g.disabled=true;g.textContent='Memulihkan…';
+async function bkRestore(){const pw=$('#bkp').value,mode=$('#bkm').value;const g=$('#bkg');g.disabled=true;g.textContent='Memulihkan…';
  try{let d;try{d=await bkDec(BKT,pw)}catch(e){return T(e.message=='pw'?'Kata sandi salah atau file rusak':'Itu bukan file cadangan ChatHub')}
   if(!d||d.app!='nexora'||!d.data||!Array.isArray(d.data.C)||!d.data.M||typeof d.data.M!='object'||!Array.isArray(d.data.K))return T('Isi cadangan tidak valid');
   // peta id file lama -> id file baru milik akun ini
@@ -229,9 +229,9 @@ async function periksa(){
   tanya()}finally{cek=false}}
 function tanya(){
  box=document.createElement('div');box.id='nxbaru';
- box.innerHTML=`<div><h3>Kembalikan chat lama?</h3><p class="mu">Pilih file cadangan ChatHub dan isi kata sandinya. Kalau tidak punya, mulai dengan chat kosong.</p>
+ box.innerHTML=`<div><h3>Kembalikan chat lama?</h3><p class="mu">Pilih file cadangan ChatHub. Isi kata sandi hanya jika file-nya diberi sandi. Kalau tidak punya, mulai dengan chat kosong.</p>
   <input class="fld" id="nxf" type="file" accept=".json,application/json" aria-label="File cadangan">
-  <input class="fld" id="bkp" type="password" placeholder="Kata sandi cadangan" autocomplete="off">
+  <input class="fld" id="bkp" type="password" placeholder="Kata sandi (kosongkan jika tanpa sandi)" autocomplete="off">
   <input id="bkm" type="hidden" value="gabung">
   <button class="btn" id="bkg">Pulihkan chat</button><button class="btn g" id="nxk">Mulai kosong</button></div>`;
  document.body.appendChild(box);
