@@ -117,5 +117,34 @@ function open(){
  cv.ondblclick=e=>{const[x,y]=pt(e),i=items.find(i=>Math.hypot(i.x-x,i.y-y)<i.s*1.2);if(i)i.s=i.s>240?50:i.s*1.3};
  loop();cam()}
 window.nxEfek=open;
-const sn=window.snew;window.snew=()=>{sn();const b=q('#nxc-go');if(b){b.onclick=open;b.textContent='✨ Studio Story & Reel';b.style.background='var(--ac)'}};
+const sn=window.snew;window.snew=()=>{sn();const b=q('#nxc-go');if(b){b.onclick=open;b.textContent='✨ Studio Story & Reel';b.style.cssText+=';position:static;display:block;width:100%;margin:14px 0;background:var(--ac)';q('#nxp .nxp-b')?.appendChild(b)}};
+})();
+
+// Privasi status (menu titik tiga) dan izin bagikan
+(()=>{
+const q=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=()=>{try{return{m:'all',pl:[],sh:0,...JSON.parse(localStorage.getItem('nx_sp'))}}catch(e){return{m:'all',pl:[],sh:0}}};
+const set=o=>{try{localStorage.setItem('nx_sp',JSON.stringify({...get(),...o}))}catch(e){}};
+const cf=()=>{try{return D().cf||[]}catch(e){return[]}};
+const M=[['all','Kontak saya'],['except','Kontak saya, kecuali…'],['only','Hanya bagikan ke…'],['dekat','Teman dekat']];
+function box(html){q('#sp79')?.remove();const d=document.createElement('div');d.id='sp79';
+ d.style.cssText='position:absolute;inset:0;z-index:20;background:#0008;display:flex;align-items:flex-end';
+ d.innerHTML=`<div style="width:100%;max-height:80%;overflow:auto;box-sizing:border-box;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--card,#181826);color:var(--tx,#fff)">${html}</div>`;
+ d.onclick=e=>{if(e.target==d)d.remove()};q('#nxp').appendChild(d);return d}
+const row=(a,n,on,t='radio')=>`<label style="display:flex;justify-content:space-between;gap:10px;padding:13px 0"><span>${n}</span><input type="${t}" name="p79" ${a} ${on?'checked':''} style="accent-color:var(--ac);width:20px;height:20px"></label>`;
+function menu(){const p=get(),d=box('<b>Privasi status</b>'+M.map(([k,n])=>row(`data-m="${k}"`,n+(p.m==k&&k!='all'?` (${(k=='dekat'?cf():p.pl).length})`:''),p.m==k)).join('')+row('data-sh','Izinkan bagikan',p.sh,'checkbox'));
+ d.onchange=e=>{const x=e.target;if(x.dataset.sh!=null)return set({sh:+x.checked});const m=x.dataset.m;if(m=='all'){set({m});return menu()}pilih(m)}}
+function pilih(m){const sel=m=='dekat'?cf():get().m==m?get().pl:[];
+ const d=box(`<b>${M.find(a=>a[0]==m)[1]}</b>`+(K.length?K.map(k=>row(`value="${esc(k)}"`,esc(k),sel.includes(k),'checkbox')).join(''):'<p>Belum ada kontak.</p>')+'<button style="width:100%;padding:14px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700">Simpan</button>');
+ d.querySelector('button').onclick=()=>{const pl=[...d.querySelectorAll('input:checked')].map(i=>i.value);if(m!='except'&&!pl.length)return T('Pilih minimal satu kontak');
+  if(m=='dekat'){sv({cf:pl});set({m})}else set({m,pl});T('Privasi disimpan');menu()}}
+const sn=window.snew;window.snew=()=>{sn();const h=q('#nxp.on .nxp-h');if(!h||q('#tt79'))return;const b=document.createElement('button');b.id='tt79';b.className='nxp-x';b.textContent='⋮';b.setAttribute('aria-label','Privasi status');b.style.marginLeft='auto';b.onclick=menu;h.appendChild(b)};
+// terapkan privasi bawaan sekali per status; chip di layar kirim tetap bisa mengubahnya
+const sc=window.scomp;window.scomp=()=>{if(SN&&!SN.p79){const p=get();SN.p79=1;SN.priv=p.m=='dekat'?'only':p.m;SN.pl=p.m=='dekat'?[...cf()]:p.m=='all'?[]:[...p.pl]}return sc()};
+// tombol bagikan di status orang lain, hanya bila pemiliknya mengizinkan
+const ss=window.sshow;window.sshow=()=>{ss();const s=SV&&SV.L[SV.i];if(!s||SV.who=='me'||!s.sh)return;
+ const b=document.createElement('button');b.textContent='↗ Bagikan';b.style.cssText='position:absolute;right:14px;top:74px;z-index:9;border:0;border-radius:20px;padding:9px 14px;background:var(--ac);color:#fff';
+ b.onclick=async()=>{try{const el=q('#story .sm');if(!el)return await navigator.share({text:q('#story .stx').textContent});
+   const bl=await(await fetch(el.currentSrc||el.src)).blob(),f=new File([bl],'status.'+(bl.type.split('/')[1]||'jpg'),{type:bl.type});await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')T('Perangkat ini tidak mendukung berbagi')}};
+ q('#story .sv')?.appendChild(b)};
 })();
