@@ -83,7 +83,7 @@ async function seal(gk,row,isBlob){
   const enc=await encBlob(gk,row.client_id,'file',b);
   const up=await sb.storage.from('media').upload(`g/${gk.gid}/${me.id}/${row.client_id}`,enc,{contentType:'application/octet-stream'});
   if(up.error&&!/exist|duplicate/i.test(up.error.message))throw up.error;
-  row.img=null;row.meta=null}
+  row.img=null;row.meta=row.meta&&row.meta.snd?{snd:row.meta.snd}:null}
  const pay={b:row.body==null?null:row.body,m:row.meta||null};
  if(imgK)pay.k=imgK;if(isBlob)pay.t=gk.bt||'';
  const iv=rnd(12),ct=await SU.encrypt({name:'AES-GCM',iv,additionalData:A(gk.gid,me.id,row.client_id,row.kind,gk.kid,'m')},gk.key,te.encode(JSON.stringify(pay)));
@@ -157,7 +157,7 @@ if(typeof bb0=='function')window.bkBuild=async function(w){
  const r=await bb0.apply(this,arguments);
  try{const P=Array.isArray(S().stk)?S().stk:[],out=[];
   for(const s of P.slice(0,STK_MAX)){if(!s||typeof s.fid!='string')continue;const b=await bGet(s.fid);
-   if(!b||b.size>2e6)continue;out.push({id:String(s.id),k:s.k=='gif'?'gif':'png',t:b.type,d:b64(await b.arrayBuffer())})}
+   if(!b||b.size>2e6)continue;out.push({id:String(s.id),k:s.k=='gif'?'gif':'png',t:b.type,d:b64(await b.arrayBuffer()),snd:s.snd})}
   if(out.length)r.o.stkpack=out}catch(e){}
  return r};
 const bd0=window.bkDec;
@@ -171,6 +171,6 @@ if(typeof br0=='function')window.bkRestore=async function(){
   for(const s of d.stkpack){if(have.length+add.length>=STK_MAX)break;
    if(!s||!/^[a-z0-9]{1,24}$/i.test(String(s.id))||ids.has(String(s.id))||typeof s.d!='string'||s.d.length>3e6)continue;
    const t=SIMG.test(s.t||'')?s.t:'image/png',fid=await bPut(new Blob([unb64(s.d)],{type:t}));
-   add.push({id:String(s.id),fid,k:s.k=='gif'?'gif':'png'});ids.add(String(s.id))}
+   add.push({id:String(s.id),fid,k:s.k=='gif'?'gif':'png',...(window.nxSnd&&nxSnd.ok(s.snd)?{snd:s.snd}:{})});ids.add(String(s.id))}
   if(add.length){sS({stk:[...have,...add]});save();T(add.length+' stiker pribadi ikut dipulihkan')}}catch(e){}};
 })();
