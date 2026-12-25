@@ -70,9 +70,6 @@ function build(){
   <button class="nxp-t" data-a="teks" style="--c:#ffb020"><span>${IC.txt}</span><b>Teks</b><small>Tulis saja</small></button>
   <button class="nxp-t" data-a="suara" style="--c:#2fd58a"><span>${IC.mic}</span><b>Suara</b><small>Maks. 30 dtk</small></button>
  </div>
- <div class="nxp-s">Tulis dengan warna</div>
- <div class="nxp-sw" role="list">${BGS.map((b,i)=>`<button role="listitem" data-c="${i}" aria-label="Teks warna ${i+1}" style="background:${b}"><b>Aa</b></button>`).join('')}</div>
- <button class="nxp-r" data-a="dekat"><span class="nxp-ri">${IC.star}</span><span class="nxp-rt"><b>Teman Dekat</b><small>Hanya terlihat oleh daftar pilihanmu</small></span>${IC.go}</button>
 </div>
 <div class="nxp-ld" aria-live="polite"><i></i><span>Menyiapkan…</span></div>`;
  p.addEventListener('click',e=>{
