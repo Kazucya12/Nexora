@@ -36,7 +36,7 @@ async function media(r,o){const x=r.meta||{};
  if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size}}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}
 
 window.nx12={media,toData};
-async function pull(){if(!mine)return;if(busy){again=1;return}busy=1;const who=owner;
+async function pull(){if(!mine)return;if(window.nxSiap&&!nxSiap())return;if(busy){again=1;return}busy=1;const who=owner;
  try{for(;;){const{data,error}=await sb.from('messages').select('*').gt('id',O().last||0).order('id').limit(50);if(error||!data.length||who!=uid)break;
   if(window.NXE)await NXE.open(data,mine.id);
   const miss=[...new Set(data.map(r=>r.sender==mine.id?r.recipient:r.sender))];const{data:P}=await sb.from('profiles').select('id,username').in('id',miss);if(!P)break;
