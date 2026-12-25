@@ -15,7 +15,7 @@ window.bub=m=>{if(!m||m.sys||m.del||!(m.cap||m.gm||m.stk))return bub1(m);
  let c='',cls='';
  if(m.cap&&typeof m.cap=='object'&&IDOK.test(String(m.id))){c=capHtml(m);cls='capb'}
  else if(m.gm&&IDOK.test(String(m.id))){const g=gClean(m.gm);if(!g)return bub1({...m,gm:undefined});c=gHtml(m,g);cls='gmb'}
- else if(typeof m.stk=='string'&&IMGR.test(m.stk)){c=`<img class="stk" alt="Stiker" src="${m.stk}">`;cls='stkb'}
+ else if(typeof m.stk=='string'&&IMGR.test(m.stk)){c=`<img class="stk" alt="Stiker" src="${m.stk}">${window.nxSnd?nxSnd.btn(m):''}`;cls='stkb'}
  else return bub1({...m,cap:undefined,gm:undefined,stk:undefined});
  return bub1({...m,x:PH}).replace(PH,()=>c).replace('class="b ','class="b '+cls+' ')};
 
@@ -30,7 +30,7 @@ window.mact=(ev,id)=>{const m=fm(id);if(!m||m.sys||m.del||!(m.cap||m.gm||m.stk)|
   sr('🗑️','Hapus untuk saya','',`mdel('${id}',1)`)+(m.me?sr('🚫','Hapus untuk semua','',`mdel('${id}',0)`):''))};
 
 const mdel1=window.mdel;
-window.mdel=(id,f)=>{const m=fm(id);if(m&&!f)['cap','gm','stk'].forEach(k=>delete m[k]);mdel1(id,f)};
+window.mdel=(id,f)=>{const m=fm(id);if(m&&!f)['cap','gm','stk','snd'].forEach(k=>delete m[k]);mdel1(id,f)};
 
 // menu lampiran, menu ⋮ dan tombol stiker di kolom ketik
 const att1=window.attSheet;
@@ -194,28 +194,31 @@ function boardBar(){const ch=$('#chat');if(!ch||!cur||!M[cur])return;const o=ch.
 let SKM=0;
 const packList=()=>Array.isArray(S().stk)?S().stk.filter(s=>s&&IDOK.test(String(s.id))&&typeof s.fid=='string'):[];
 async function stkSheet(){if(blk(cur))return;SKM=0;stkDraw()}
-function stkDraw(){const P=packList();sheet(`<h3>🏷️ Stikerku</h3><div class="cchips" style="padding:0 16px 4px"><button class="chip on" onclick="stkMake()">✂️ Dari foto</button><button class="chip on" onclick="stkVideo()">🎞️ Dari video</button>${P.length?`<button class="chip${SKM?' on':''}" onclick="stkMg()">🗑️ Kelola</button>`:''}</div>`+(P.length?`<div class="stkg${SKM?' mg':''}">${P.map(s=>`<button class="stki" data-f="${s.fid}" aria-label="Stiker" onclick="stkTap('${s.id}')"><img alt=""></button>`).join('')}</div>`:'<p class="mu" style="text-align:center;padding:18px">Belum ada stiker.<br>Buat dari fotomu (latar bisa dihapus) atau dari video pendek jadi stiker gerak.</p>'));
+function stkDraw(){const P=packList();sheet(`<h3>🏷️ Stikerku</h3><div class="cchips" style="padding:0 16px 4px"><button class="chip on" onclick="stkMake()">✂️ Dari foto</button>${window.nxSnd?nxSnd.chip():''}<button class="chip on" onclick="stkVideo()">🎞️ Dari video</button>${P.length?`<button class="chip${SKM?' on':''}" onclick="stkMg()">🗑️ Kelola</button>`:''}</div>`+(P.length?`<div class="stkg${SKM?' mg':''}">${P.map(s=>`<button class="stki" data-f="${s.fid}" aria-label="Stiker${s.snd?' bersuara':''}" onclick="stkTap('${s.id}')"><img alt="">${s.snd?'<i class="nx76b">🔊</i>':''}</button>`).join('')}</div>`:'<p class="mu" style="text-align:center;padding:18px">Belum ada stiker.<br>Buat dari fotomu (latar bisa dihapus) atau dari video pendek jadi stiker gerak.</p>'));
  document.querySelectorAll('#sheet .stki').forEach(async b=>{const u=await bUrl(b.dataset.f);const i=b.querySelector('img');if(u&&i&&b.isConnected)i.src=u})}
 function stkMg(){SKM=!SKM;stkDraw()}
 async function stkTap(id){const s=packList().find(x=>x.id==id);if(!s)return;
  if(SKM){await bDel(s.fid);sS({stk:packList().filter(x=>x.id!=id)});return stkDraw()}
- const b=await bGet(s.fid);if(!b)return T('Stiker tidak ditemukan di perangkat');const d=await blobData(b);if(!IMGR.test(d))return T('Stiker rusak');if(d.length>700e3)return T('Stiker terlalu besar');sheetX();tambah(cur,{x:'🏷️ Stiker',stk:d},'🏷️ Stiker')}
-async function stkAdd(blob,k){const P=packList();if(P.length>=24){T('Paket penuh (maks. 24 stiker)');return false}const fid=await bPut(blob);sS({stk:[...P,{id:rid(),fid,k}]});return true}
-async function stkSaveMsg(id){const m=fm(id);if(!m||!IMGR.test(m.stk||''))return;try{const b=await (await fetch(m.stk)).blob();if(await stkAdd(b,b.type=='image/gif'?'gif':'png'))T('Stiker disimpan ke paketmu')}catch(e){T('Gagal menyimpan stiker')}}
+ const b=await bGet(s.fid);if(!b)return T('Stiker tidak ditemukan di perangkat');const d=await blobData(b);if(!IMGR.test(d))return T('Stiker rusak');if(d.length>700e3)return T('Stiker terlalu besar');sheetX();const o={x:'🏷️ Stiker',stk:d};if(window.nxSnd&&nxSnd.on()&&nxSnd.ok(s.snd))o.snd=s.snd;tambah(cur,o,'🏷️ Stiker')}
+async function stkAdd(blob,k,snd){const P=packList();if(P.length>=24){T('Paket penuh (maks. 24 stiker)');return false}const fid=await bPut(blob);const it={id:rid(),fid,k};if(window.nxSnd&&nxSnd.ok(snd))it.snd=snd;sS({stk:[...P,it]});return true}
+async function stkSaveMsg(id){const m=fm(id);if(!m||!IMGR.test(m.stk||''))return;try{const b=await (await fetch(m.stk)).blob();if(await stkAdd(b,b.type=='image/gif'?'gif':'png',m.snd))T('Stiker disimpan ke paketmu')}catch(e){T('Gagal menyimpan stiker')}}
 
 // ---- editor stiker dari foto ----
 const SZ=320;let SK=null;
 function stkMake(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;if(f.size>25e6)return T('Foto terlalu besar');const u=URL.createObjectURL(f),g=new Image();g.onload=()=>{URL.revokeObjectURL(u);skOpen(g)};g.onerror=()=>{URL.revokeObjectURL(u);T('Foto tidak bisa dibuka')};g.src=u};i.click()}
-function skOpen(img){sheetX();SK={img,z:1,ox:0,oy:0,step:1,mode:'e',br:18,tol:45,line:true,txt:'',mask:null,src:null,hist:[],drag:null};
+function skOpen(img){sheetX();window.nxSnd&&nxSnd.reset();SK={img,z:1,ox:0,oy:0,step:1,mode:'e',br:18,tol:45,line:true,txt:'',rot:0,flip:false,flt:0,shp:0,emo:'',mask:null,src:null,hist:[],drag:null};
  const e=ov('sk');e.classList.add('on');e.innerHTML=`<div class="top"><button class="ib" aria-label="Tutup" onclick="skClose()">✕</button><h3>Stiker dari foto</h3></div><div class="skw"><canvas class="skc" id="skc" width="${SZ}" height="${SZ}"></canvas></div><div class="skp" id="skp"></div>`;
  const c=$('#skc');c.onpointerdown=skDown;c.onpointermove=skMove;c.onpointerup=c.onpointercancel=skUp;skPanel();skDraw()}
 function skClose(){const e=$('#sk');if(e){e.classList.remove('on');e.innerHTML=''}SK=null}
-function skBase(){const c=document.createElement('canvas');c.width=c.height=SZ;const x=c.getContext('2d'),im=SK.img,s=Math.max(SZ/im.width,SZ/im.height)*SK.z,w=im.width*s,h=im.height*s,mx=(w-SZ)/2,my=(h-SZ)/2;SK.ox=num(SK.ox,-mx,mx,0);SK.oy=num(SK.oy,-my,my,0);x.fillStyle='#fff';x.fillRect(0,0,SZ,SZ);x.drawImage(im,(SZ-w)/2+SK.ox,(SZ-h)/2+SK.oy,w,h);return c}
-function skPanel(){const p=$('#skp');if(!p||!SK)return;
- if(SK.step==1){p.innerHTML=`<div class="mu">Langkah 1/2 · Geser foto dan atur zoom sampai objeknya pas di kotak.</div><div class="rowx"><label for="skz">Zoom</label><input type="range" id="skz" min="1" max="3" step="0.02" value="${SK.z}" oninput="skZoom(this.value)"></div><button class="btn" onclick="skNext()">Lanjut →</button>`;return}
+function skBase(){const c=document.createElement('canvas');c.width=c.height=SZ;const x=c.getContext('2d'),im=SK.img,s=Math.max(SZ/im.width,SZ/im.height)*SK.z,w=im.width*s,h=im.height*s,odd=SK.rot%180,mx=((odd?h:w)-SZ)/2,my=((odd?w:h)-SZ)/2;SK.ox=num(SK.ox,-mx,mx,0);SK.oy=num(SK.oy,-my,my,0);x.fillStyle='#fff';x.fillRect(0,0,SZ,SZ);x.translate(SZ/2+SK.ox,SZ/2+SK.oy);x.rotate(SK.rot*Math.PI/180);if(SK.flip)x.scale(-1,1);x.drawImage(im,-w/2,-h/2,w,h);return c}
+const FLT=[['Asli','none'],['Cerah','brightness(1.15) saturate(1.35)'],['Hitam putih','grayscale(1) contrast(1.1)'],['Sepia','sepia(.85)'],['Tajam','contrast(1.35) saturate(1.2)'],['Dingin','hue-rotate(18deg) saturate(1.1)']],SHP=['Asli','Bulat','Kotak membulat'],EMO=['','😂','😍','😎','🔥','❤️','😭','👑','✨'];
+function skSet(k,v){if(!SK)return;if(k=='rot')SK.rot=(SK.rot+90)%360;else if(k=='flip')SK.flip=!SK.flip;else SK[k]=v;skPanel();skDraw()}
+function skStyle(src){const c=document.createElement('canvas');c.width=c.height=SZ;const x=c.getContext('2d');if(SK.shp){x.beginPath();if(SK.shp==1)x.arc(SZ/2,SZ/2,SZ/2-4,0,7);else{const r=56,m=SZ-4;x.moveTo(4+r,4);x.arcTo(m,4,m,m,r);x.arcTo(m,m,4,m,r);x.arcTo(4,m,4,4,r);x.arcTo(4,4,m,4,r)}x.clip()}x.filter=FLT[SK.flt][1];x.drawImage(src,0,0);return c}
+function skPanel(){const p=$('#skp');if(!p||!SK)return;setTimeout(()=>window.nxSnd&&nxSnd.mount());
+ if(SK.step==1){p.innerHTML=`<div class="mu">Langkah 1/2 · Geser foto dan atur zoom sampai objeknya pas di kotak.</div><div class="rowx"><label for="skz">Zoom</label><input type="range" id="skz" min="1" max="3" step="0.02" value="${SK.z}" oninput="skZoom(this.value)"></div><div class="rowx"><button class="chip" onclick="skSet('rot')">↻ Putar</button><button class="chip ${SK.flip?'on':''}" onclick="skSet('flip')">⇋ Cermin</button></div><button class="btn" onclick="skNext()">Lanjut →</button>`;return}
  p.innerHTML=`<div class="mu">Langkah 2/2 · Hapus latar, lalu rapikan dengan kuas.</div><div class="rowx"><button class="btn g" style="flex:1" onclick="skAuto()">✨ Hapus latar otomatis</button></div><div class="rowx"><label for="skt">Toleransi</label><input type="range" id="skt" min="10" max="120" value="${SK.tol}" oninput="skTol(this.value)"></div><div class="mu" style="margin-top:-4px">Paling bagus untuk latar polos. Latar ramai? Rapikan pakai kuas.</div>
  <div class="rowx"><button class="chip ${SK.mode=='e'?'on':''}" onclick="skMode('e')">🧽 Hapus</button><button class="chip ${SK.mode=='r'?'on':''}" onclick="skMode('r')">🖌️ Pulihkan</button><button class="chip" aria-label="Urungkan" onclick="skUndo()">↩️ Urungkan</button></div><div class="rowx"><label for="skb">Kuas</label><input type="range" id="skb" min="6" max="46" value="${SK.br}" oninput="skBr(this.value)"></div>
- <div class="rowx"><label><input type="checkbox" ${SK.line?'checked':''} onchange="skLine(this.checked)"> Garis tepi putih</label><input class="fld" style="flex:1;min-width:120px" id="skx" maxlength="20" placeholder="Teks (opsional)" value="${esc(SK.txt).replace(/"/g,'&quot;')}" oninput="skTxt(this.value)"></div><button class="btn" onclick="skSave()">💾 Simpan ke paket</button>`}
+ <div class="rowx"><label><input type="checkbox" ${SK.line?'checked':''} onchange="skLine(this.checked)"> Garis tepi putih</label><input class="fld" style="flex:1;min-width:120px" id="skx" maxlength="20" placeholder="Teks (opsional)" value="${esc(SK.txt).replace(/"/g,'&quot;')}" oninput="skTxt(this.value)"></div><div class="mu">Filter</div><div class="rowx">${FLT.map((a,i)=>`<button class="chip ${SK.flt==i?'on':''}" onclick="skSet('flt',${i})">${a[0]}</button>`).join('')}</div><div class="mu">Bentuk</div><div class="rowx">${SHP.map((a,i)=>`<button class="chip ${SK.shp==i?'on':''}" onclick="skSet('shp',${i})">${a}</button>`).join('')}</div><div class="mu">Tempel emoji</div><div class="rowx">${EMO.map(a=>`<button class="chip ${SK.emo==a?'on':''}" onclick="skSet('emo','${a}')">${a||'Tanpa'}</button>`).join('')}</div><div class="nx76"></div><button class="btn" onclick="skSave()">💾 Simpan ke paket</button>`}
 function skZoom(v){SK.z=+v;skDraw()}
 function skTol(v){if(SK)SK.tol=+v}function skBr(v){if(SK)SK.br=+v}function skLine(c){if(SK){SK.line=!!c;skDraw()}}function skTxt(v){if(SK){SK.txt=String(v).slice(0,20);skDraw()}}
 function svLen(v){if(!SV)return;SV.len=+v;const e=$('#svlv');if(e)e.textContent=SV.len+' dtk'}
@@ -224,9 +227,9 @@ function skMode(m){SK.mode=m;skPanel()}
 function skPush(){SK.hist.push(SK.mask.slice());if(SK.hist.length>10)SK.hist.shift()}
 function skUndo(){if(!SK||!SK.hist.length)return T('Tidak ada yang diurungkan');SK.mask=SK.hist.pop();skDraw()}
 function skComp(){const c=document.createElement('canvas');c.width=c.height=SZ;const x=c.getContext('2d'),id=x.createImageData(SZ,SZ),s=SK.srcData.data,d=id.data,m=SK.mask;for(let i=0;i<SZ*SZ;i++){d[i*4]=s[i*4];d[i*4+1]=s[i*4+1];d[i*4+2]=s[i*4+2];d[i*4+3]=m[i]}x.putImageData(id,0,0);return c}
-function skFinal(){const o=document.createElement('canvas');o.width=o.height=SZ;const x=o.getContext('2d'),comp=skComp();
+function skFinal(){const o=document.createElement('canvas');o.width=o.height=SZ;const x=o.getContext('2d'),comp=skStyle(skComp());
  if(SK.line){const sc=.88,w=SZ*sc,off=(SZ-w)/2,t=document.createElement('canvas');t.width=t.height=SZ;t.getContext('2d').drawImage(comp,off,off,w,w);const s=document.createElement('canvas');s.width=s.height=SZ;const sc2=s.getContext('2d');sc2.drawImage(t,0,0);sc2.globalCompositeOperation='source-in';sc2.fillStyle='#fff';sc2.fillRect(0,0,SZ,SZ);for(let a=0;a<28;a++){const r=a/28*Math.PI*2;x.drawImage(s,Math.cos(r)*6,Math.sin(r)*6)}x.drawImage(t,0,0)}else x.drawImage(comp,0,0);
- const tx=(SK.txt||'').trim();if(tx){let fs=36;x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';do{x.font=`800 ${fs}px system-ui,sans-serif`;fs-=2}while(x.measureText(tx).width>SZ-24&&fs>12);x.lineWidth=7;x.strokeStyle='#111';x.strokeText(tx,SZ/2,SZ-14);x.fillStyle='#fff';x.fillText(tx,SZ/2,SZ-14)}return o}
+ const tx=(SK.txt||'').trim();if(tx){let fs=36;x.textAlign='center';x.textBaseline='alphabetic';x.lineJoin='round';do{x.font=`800 ${fs}px system-ui,sans-serif`;fs-=2}while(x.measureText(tx).width>SZ-24&&fs>12);x.lineWidth=7;x.strokeStyle='#111';x.strokeText(tx,SZ/2,SZ-14);x.fillStyle='#fff';x.fillText(tx,SZ/2,SZ-14)}if(SK.emo){x.font='58px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#000';x.fillText(SK.emo,SZ-42,44)}return o}
 function skDraw(){const c=$('#skc');if(!c||!SK)return;const x=c.getContext('2d');x.clearRect(0,0,SZ,SZ);x.drawImage(SK.step==1?skBase():skFinal(),0,0)}
 function skPt(e){const r=e.currentTarget.getBoundingClientRect();return[(e.clientX-r.left)/r.width*SZ,(e.clientY-r.top)/r.height*SZ]}
 function skDown(e){if(!SK||e.button>0)return;e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}const p=skPt(e);
@@ -245,7 +248,7 @@ function skAuto(){if(!SK||SK.step!=2)return;skPush();const W=SZ,d=SK.srcData.dat
  let gone=0;for(let i=0;i<W*W;i++){if(f[i]<SK.mask[i])SK.mask[i]=f[i];if(bg[i])gone++}
  skDraw();T(gone<W*W*.02?'Latar tidak terdeteksi, naikkan toleransi atau pakai kuas':gone>W*W*.9?'Hampir semua terhapus, turunkan toleransi':'Latar dihapus ✨')}
 function skSave(){if(!SK||SK.step!=2)return;const f=skFinal(),o=document.createElement('canvas');o.width=o.height=256;o.getContext('2d').drawImage(f,0,0,256,256);
- o.toBlob(async b=>{if(!b)return T('Gagal membuat stiker');if(await stkAdd(b,'png')){skClose();T('Stiker disimpan 🎉');stkSheet()}},'image/webp',.9)}
+ o.toBlob(async b=>{if(!b)return T('Gagal membuat stiker');if(await stkAdd(b,'png',window.nxSnd&&nxSnd.data)){skClose();T('Stiker disimpan 🎉');stkSheet()}},'image/webp',.9)}
 
 // ---- stiker gerak dari video (GIF) ----
 function lzw(px,out){const mcs=8,clear=256,eoi=257;let cs=9,next=258,dict=new Map(),buf=0,bits=0,blkb=[];
@@ -268,7 +271,7 @@ function gifEnc(frames,W,H,delay){const out=[],w16=v=>out.push(v&255,v>>8&255);'
  out.push(0x3B);return new Blob([new Uint8Array(out)],{type:'image/gif'})}
 let SV=null;
 function stkVideo(){const i=document.createElement('input');i.type='file';i.accept='video/*';i.onchange=()=>{const f=i.files[0];if(!f)return;if(f.size>80e6)return T('Video terlalu besar (maks. 80 MB)');svOpen(URL.createObjectURL(f))};i.click()}
-function svOpen(url){sheetX();SV={url,dur:0,st:0,len:2,busy:0,blob:null,prev:''};const e=ov('sv');e.classList.add('on');
+function svOpen(url){sheetX();window.nxSnd&&nxSnd.reset();SV={url,dur:0,st:0,len:2,busy:0,blob:null,prev:''};const e=ov('sv');e.classList.add('on');
  e.innerHTML=`<div class="top"><button class="ib" aria-label="Tutup" onclick="svClose()">✕</button><h3>Stiker gerak dari video</h3></div><div class="skw"><div class="svv" id="svv"><video id="svid" src="${url}" muted playsinline loop preload="auto"></video></div></div><div class="skp" id="svp"></div>`;
  const v=$('#svid');v.onloadedmetadata=()=>{SV.dur=v.duration||0;svPanel();v.currentTime=0};v.onerror=()=>{T('Video tidak bisa dibuka di browser ini');svClose()}}
 function svClose(){if(SV&&SV.url)URL.revokeObjectURL(SV.url);if(SV&&SV.prev)URL.revokeObjectURL(SV.prev);const e=$('#sv');if(e){e.classList.remove('on');e.innerHTML=''}SV=null}
@@ -285,20 +288,20 @@ async function svMake(){if(!SV||SV.busy)return;SV.busy=1;const v=$('#svid'),b=$(
    if(skip>1)use=use.filter((_,i)=>i%skip==0);blob=gifEnc(use,sz,sz,Math.round(100/FPS*skip));b.firstElementChild.style.width='90%';await new Promise(r=>setTimeout(r,0));if(blob.size<=450e3)break}
   b.firstElementChild.style.width='100%';if(!blob||blob.size>700e3){T('Hasil terlalu besar, pilih durasi lebih pendek');SV.busy=0;g.disabled=false;g.textContent='🎞️ Buat stiker';return}
   SV.blob=blob;if(SV.prev)URL.revokeObjectURL(SV.prev);SV.prev=URL.createObjectURL(blob);
-  $('#svv').innerHTML=`<img alt="Hasil stiker gerak" src="${SV.prev}">`;$('#svp').innerHTML=`<div class="mu">Hasil: ${Math.round(blob.size/1024)} KB · berputar terus</div><div class="rowx"><button class="btn g" style="flex:1" onclick="svRedo()">↺ Ulangi</button><button class="btn" style="flex:1" onclick="svSave()">💾 Simpan ke paket</button></div>`}
+  $('#svv').innerHTML=`<img alt="Hasil stiker gerak" src="${SV.prev}">`;$('#svp').innerHTML=`<div class="mu">Hasil: ${Math.round(blob.size/1024)} KB · berputar terus</div><div class="nx76"></div><div class="rowx"><button class="btn g" style="flex:1" onclick="svRedo()">↺ Ulangi</button><button class="btn" style="flex:1" onclick="svSave()">💾 Simpan ke paket</button></div>`;window.nxSnd&&nxSnd.mount()}
  catch(e){T('Gagal membuat stiker gerak');SV&&(SV.busy=0);g&&(g.disabled=false,g.textContent='🎞️ Buat stiker')}
  if(SV)SV.busy=0}
 function svRedo(){if(!SV)return;const u=SV.url;$('#svv').innerHTML=`<video id="svid" src="${u}" muted playsinline loop preload="auto"></video>`;SV.blob=null;const v=$('#svid');v.onloadedmetadata=()=>{svPanel();v.currentTime=SV.st}}
-async function svSave(){if(!SV||!SV.blob)return;if(await stkAdd(SV.blob,'gif')){svClose();T('Stiker gerak disimpan 🎉');stkSheet()}}
+async function svSave(){if(!SV||!SV.blob)return;if(await stkAdd(SV.blob,'gif',window.nxSnd&&nxSnd.data)){svClose();T('Stiker gerak disimpan 🎉');stkSheet()}}
 
 // ================= HOOK PEMULIHAN CADANGAN (dipanggil dari fitur3.js) =================
 window.nxClean=(m,o)=>{
  if(m.cap&&typeof m.cap=='object'&&+m.cap.o){const c={o:num(m.cap.o,0,9e15,0),k:num(m.cap.k,0,9e15,0)||num(m.cap.o,0,9e15,0),x:esc(String(m.cap.x||'').replace(/&lt;/g,'<').slice(0,1000))};if(typeof m.cap.i=='string'&&IMGR.test(m.cap.i))c.i=m.cap.i;if(m.cap.n)c.n=1;o.cap=c;o.x='⏳ Kapsul Waktu'}
  const g=gClean(m.gm);if(g){o.gm=g;o.x=g.k=='ttt'?'🎮 Tic-Tac-Toe':g.k=='rps'?'✊ Suit':g.t=='j'?'🫣 Jujur':'🔥 Berani';if(g.k=='tod')g.q=esc(g.q.replace(/&lt;/g,'<'))}
- if(typeof m.stk=='string'&&IMGR.test(m.stk)){o.stk=m.stk;o.x='🏷️ Stiker'}};
+ if(typeof m.stk=='string'&&IMGR.test(m.stk)){o.stk=m.stk;o.x='🏷️ Stiker';if(window.nxSnd&&nxSnd.ok(m.snd))o.snd=m.snd}};
 window.nxCleanX=(x,o)=>{
  if(x.bd&&typeof x.bd=='object'){o.bd={};for(const k in x.bd)if(/^c:/.test(k)){const b=bdClean(x.bd[k]);if(b.s.length||b.n.length)o.bd[k]=b}}};
 
 window.nxGifEnc=gifEnc;
-Object.assign(window,{capSheet,capPick,capFoto,capSend,gameSheet,gmNew,gmTap,gmAgain,boardOpen,boardClose,boardSend,bdTool,bdCol,bdSize,bdUndo,bdClear,ntEdit,ntCol,ntOk,ntDel,stkSheet,stkMg,stkTap,stkSaveMsg,stkMake,stkVideo,skClose,skZoom,skTol,skBr,skLine,skTxt,svLen,skNext,skMode,skUndo,skAuto,skSave,skDraw,svClose,svSt,svPlay,svMake,svRedo,svSave});
+Object.assign(window,{capSheet,capPick,capFoto,capSend,gameSheet,gmNew,gmTap,gmAgain,boardOpen,boardClose,boardSend,bdTool,bdCol,bdSize,bdUndo,bdClear,ntEdit,ntCol,ntOk,ntDel,stkSheet,stkMg,stkTap,stkSaveMsg,stkMake,stkVideo,skClose,skSet,skZoom,skTol,skBr,skLine,skTxt,svLen,skNext,skMode,skUndo,skAuto,skSave,skDraw,svClose,svSt,svPlay,svMake,svRedo,svSave});
 })();
