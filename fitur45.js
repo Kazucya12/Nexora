@@ -344,7 +344,7 @@ if(sp0)window.secPage=async()=>{await sp0();const b=document.querySelector('#sub
  if(b&&SB()&&!b.querySelector('[data-nxe]'))b.insertAdjacentHTML('afterbegin',`<div data-nxe class="sec">Enkripsi</div>`+rw('🔒','Enkripsi ujung-ke-ujung',label(),'nxePage()'))};
 const cm0=window.cmenu;
 if(cm0)window.cmenu=()=>{cm0();const b=document.querySelector('#sheet .sbox');
- if(b&&peerId())b.insertAdjacentHTML('beforeend',sr('🔒','Enkripsi ujung-ke-ujung',st.state=='ready'?'Lihat kode keamanan':label(),'nxeInfo()'))};
+ if(b&&peerId())b.insertAdjacentHTML('beforeend',sr('🔒','Enkripsi ujung-ke-ujung',st.state=='ready'?((pins()[peerId()]||{}).chg?'⚠️ Kode keamanan berubah':'Lihat kode keamanan'):label(),'nxeInfo()'))};
 
 // spanduk di atas pesan
 const dr0=window.draw;
@@ -352,15 +352,16 @@ if(dr0)window.draw=()=>{dr0();
  const id=peerId(),ms=document.getElementById('ms');if(!id||!ms)return;
  const c=st.peers[id],p=pins()[id]||{};
  let t='';
- if(st.state=='ready'&&c&&c.pub)t=p.chg?'⚠️ Kode keamanan lawan bicara berubah. Ketuk untuk memeriksa.':'🔒 Pesan di chat ini dienkripsi ujung-ke-ujung. Ketuk untuk verifikasi.';
+ const aman=st.state=='ready'&&c&&c.pub;
+ if(aman)t='';
  else if(st.state=='ready'&&c&&!c.pub)t='🔓 Lawan bicara belum mengaktifkan enkripsi, pesan belum terenkripsi.';
  else if(st.state=='restore'||st.state=='conflict')t='🔓 Kunci enkripsi perlu dipulihkan di perangkat ini. Ketuk untuk memperbaiki.';
- if(t)ms.querySelectorAll('.sysm').forEach(e=>{if(e.textContent.startsWith('Pesan dikirim lewat server'))e.remove()});
+ if(t||aman)ms.querySelectorAll('.sysm').forEach(e=>{if(e.textContent.startsWith('Pesan dikirim lewat server'))e.remove()});
  if(t)ms.insertAdjacentHTML('afterbegin',`<button class="nxeb" onclick="${st.state=='restore'||st.state=='conflict'?'nxePage()':'nxeInfo()'}">${t}</button>`)};
 const op0=window.openChat;
 if(op0)window.openChat=n=>{op0(n);const id=(NXO().ids&&NXO().ids()||{})[n];if(id)getPeer(id).then(()=>{if(curN()==n&&window.draw)draw()}).catch(()=>{})};
 const css=document.createElement('style');
-css.textContent='.nxeb{display:block;margin:6px auto 10px;max-width:92%;border:0;border-radius:12px;padding:7px 12px;font:inherit;font-size:12px;line-height:1.4;text-align:center;background:rgba(255,214,102,.14);color:inherit;opacity:.85;cursor:pointer}';
+css.textContent='#ms:has(.nxeb) .e73{display:none}.nxeb{display:block;margin:6px auto 10px;max-width:92%;border:0;border-radius:12px;padding:7px 12px;font:inherit;font-size:12px;line-height:1.4;text-align:center;background:rgba(255,214,102,.14);color:inherit;opacity:.85;cursor:pointer}';
 document.head.appendChild(css);
 
 // bantuan untuk enkripsi grup (fitur58.js): membungkus/membuka kunci pengirim grup dengan kunci pasangan ECDH
