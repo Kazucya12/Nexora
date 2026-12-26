@@ -18,9 +18,7 @@ function feed(k,t,can,seed){FD={k,t,can,seed};const L=fl(k),all=[...(seed||[]).m
 function fPost(){const v=$('#fdi').value.trim();if(!v)return;const k=FD.k,p=D().p;sv({p:{...p,[k]:[...fl(k),{id:rid(),x:v,t:now()}].slice(-200)}});feed(FD.k,FD.t,FD.can,FD.seed)}
 function fRx(id,e){const k=FD.k+id,r=D().r,o=r[k]||{},v=o[e]||0,n=(v&1)?v-3:v+1;sv({r:{...r,[k]:{...o,[e]:Math.max(0,n)}}});feed(FD.k,FD.t,FD.can,FD.seed)}
 // ---------- komunitas & saluran ----------
-function comp(){if(window.NXCOMP&&NXCOMP())return;if(!window.NXKOM)return;const d=D(),SK={nexora:'Teknologi',kreator:'Hobi',official:'Teknologi',tips:'Belajar'},kat=id=>SK[id]||(S().kat||{})[id]||'Lainnya',baru=keys=>keys.reduce((a,k)=>a+(d.p[k]||[]).length,0);
- NXKOM([...allC().map(c=>{const ch=c.cat.flatMap(x=>x[1]),n=baru(ch.map(h=>'c'+c.id+h));return{id:c.id,n:c.n,d:ch.map(h=>'#'+h).join(' '),kat:kat(c.id),join:!!d.f['c'+c.id],info:ch.length+' channel'+(n?' · '+n+' kiriman':''),open:`cmOpen('${c.id}')`}}),
-  ...allS().map(x=>({id:x.id,n:x.n,v:x.v,sal:1,d:x.d||'',kat:kat(x.id),join:!!d.f['s'+x.id],info:((x.p||[]).length+baru(['s'+x.id]))+' kiriman',open:`sOpen('${x.id}')`}))],'cmNew()')}
+function comp(){} // Komunitas dihapus
 function cmOpen(id){const c=allC().find(x=>x.id==id);if(!c)return;const j=D().f['c'+id];hal2(c.n,`<div style="padding:12px 16px"><button class="btn${j?' g':''}" onclick="cmJoin('${id}')">${j?'Keluar komunitas':'Gabung'}</button></div>`+c.cat.map(x=>`<div class="sec">${esc(x[0])}</div>`+x[1].map(h=>`<button class="row" onclick="cmCh('${id}','${h}')"><span class="ico">#</span><span class="m"><b>${esc(h)}</b></span>›</button>`).join('')).join(''))}
 function cmJoin(id){const f=D().f,k='c'+id;sv({f:{...f,[k]:f[k]?0:1}});cmOpen(id);comp()}
 function cmCh(id,h){if(!D().f['c'+id])return T('Gabung dulu ke komunitas');feed('c'+id+h,'# '+h,1,h=='pengumuman'?['Aturan: saling menghormati 🙏']:[])}
