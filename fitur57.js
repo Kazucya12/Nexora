@@ -23,7 +23,8 @@ pasang();
 // Beranda: gabungkan "Untuk kamu" + "Fitur unggulan" (15 kartu, ada yang dobel) jadi 3 kelompok.
 const G=[['Sosial',['Komunitas','Status','Panggilan','Mini Game']],
  ['Konten',['Feed','Reels','Buat Reel','Reels Saya']],
- ['Alat',['ChatHub AI','Smart Search','Vault','Theme Studio','Living Messages','Together']]];
+ ['Alat',['ChatHub AI','Smart Search']],
+ ['Lainnya',['Theme Studio','Together','Living Messages','Vault']]];
 const old=window.exp48;
 if(typeof old=='function')window.exp48=()=>{
  const html=old();
@@ -35,9 +36,9 @@ if(typeof old=='function')window.exp48=()=>{
   const frag=document.createDocumentFragment();let n=0;
   G.forEach(([judul,L])=>{
    const it=L.map(x=>T[x]).filter(Boolean);if(!it.length)return;n+=it.length;
-   const h=document.createElement('h4');h.textContent=judul;
+   const lipat=judul=='Lainnya',h=document.createElement(lipat?'summary':'h4');h.textContent=lipat?'Lainnya ▾':judul;
    const g=document.createElement('div');g.className='g48 k57';it.forEach(b=>g.appendChild(b));
-   frag.append(h,g)});
+   if(lipat){h.style.cssText='padding:14px 4px;font-weight:700;cursor:pointer';const w=document.createElement('details');w.append(h,g);frag.append(w)}else frag.append(h,g)});
   if(!n)return html;
   body.querySelectorAll('h4').forEach(h=>{if(/^(Untuk kamu|Fitur unggulan)$/.test(h.textContent.trim()))h.remove()});
   first.before(frag);
