@@ -3,7 +3,24 @@
 const q=s=>document.querySelector(s),R=Math.random;
 let cv,g,vid,stream,still,rec,raf,face='user',mode='story',timer=0,busy=0,job=0,an,actx,freq,AC='#1a9ad6',tick=0,out,url,items=[],drag;
 const S={f:0,fi:70,ar:'',an:'',sp:60,mu:'',mc:'',mi:80};
-const F=[['Original',''],['Aesthetic','saturate(.85) brightness(1.06) hue-rotate(12deg)'],['Vintage','sepia(.55) contrast(.9)'],['Moody','brightness(.78) contrast(1.2) saturate(.7)'],['Mono','grayscale(1) contrast(1.1)']];
+const F=[['Original',''],['Aesthetic','saturate(.85) brightness(1.06) hue-rotate(12deg)'],['Vintage','sepia(.55) contrast(.9)'],['Moody','brightness(.78) contrast(1.2) saturate(.7)'],['Mono','grayscale(1) contrast(1.1)'],['4K','contrast(1.18) saturate(1.3) brightness(1.04)'],['Hangat','sepia(.3) saturate(1.3)'],['Dingin','hue-rotate(18deg) saturate(.9) brightness(1.05)']];
+// kartu filter di layar depan: [nama, filter, AR, animasi, ikon]
+const C=[['Asli',0,'','',''],['4K',5,'','',''],['Estetik',1,'','',''],['Vintage',2,'','',''],['Moody',3,'','',''],['Mono',4,'','',''],['Hangat',6,'','',''],['Dingin',7,'','',''],['Kucing',1,'cat','','🐱'],['Kelinci',1,'bunny','','🐰'],['Mahkota',4,'crown','','👑'],['Cinta',1,'heart','💗','💗'],['Sakura',0,'','🌸','🌸'],['Kupu-kupu',1,'','🦋','🦋'],['Salju',7,'','❄️','❄️']];
+let pick=0,song=null,sac,src,hasil=[],minta=0;
+const api=async p=>{const r=await fetch((window.NX_API_BASE||'')+'/api/jiosaavn?'+p);if(!r.ok)throw 0;return r.json()};
+const bersih=s=>String(s||'').replace(/[<>&"]/g,'');
+const diam=()=>{try{src&&src.stop()}catch(e){}src=null};
+async function cari(){const k=q('#k79').value.trim(),box=q('#h79');if(!k)return;box.textContent='Mencari…';
+ try{hasil=await api('action=search&q='+encodeURIComponent(k));box.innerHTML=hasil.length?hasil.slice(0,15).map((s,i)=>`<button data-j="${i}" style="display:block;width:100%;text-align:left;padding:10px 4px"><b>${bersih(s.title)}</b><br>${bersih(s.artist)}</button>`).join(''):'Lagu tidak ditemukan'}
+ catch(e){box.textContent='Gagal mencari lagu. Cek koneksi.'}}
+async function ambil(s){const my=++minta;diam();T('Mengambil lagu…');
+ try{sac=sac||new AudioContext();sac.resume();const d=await api('action=song&id='+encodeURIComponent(s.id));const r=await fetch(d.url);if(!r.ok)throw 0;const buf=await sac.decodeAudioData(await r.arrayBuffer());
+  if(my!=minta||!q('#s79'))return;song={buf,start:0,name:s.title+' · '+s.artist};panel('lg')}catch(e){T('Lagu ini tidak bisa diambil')}}
+function putar(out){diam();src=sac.createBufferSource();src.buffer=song.buf;src.loop=true;src.connect(sac.destination);out&&src.connect(out);sac.resume();src.start(0,song.start)}
+function thumbs(){const s=still||vid,w=s&&(s.videoWidth||s.naturalWidth),h=s&&(s.videoHeight||s.naturalHeight);
+ document.querySelectorAll('#s79 .cd canvas').forEach((c,i)=>{const x=c.getContext('2d'),a=C[i];x.filter='none';x.fillStyle='#333';x.fillRect(0,0,96,120);
+  if(w){const k=Math.max(96/w,120/h);x.filter=F[a[1]][1]||'none';x.drawImage(s,(96-w*k)/2,(120-h*k)/2,w*k,h*k);x.filter='none'}
+  x.font='30px sans-serif';x.textAlign='center';x.fillText(a[4],48,40)})}
 const AR={'':'Tanpa',cat:'Kucing',bunny:'Kelinci',crown:'Mahkota',heart:'Hati'};
 const AN={'':'Tanpa','❄️':'Salju','💧':'Hujan','⭐':'Bintang','🌸':'Sakura','⚡':'Petir','🦋':'Kupu-kupu','✨':'Partikel','💗':'Love'};
 const MU={'':'Tanpa',vis:'Visualizer',beat:'Beat Glow',note:'Music Note',wave:'Neon Wave'};
@@ -13,8 +30,10 @@ const P=Array.from({length:24},()=>[R(),R(),.5+R()]);
 const css=document.createElement('style');
 css.textContent=`#s79{position:fixed;inset:0;z-index:10000;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);user-select:none}
 #s79 button{border:0;background:none;color:inherit;font:inherit;font-size:12px;cursor:pointer}#s79 .st{flex:1;min-height:0;position:relative}#s79 canvas{width:100%;height:100%;object-fit:cover;touch-action:none}
+#s79 .cards{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 12px}#s79 .cd{flex:none;width:68px;padding:3px;border-radius:14px;background:var(--card,#181826);border:2px solid transparent;font-size:11px}
+#s79 .cd canvas{display:block;width:100%;height:80px;border-radius:10px;margin-bottom:3px;touch-action:auto}#s79 .cd.on{border-color:var(--ac);box-shadow:0 0 10px var(--ac);transform:translateY(-2px)}
 #s79 .top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between}#s79 .top button,#s79 .rail button{width:42px;height:42px;border-radius:50%;background:#0006;font-size:19px}
-#s79 .rail{position:absolute;right:10px;top:22%;display:grid;gap:8px}
+#s79 .rail{position:absolute;right:10px;top:64px;display:grid;gap:8px}
 #s79 .pn,#s79 .dk{background:var(--bg,#08080f);color:var(--tx,#fff);border-radius:20px 20px 0 0;padding:12px}#s79 .pn{max-height:44%;overflow:auto}
 #s79 .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 #s79 .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}#s79 .gr button{background:var(--card,#181826);border:2px solid transparent;border-radius:14px;padding:12px 2px}#s79 .gr .on{border-color:var(--ac);box-shadow:0 0 12px var(--ac)}
@@ -49,24 +68,25 @@ function paint(){
   if(S.mu=='beat'){g.save();g.lineWidth=14+lv*90*m;g.strokeStyle=c;g.shadowColor=c;g.shadowBlur=50;g.strokeRect(0,0,W,H);g.restore()}
   if(S.mu=='note')P.slice(0,10).forEach((p,i)=>{g.fillStyle=c;emo(i%2?'♪':'♫',(i%2?.08:.92)*W,(1-(p[1]+t*.15*p[2])%1)*H,40+lv*80*m)});
   if(S.mu=='wave')for(const x of[24,W-24])neon(()=>{for(let y=0;y<=H;y+=20)g.lineTo(x+Math.sin(y/60+t*4)*(10+lv*60*m),y)},c)}
+ if(song){g.fillStyle='#fff';emo('🎶 '+song.name.slice(0,34),W/2,H-28,28)}
  items.forEach(it=>{if(it.ar)return S.ar&&ar(it);
   if(it.img){const k=it.s*2/it.img.width;g.drawImage(it.img,it.x-it.s,it.y-it.img.height*k/2,it.s*2,it.img.height*k)}
   else if(it.font){g.save();g.font=it.font.replace('#',it.s);g.textAlign='center';g.textBaseline='middle';g.fillStyle=it.glow?'#fff':it.c;if(it.glow){g.shadowColor=it.c;g.shadowBlur=30}g.fillText(it.t,it.x,it.y);if(it.glow)g.fillText(it.t,it.x,it.y);g.restore()}
   else emo(it.t,it.x,it.y,it.s)})}
-const loop=()=>{if(!q('#s79'))return;paint();raf=requestAnimationFrame(loop)};
+const loop=()=>{if(!q('#s79'))return;paint();if(!(tick%20))thumbs();raf=requestAnimationFrame(loop)};
 const stop=()=>{stream&&stream.getTracks().forEach(t=>t.stop());stream=null;actx&&actx.close();actx=an=null};
 async function cam(){stop();const my=++job;
  try{let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280}},audio:true})}catch(e){s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face}})}
   if(my!=job)return s.getTracks().forEach(t=>t.stop());stream=s;vid=document.createElement('video');vid.muted=vid.playsInline=true;vid.srcObject=s;await vid.play();
   if(s.getAudioTracks().length){actx=new AudioContext();an=actx.createAnalyser();an.fftSize=128;freq=new Uint8Array(64);actx.createMediaStreamSource(s).connect(an)}
  }catch(e){T('Kamera tidak bisa dibuka. Izinkan kamera atau pilih foto dari galeri.')}}
-function close(){job++;cancelAnimationFrame(raf);if(rec){rec.onstop=null;rec.stop();rec=null}stop();still=vid=out=null;url&&URL.revokeObjectURL(url);url=null;busy=0;q('#s79')?.remove()}
+function close(){job++;cancelAnimationFrame(raf);if(rec){rec.onstop=null;rec.stop();rec=null}stop();diam();minta++;still=vid=out=null;url&&URL.revokeObjectURL(url);url=null;busy=0;q('#s79')?.remove()}
 
-const dock=()=>{const d=q('#s79 .bt');d.className='bt dk';d.innerHTML=`<div class="row" style="padding:0 16px"><button data-a="gal" style="font-size:28px">🖼️</button><button class="sh ${rec?'rec':''}" data-a="shot" aria-label="Ambil"></button><button data-a="flip" style="font-size:26px">🔄</button></div><div class="md">${[['post','POSTINGAN'],['story','STORY'],['reel','REEL']].map(m=>`<button data-m="${m[0]}" class="${mode==m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`};
+const dock=()=>{const d=q('#s79 .bt');d.className='bt dk';d.innerHTML=`<div class="cards">${C.map((c,i)=>`<button data-c="${i}" class="cd ${pick==i?'on':''}"><canvas width="96" height="120"></canvas>${c[0]}</button>`).join('')}</div><div class="row" style="padding:0 16px"><button data-a="gal" style="font-size:28px">🖼️</button><button class="sh ${rec?'rec':''}" data-a="shot" aria-label="Ambil"></button><button data-a="flip" style="font-size:26px">🔄</button></div><div class="md">${[['post','POSTINGAN'],['story','STORY'],['reel','REEL']].map(m=>`<button data-m="${m[0]}" class="${mode==m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`};
 const grid=(k,list)=>`<div class="gr">${list.map(([v,n])=>`<button data-k="${k}" data-v="${v}" class="${S[k]==v?'on':''}">${n}</button>`).join('')}</div>`;
 const range=(k,n)=>`<label>${n}<input type="range" data-r="${k}" value="${S[k]}">${''}</label>`;
 function panel(p){const d=q('#s79 .bt');d.className='bt pn';
- const B={fx:['Filter & AR',()=>grid('f',F.map((f,i)=>[i,f[0]]))+range('fi','Intensitas')+grid('ar',Object.entries(AR))],
+ const B={lg:['Lagu (JioSaavn)',()=>`<div style="display:flex;gap:8px;margin:10px 0"><input class="tx" id="k79" placeholder="Cari judul atau penyanyi"><button data-a="cari" class="on">Cari</button></div>${song?`<b>🎶 ${bersih(song.name)}</b><label>Mulai dari (detik)<input type="range" id="m79" min="0" max="${Math.max(0,Math.floor(song.buf.duration-30))}" value="${song.start}"></label><button data-a="coba">▶ Dengar</button> <button data-a="buang">Hapus lagu</button>`:''}<div id="h79"></div>`],fx:['Filter & AR',()=>grid('f',F.map((f,i)=>[i,f[0]]))+range('fi','Intensitas')+grid('ar',Object.entries(AR))],
   an:['Efek Animasi',()=>grid('an',Object.entries(AN).map(([k,n])=>[k,k+'<br>'+n]))+range('sp','Kecepatan')],
   mu:['Efek Musik',()=>grid('mu',Object.entries(MU))+`<label>Warna <input type="color" data-r="mc" value="${S.mc||(AC.length==7?AC:'#8b5cf6')}"></label>`+range('mi','Intensitas')],
   st:['Stiker',()=>`<div class="gr">${ST.map(e=>`<button data-s="${e}" style="font-size:28px">${e}</button>`).join('')}</div><button class="big" data-a="add">Tambah stiker dari galeri</button>`],
@@ -78,18 +98,18 @@ function result(blob){out=blob;url=URL.createObjectURL(blob);stop();job++;cancel
  o.innerHTML=`<div class="st">${v?`<video src="${url}" autoplay loop playsinline controls style="width:100%;height:100%"></video>`:`<img src="${url}" style="width:100%;height:100%;object-fit:contain">`}</div><div class="dk"><div class="row" style="justify-content:space-around"><button data-a="save">⬇️<br>Simpan ke galeri</button><button data-a="story">⭕<br>Bagikan cerita</button>${v?'<button data-a="reel">🎬<br>Bagikan Reels</button>':'<button data-a="post">🖼️<br>Posting</button>'}</div><button class="big" data-a="${mode=='reel'&&v?'reel':mode=='post'&&!v?'post':'story'}">Selesai</button><button class="big" style="background:none" data-a="again">Ulangi</button></div>`}
 const shoot=()=>{paint();cv.toBlob(b=>b&&result(b),'image/jpeg',.92)};
 function record(){if(rec)return rec.stop();if(!window.MediaRecorder)return T('Perangkat ini tidak bisa merekam video');
- const s=cv.captureStream(30);stream?.getAudioTracks().forEach(t=>s.addTrack(t.clone()));
+ const s=cv.captureStream(30);if(song){const dst=sac.createMediaStreamDestination();putar(dst);s.addTrack(dst.stream.getAudioTracks()[0])}else stream?.getAudioTracks().forEach(t=>s.addTrack(t.clone()));
  const type=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),bits=[],r=rec=new MediaRecorder(s,{mimeType:type,videoBitsPerSecond:2500000});
- r.ondataavailable=e=>bits.push(e.data);r.onstop=()=>{rec=null;s.getTracks().forEach(t=>t.stop());result(new Blob(bits,{type:type.split(';')[0]}))};r.start(500);setTimeout(()=>r.state=='recording'&&r.stop(),30000);q('#s79 .sh')?.classList.add('rec')}
+ r.ondataavailable=e=>bits.push(e.data);r.onstop=()=>{diam();rec=null;s.getTracks().forEach(t=>t.stop());result(new Blob(bits,{type:type.split(';')[0]}))};r.start(500);setTimeout(()=>r.state=='recording'&&r.stop(),30000);q('#s79 .sh')?.classList.add('rec')}
 async function share(a){const b=out,v=b.type.startsWith('video'),name='nexora-'+Date.now()+(v?(b.type.includes('mp4')?'.mp4':'.webm'):'.jpg'),file=new File([b],name,{type:b.type});
  if(a=='save'){const l=document.createElement('a');l.href=url;l.download=name;document.body.appendChild(l);l.click();l.remove();return T('Unduhan dimulai')}
  if(a=='story'){let o;if(v)o={type:'video',fid:await bPut(b)};else o={type:'foto',d:await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};close();SN={bg:BGS[0],priv:'all',pl:[],mus:-1,...o};return scomp()}
  const n=a=='reel'?window.rlNew:window.fdNew,p=a=='reel'?window.rlPick:window.fdPick;if(!n||!p)return T('Fitur unggah belum tersedia');close();await n();p({files:[file]})}
 async function act(a){
- if(a=='x')return close();if(a=='ok')return dock();if(busy)return;
+ if(a=='x')return close();if(a=='cari')return cari();if(a=='coba')return putar();if(a=='buang'){song=null;diam();return panel('lg')}if(a=='ok'){diam();return dock()}if(busy)return;
  if(['save','story','reel','post'].includes(a))return share(a);
  if(a=='again'){close();return open()}
- if(a=='shot'){if(rec||mode=='reel'&&!still&&!timer)return record();busy=1;for(let i=timer;i>0;i--){T(String(i));await new Promise(r=>setTimeout(r,1000))}busy=0;if(q('#s79'))mode=='reel'&&!still?record():shoot();return}
+ if(a=='shot'){if(rec||mode=='reel'&&(!still||song)&&!timer)return record();busy=1;for(let i=timer;i>0;i--){T(String(i));await new Promise(r=>setTimeout(r,1000))}busy=0;if(q('#s79'))mode=='reel'&&(!still||song)?record():shoot();return}
  if(rec)return;
  if(a=='flip'){still=null;face=face=='user'?'environment':'user';return cam()}
  if(a=='flash'){const t=stream?.getVideoTracks()[0];if(!t?.getCapabilities?.().torch)return T('Flash tidak didukung kamera ini');return t.applyConstraints({advanced:[{torch:!t.getSettings().torch}]})}
@@ -100,15 +120,17 @@ async function act(a){
  panel(a)}
 function open(){
  if(window.lock&&lock())return;close();q('#nxp')?.classList.remove('on');q('#sheet')?.classList.remove('on');
- items=[{ar:1,x:360,y:330,s:200}];const o=document.createElement('div');o.id='s79';o.setAttribute('data-noswipe','');
+ song=null;pick=0;S.f=0;S.ar=S.an='';items=[{ar:1,x:360,y:330,s:200}];const o=document.createElement('div');o.id='s79';o.setAttribute('data-noswipe','');
  const b=(a,i,n)=>`<button data-a="${a}" aria-label="${n}" title="${n}">${i}</button>`;
- o.innerHTML=`<div class="st"><canvas width="720" height="1280"></canvas><div class="top">${b('x','✕','Tutup')}${b('flash','⚡','Flash')}${b('time','⏱️','Timer')}</div><div class="rail">${b('tx','Aa','Teks')}${b('st','😊','Stiker')}${b('fx','🎨','Filter dan AR')}${b('an','✨','Efek animasi')}${b('mu','🎵','Efek musik')}</div></div><div class="bt"></div>`;
+ o.innerHTML=`<div class="st"><canvas width="720" height="1280"></canvas><div class="top">${b('x','✕','Tutup')}${b('flash','⚡','Flash')}${b('time','⏱️','Timer')}</div><div class="rail">${b('lg','🎶','Lagu')}${b('tx','Aa','Teks')}${b('st','😊','Stiker')}${b('fx','🎨','Filter dan AR')}${b('an','✨','Efek animasi')}${b('mu','🎵','Efek musik')}</div></div><div class="bt"></div>`;
  document.body.appendChild(o);cv=o.querySelector('canvas');g=cv.getContext('2d');dock();
  o.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.a)return act(d.a);if(d.m){if(!rec){mode=d.m;dock()}return}
+  if(d.j){ambil(hasil[+d.j]);return}
+  if(d.c){pick=+d.c;const a=C[pick];S.f=a[1];S.fi=100;S.ar=a[2];S.an=a[3];o.querySelectorAll('.cd').forEach(b=>b.classList.toggle('on',b==t));return}
   if(d.s){put({t:d.s});return}
   if(d.k){S[d.k]=d.k=='f'?+d.v:d.v;panel(q('#s79 .bt').dataset.p)}};
- o.oninput=e=>{const k=e.target.dataset.r;if(k)S[k]=k=='mc'?e.target.value:+e.target.value};
+ o.oninput=e=>{if(e.target.id=='m79'){song.start=+e.target.value;return}const k=e.target.dataset.r;if(k)S[k]=k=='mc'?e.target.value:+e.target.value};
  const pt=e=>{const r=cv.getBoundingClientRect(),k=Math.max(r.width/720,r.height/1280);return[(e.clientX-r.left-(r.width-720*k)/2)/k,(e.clientY-r.top-(r.height-1280*k)/2)/k]};
  cv.onpointerdown=e=>{const[x,y]=pt(e);drag=[...items].reverse().find(i=>Math.hypot(i.x-x,i.y-y)<i.s*1.2&&(!i.ar||S.ar));drag&&cv.setPointerCapture(e.pointerId)};
  cv.onpointermove=e=>{if(drag)[drag.x,drag.y]=pt(e)};cv.onpointerup=cv.onpointercancel=()=>drag=null;
