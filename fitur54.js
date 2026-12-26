@@ -178,7 +178,7 @@ window.rlPick=el=>{
  if(!/^video\//.test(f.type))return T('Pilih file video');
  if(f.size>MAXMB*1048576)return T('Video terlalu besar (maks. '+MAXMB+' MB)');
  const v=$r('#rlpv'),u=URL.createObjectURL(f);
- v.onloadedmetadata=()=>{if(v.duration>MAXSEC+.5){v.hidden=true;URL.revokeObjectURL(u);return T('Video terlalu panjang (maks. '+MAXSEC+' detik)')}pick=f;v.hidden=false};
+ v.onloadedmetadata=()=>{if(v.duration!==Infinity&&v.duration>MAXSEC+.5){v.hidden=true;URL.revokeObjectURL(u);return T('Video terlalu panjang (maks. '+MAXSEC+' detik)')}pick=f;v.hidden=false};
  v.onerror=()=>{v.hidden=true;T('Video tidak bisa dibaca di perangkat ini')};
  v.src=u};
 window.rlPost=async()=>{
