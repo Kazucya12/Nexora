@@ -226,3 +226,6 @@ async function sinkron(){const O=window.NXO,sb=O&&O.sb&&O.sb(),me=sb&&O.mine&&O.
  }catch(e){}finally{jalan=0}}
 setTimeout(sinkron,4000);setInterval(sinkron,45000);
 })();
+
+// Sembunyikan fitur yang hanya tersimpan di HP ini (Papan Bersama); datanya tidak dihapus
+document.head.appendChild(document.createElement('style')).textContent='.bdbar,#mb,#sheet [onclick*="boardOpen"]{display:none!important}';
