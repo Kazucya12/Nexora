@@ -5,7 +5,19 @@ let cv,g,vid,stream,still,rec,raf,face='user',mode='story',timer=0,busy=0,job=0,
 const S={f:0,fi:70,ar:'',an:'',sp:60,mu:'',mc:'',mi:80};
 const F=[['Original',''],['Aesthetic','saturate(.85) brightness(1.06) hue-rotate(12deg)'],['Vintage','sepia(.55) contrast(.9)'],['Moody','brightness(.78) contrast(1.2) saturate(.7)'],['Mono','grayscale(1) contrast(1.1)'],['4K','contrast(1.18) saturate(1.3) brightness(1.04)'],['Hangat','sepia(.3) saturate(1.3)'],['Dingin','hue-rotate(18deg) saturate(.9) brightness(1.05)']];
 // kartu filter di layar depan: [nama, filter, AR, animasi, ikon]
-const C=[['Asli',0,'','',''],['4K',5,'','',''],['Estetik',1,'','',''],['Vintage',2,'','',''],['Moody',3,'','',''],['Mono',4,'','',''],['Hangat',6,'','',''],['Dingin',7,'','',''],['Kucing',1,'cat','','🐱'],['Kelinci',1,'bunny','','🐰'],['Mahkota',4,'crown','','👑'],['Cinta',1,'heart','💗','💗'],['Sakura',0,'','🌸','🌸'],['Kupu-kupu',1,'','🦋','🦋'],['Salju',7,'','❄️','❄️']];
+const C=[['Asli',0,'','',''],['4K',5,'','',''],['Estetik',1,'','',''],['Vintage',2,'','',''],['Moody',3,'','',''],['Mono',4,'','',''],['Hangat',6,'','',''],['Dingin',7,'','',''],['Kacamata',0,'glass','','🕶️'],['Kucing',1,'cat','','🐱'],['Kelinci',1,'bunny','','🐰'],['Mahkota',4,'crown','','👑'],['Cinta',1,'heart','💗','💗'],['Sakura',0,'','🌸','🌸'],['Kupu-kupu',1,'','🦋','🦋'],['Salju',7,'','❄️','❄️']];
+let fd,muat=0,mata=null;
+async function wajah(){if(muat)return;muat=1;const b='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+ try{const M=await import(b+'/vision_bundle.mjs');fd=await M.FaceDetector.createFromOptions(await M.FilesetResolver.forVisionTasks(b+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},runningMode:'VIDEO'});T('AR mengikuti wajah aktif')}
+ catch(e){muat=0;T('Pelacak wajah gagal dimuat. Geser AR pakai jari.')}}
+function lacak(){if(!S.ar)return;if(!fd)return wajah();if(still||!vid||!vid.videoWidth||tick%2)return;
+ const d=fd.detectForVideo(vid,performance.now()).detections[0];if(!d)return;
+ const W=cv.width,H=cv.height,sw=vid.videoWidth,sh=vid.videoHeight,k=Math.max(W/sw,H/sh);
+ const titik=p=>{const x=(W-sw*k)/2+p.x*sw*k;return[face=='user'?W-x:x,(H-sh*k)/2+p.y*sh*k]};
+ let[a,b]=[titik(d.keypoints[0]),titik(d.keypoints[1])];if(a[0]>b[0])[a,b]=[b,a];
+ const rot=Math.atan2(b[1]-a[1],b[0]-a[0]),lebar=d.boundingBox.width*k,naik=S.ar=='glass'?0:lebar*(S.ar=='crown'?.8:.65);
+ const x=(a[0]+b[0])/2+Math.sin(rot)*naik,y=(a[1]+b[1])/2-Math.cos(rot)*naik,it=items.find(i=>i.ar);if(!it)return;
+ const h=mata?.5:1;it.x+=(x-it.x)*h;it.y+=(y-it.y)*h;it.s+=(lebar*.55-it.s)*h;it.rot=rot;mata=1}
 let pick=0,song=null,sac,src,hasil=[],minta=0;
 const api=async p=>{const r=await fetch((window.NX_API_BASE||'')+'/api/jiosaavn?'+p);if(!r.ok)throw 0;return r.json()};
 const bersih=s=>String(s||'').replace(/[<>&"]/g,'');
@@ -21,7 +33,7 @@ function thumbs(){const s=still||vid,w=s&&(s.videoWidth||s.naturalWidth),h=s&&(s
  document.querySelectorAll('#s79 .cd canvas').forEach((c,i)=>{const x=c.getContext('2d'),a=C[i];x.filter='none';x.fillStyle='#333';x.fillRect(0,0,96,120);
   if(w){const k=Math.max(96/w,120/h);x.filter=F[a[1]][1]||'none';x.drawImage(s,(96-w*k)/2,(120-h*k)/2,w*k,h*k);x.filter='none'}
   x.font='30px sans-serif';x.textAlign='center';x.fillText(a[4],48,40)})}
-const AR={'':'Tanpa',cat:'Kucing',bunny:'Kelinci',crown:'Mahkota',heart:'Hati'};
+const AR={'':'Tanpa',cat:'Kucing',bunny:'Kelinci',crown:'Mahkota',heart:'Hati',glass:'Kacamata'};
 const AN={'':'Tanpa','❄️':'Salju','💧':'Hujan','⭐':'Bintang','🌸':'Sakura','⚡':'Petir','🦋':'Kupu-kupu','✨':'Partikel','💗':'Love'};
 const MU={'':'Tanpa',vis:'Visualizer',beat:'Beat Glow',note:'Music Note',wave:'Neon Wave'};
 const ST='🐱 🐰 🐶 💜 👑 ⭐ 😭 😍 🔥 🎮 🌙 🎀'.split(' ');
@@ -47,7 +59,8 @@ document.head.appendChild(css);
 const emo=(t,x,y,s)=>{g.font=s+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)};
 const neon=(path,c=AC)=>{g.save();g.strokeStyle=c;g.shadowColor=c;g.shadowBlur=24;g.lineWidth=9;g.lineJoin=g.lineCap='round';g.beginPath();path();g.stroke();g.restore()};
 const heart=(x,y,s)=>{g.moveTo(x,y+s);g.bezierCurveTo(x-s*2,y-s*.3,x-s*.7,y-s*1.5,x,y-s*.4);g.bezierCurveTo(x+s*.7,y-s*1.5,x+s*2,y-s*.3,x,y+s)};
-function ar(it){const{x,y}=it,k=it.s/200;g.save();g.translate(x,y);g.scale(k,k);
+function ar(it){const{x,y}=it,k=it.s/200;g.save();g.translate(x,y);g.rotate(it.rot||0);g.scale(k,k);
+ if(S.ar=='glass'){for(const d of[-1,1])neon(()=>g.ellipse(d*85,0,65,48,0,0,7));neon(()=>{g.moveTo(-20,-8);g.lineTo(20,-8)})}
  if(S.ar=='cat')for(const d of[-1,1])neon(()=>{g.moveTo(d*70,0);g.lineTo(d*190,-130);g.lineTo(d*200,50)});
  if(S.ar=='bunny')for(const d of[-1,1])neon(()=>g.ellipse(d*90,-90,42,140,d*.25,0,7));
  if(S.ar=='crown')neon(()=>{g.moveTo(-110,40);g.lineTo(-130,-80);g.lineTo(-55,-20);g.lineTo(0,-110);g.lineTo(55,-20);g.lineTo(130,-80);g.lineTo(110,40);g.closePath()});
@@ -73,7 +86,7 @@ function paint(){
   if(it.img){const k=it.s*2/it.img.width;g.drawImage(it.img,it.x-it.s,it.y-it.img.height*k/2,it.s*2,it.img.height*k)}
   else if(it.font){g.save();g.font=it.font.replace('#',it.s);g.textAlign='center';g.textBaseline='middle';g.fillStyle=it.glow?'#fff':it.c;if(it.glow){g.shadowColor=it.c;g.shadowBlur=30}g.fillText(it.t,it.x,it.y);if(it.glow)g.fillText(it.t,it.x,it.y);g.restore()}
   else emo(it.t,it.x,it.y,it.s)})}
-const loop=()=>{if(!q('#s79'))return;paint();if(!(tick%20))thumbs();raf=requestAnimationFrame(loop)};
+const loop=()=>{if(!q('#s79'))return;try{lacak()}catch(e){}paint();if(!(tick%20))thumbs();raf=requestAnimationFrame(loop)};
 const stop=()=>{stream&&stream.getTracks().forEach(t=>t.stop());stream=null;actx&&actx.close();actx=an=null};
 async function cam(){stop();const my=++job;
  try{let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280}},audio:true})}catch(e){s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face}})}
@@ -120,7 +133,7 @@ async function act(a){
  panel(a)}
 function open(){
  if(window.lock&&lock())return;close();q('#nxp')?.classList.remove('on');q('#sheet')?.classList.remove('on');
- song=null;pick=0;S.f=0;S.ar=S.an='';items=[{ar:1,x:360,y:330,s:200}];const o=document.createElement('div');o.id='s79';o.setAttribute('data-noswipe','');
+ mata=null;song=null;pick=0;S.f=0;S.ar=S.an='';items=[{ar:1,x:360,y:330,s:200}];const o=document.createElement('div');o.id='s79';o.setAttribute('data-noswipe','');
  const b=(a,i,n)=>`<button data-a="${a}" aria-label="${n}" title="${n}">${i}</button>`;
  o.innerHTML=`<div class="st"><canvas width="720" height="1280"></canvas><div class="top">${b('x','✕','Tutup')}${b('flash','⚡','Flash')}${b('time','⏱️','Timer')}</div><div class="rail">${b('lg','🎶','Lagu')}${b('tx','Aa','Teks')}${b('st','😊','Stiker')}${b('fx','🎨','Filter dan AR')}${b('an','✨','Efek animasi')}${b('mu','🎵','Efek musik')}</div></div><div class="bt"></div>`;
  document.body.appendChild(o);cv=o.querySelector('canvas');g=cv.getContext('2d');dock();
