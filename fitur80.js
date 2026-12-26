@@ -28,8 +28,8 @@ async function simpan(game,n){const l=lokal();l[game]=game=='ular'?(l[game]||0)+
  const a=akun();if(!a)return;try{const{data,error}=await a.sb.from('game_scores').select('score').eq('user_id',a.me.id).eq('game',game).maybeSingle();if(error)return;
  const lama=data?data.score:0,baru=game=='ular'?lama+n:Math.max(lama,n);await a.sb.from('game_scores').upsert({user_id:a.me.id,game,score:baru})}catch(e){}}
 
-function menu(){hal('🎮 Mini Game',`<button id="tod">🎭 Truth or Dare</button><button id="ular">🐍 Ular Tangga</button><button id="kuis">⚡ Kuis Cepat</button><button id="gbr">🖼️ Tebak Gambar</button><button id="rank" class="u">🏆 Papan Peringkat</button>${lama?'<button id="tm">👥 Main bareng teman di chat</button>':''}`,tutup);
- const m={tod,ular:aturUlar,kuis:()=>soal('kuis','⚡ Kuis Cepat',K),gbr:()=>soal('gambar','🖼️ Tebak Gambar',G),rank:()=>peringkat('semua'),tm:()=>{tutup();lama()}};on('button[id]:not(#bk)',b=>m[b.id]())}
+function menu(){hal('🎮 Mini Game',`<button id="online" class="u">🌐 Tanding online sama teman</button><button id="tod">🎭 Truth or Dare</button><button id="ular">🐍 Ular Tangga</button><button id="kuis">⚡ Kuis Cepat</button><button id="gbr">🖼️ Tebak Gambar</button><button id="rank" class="u">🏆 Papan Peringkat</button>${lama?'<button id="tm">👥 Main bareng teman di chat</button>':''}`,tutup);
+ const m={online:lobi,tod,ular:aturUlar,kuis:()=>soal('kuis','⚡ Kuis Cepat',K),gbr:()=>soal('gambar','🖼️ Tebak Gambar',G),rank:()=>peringkat('semua'),tm:()=>{tutup();lama()}};on('button[id]:not(#bk)',b=>m[b.id]())}
 function tod(teks='Oper HP bergiliran, lalu pilih.'){hal('🎭 Truth or Dare',`<p class="besar" style="font-size:20px">${teks}</p><button id="t">Truth (jujur)</button><button id="d">Dare (tantangan)</button>`);q('#t').onclick=()=>tod(acak(J));q('#d').onclick=()=>tod(acak(B))}
 function soal(game,judul,bank){const set=kocok(bank).slice(0,10);let i=0,skor=0,iv;
  const selesai=()=>{simpan(game,skor);hal(judul,`<p class="besar">${skor}</p><button class="u" id="lagi">Main lagi</button><button id="pr">Papan peringkat</button>`);q('#lagi').onclick=()=>soal(game,judul,bank);q('#pr').onclick=()=>peringkat(game)};
@@ -55,5 +55,49 @@ async function peringkat(tab){const tabs=[['semua','Semua'],['ular','Ular (menan
   const top=Object.entries(tot).sort((x,y)=>y[1]-x[1]).slice(0,20),p=await a.sb.from('profiles').select('id,username').in('id',top.map(x=>x[0])),nama=Object.fromEntries((p.data||[]).map(x=>[x.id,x.username]));
   isi.innerHTML=top.map(([id,n],i)=>`<p>${['🥇','🥈','🥉'][i]||i+1+'.'} <b>@${esc(nama[id]||'pengguna')}</b>${id==a.me.id?' (kamu)':''} — ${n}</p>`).join('')||'<p>Belum ada skor.</p>'}
  catch(e){const l=lokal();isi.innerHTML='<p>Peringkat online belum tersedia. Skor di HP ini:</p>'+tabs.slice(1).map(([k,n])=>`<p>${n}: <b>${l[k]||0}</b></p>`).join('')}}
+// ---------- tanding online lewat Supabase Realtime ----------
+let ch,iv;
+const keluar=()=>{clearInterval(iv);if(ch){ch.send({type:'broadcast',event:'bye',payload:{}});const c=ch,a=akun();ch=null;setTimeout(()=>a&&a.sb.removeChannel(c),300)}};
+const kembali=()=>{keluar();menu()};
+function lobi(){if(!akun()){T('Masuk dengan akun dulu');return}hal('🌐 Tanding online',`<p>Buat ruang, lalu kirim kodenya ke teman.</p><select id="jenis"><option value="ular">🐍 Ular Tangga</option><option value="kuis">⚡ Duel Kuis</option></select><button class="u" id="buat">Buat ruang</button><p>Atau gabung</p><input id="kode" maxlength="6" placeholder="Kode ruang" style="width:100%;box-sizing:border-box;padding:13px;border-radius:14px;font:inherit"><button id="gabung">Gabung</button>`);
+ q('#buat').onclick=()=>ruang(Math.random().toString(36).slice(2,8).toUpperCase(),0,q('#jenis').value);
+ q('#gabung').onclick=()=>{const k=q('#kode').value.trim().toUpperCase();if(k.length!=6)return T('Kode harus 6 karakter');ruang(k,1)}}
+function ruang(kode,saya,jenis){keluar();const a=akun(),id=a.me.id;let mulai=0,lawan=null,s;
+ const c=ch=a.sb.channel('mg-'+kode);const kirim=(event,payload={})=>c.send({type:'broadcast',event,payload});
+ const ev=(n,f)=>c.on('broadcast',{event:n},m=>ch==c&&f(m.payload));
+ const main=()=>{mulai=1;clearInterval(iv);if(s.jenis=='ular')papanOnline();else duel()};
+ ev('join',p=>{if(saya||(lawan&&lawan!=p.id))return;lawan=p.id;if(!s)s={jenis,pos:[0,0],g:0,set:kocok(K.map((_,i)=>i)).slice(0,8),skor:[0,0],no:[0,0],info:'Mulai!'};kirim('start',{untuk:p.id,s});if(!mulai)main()});
+ ev('start',p=>{if(saya&&!mulai&&p.untuk==id){s=p.s;main()}});
+ ev('ular',p=>{if(!mulai)return;Object.assign(s,p);papanOnline()});
+ ev('kuis',p=>{if(!mulai)return;s.skor[1-saya]=p.skor;s.no[1-saya]=p.no;papanSkor()});
+ ev('bye',()=>{if(mulai){clearInterval(iv);hal('Selesai','<p>Lawan keluar dari ruang.</p>',kembali)}});
+ c.subscribe(st=>{if(st!='SUBSCRIBED'||ch!=c||!saya||mulai)return;kirim('join',{id});iv=setInterval(()=>kirim('join',{id}),2000)});
+ hal('Ruang '+kode,`<p class="besar">${kode}</p><p>${saya?'Menghubungi pembuat ruang…':'Menunggu teman gabung…'}</p>${saya?'':'<button id="bagi">Bagikan kode</button>'}`,kembali);
+ if(!saya)q('#bagi').onclick=async()=>{const text='Ayo main di ChatHub! Kode ruang: '+kode;try{await navigator.share({text})}catch(e){try{await navigator.clipboard.writeText(text);T('Kode disalin')}catch(x){}}};
+ function papanOnline(){const w=['🔴','🔵'],menang=s.pos.findIndex(p=>p>=100);let sel='';
+  for(let r=9;r>=0;r--)for(let k=0;k<10;k++){const n=r*10+(r%2?9-k:k)+1,x=TANGGA[n],isi=w.filter((_,i)=>s.pos[i]==n).join('');sel+=`<i>${isi||(x?(x>n?'🪜':'🐍'):n)}${x&&!isi?`<small>${x}</small>`:''}</i>`}
+  hal('🐍 Kamu '+w[saya],`<div class="papan">${sel}</div><p>${s.info}</p><button class="u" id="lp" ${menang>=0||s.g!=saya?'disabled':''}>${menang>=0?(menang==saya?'🏆 Kamu menang!':'Lawan menang'):s.g==saya?'Lempar dadu':'Giliran lawan…'}</button>`,kembali);
+  q('#lp').onclick=()=>{const d=1+(Math.random()*6|0);let n=s.pos[saya]+d;if(n>100)n=s.pos[saya];s.pos[saya]=TANGGA[n]||n;const akhir=s.pos[saya]>=100;if(!akhir&&d!=6)s.g=1-saya;s.info=`${w[saya]} dapat ${d}`;if(akhir)simpan('ular',1);kirim('ular',{pos:s.pos,g:s.g,info:s.info});papanOnline()}}
+ function papanSkor(){const el=q('#vs');if(el)el.textContent=`Kamu ${s.skor[saya]} · Lawan ${s.skor[1-saya]}`;
+  const h=q('#hasil');if(h&&s.no[1-saya]>=s.set.length){const d=s.skor[saya]-s.skor[1-saya];h.textContent=d>0?'🏆 Kamu menang!':d<0?'Lawan menang':'Seri'}}
+ function duel(){const i=s.no[saya];
+  if(i>=s.set.length){hal('⚡ Duel Kuis','<p class="besar" id="hasil">Menunggu lawan…</p><p id="vs"></p>',kembali);simpan('kuis',s.skor[saya]);return papanSkor()}
+  const[tanya,benar,...salah]=K[s.set[i]];let t=10;
+  hal('⚡ Duel Kuis',`<p id="vs"></p><p>Soal ${i+1}/${s.set.length} · ⏱️ <b id="wk">10</b></p><p class="besar" style="font-size:22px">${tanya}</p>${kocok([benar,...salah]).map(o=>`<button class="op">${o}</button>`).join('')}`,kembali);papanSkor();
+  const jawab=v=>{clearInterval(iv);if(v==benar)s.skor[saya]+=10+t;s.no[saya]++;kirim('kuis',{skor:s.skor[saya],no:s.no[saya]});document.querySelectorAll('#g80 .op').forEach(b=>{b.disabled=true;if(b.textContent==benar)b.className='op u'});setTimeout(()=>{if(ch==c&&q('#wk'))duel()},900)};
+  on('.op',b=>jawab(b.textContent));iv=setInterval(()=>{const el=q('#wk');if(!el)return clearInterval(iv);el.textContent=--t;if(t<=0)jawab(null)},1000)}
+}
 const lama=window.game48;window.game48=menu;
+})();
+
+// Profil: ajakan melengkapi supaya tidak kosong
+(()=>{const q=s=>document.querySelector(s);
+setInterval(()=>{const act=q('.p32act');if(!act||!act.offsetParent||q('#lp81'))return;
+ const nol=n=>[...document.querySelectorAll('.p32act ~ * b, [data-x] b')].some(b=>b.parentElement.textContent.includes(n)&&b.textContent.trim()=='0');
+ const L=[['✍️ Tulis bio',!!q('.p32bio'),()=>q('.p32act [data-x="edit"]').click()],['🖼️ Unggah postingan pertama',!nol('postingan'),()=>window.fdNew&&fdNew()],['👥 Tambah teman',!!q('.p32friends [data-f]'),()=>q('.p32act [data-x="teman"]').click()],['✨ Buat Sorotan',!!q('#hlbox .hlc:not(.new)'),()=>window.hlPick&&hlPick()]];
+ const sisa=L.filter(x=>!x[1]);if(!sisa.length)return;const n=L.length-sisa.length,d=document.createElement('div');d.id='lp81';
+ d.style.cssText='margin:12px 16px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--bd,#fff2)';
+ d.innerHTML=`<b>Lengkapi profilmu · ${n}/${L.length}</b><div style="height:7px;border-radius:9px;background:#fff1;margin:9px 0"><div style="height:100%;width:${n/L.length*100}%;border-radius:9px;background:var(--ac)"></div></div>`;
+ sisa.forEach(([t,,f])=>{const b=document.createElement('button');b.textContent=t+'  ›';b.style.cssText='display:block;width:100%;text-align:left;padding:10px 0;border:0;background:none;color:inherit;font:inherit';b.onclick=f;d.appendChild(b)});
+ act.after(d)},1500);
 })();
