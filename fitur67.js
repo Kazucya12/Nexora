@@ -72,12 +72,13 @@ const inf=window.info11;window.info11=async()=>{inf();const n=cur,s=$('#sub');
  if(C.some(x=>x.n==n&&x.g))return; // grup tidak punya data pribadi
  box.insertAdjacentHTML('afterbegin',row('Jam','Terakhir dilihat','ls67')+row('Kue','Ulang tahun','ul67')+row('Pikir','Sedang dipikirkan','th67'));
  const ls=box.querySelector('#ls67'),ul=box.querySelector('#ul67'),th=box.querySelector('#th67'),to=(O67()&&O67().ids()||{})[n];
- if(!to||!sbc()){ls.textContent=ul.textContent=th.textContent='Tidak tersedia';return}
+ if(!to||!sbc()){[ls,ul,th].forEach(e=>e.closest('.row').style.display='none');return}
  const[a,b]=await Promise.all([sbc().from('status').select('seen').eq('id',to).maybeSingle(),
   sbc().from('profiles').select('birthday,thought').eq('id',to).maybeSingle()]);
  ls.textContent=a.data&&a.data.seen?new Date(a.data.seen).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Tidak tersedia';
  ul.textContent=b.error?'Tidak tersedia':tgl(b.data&&b.data.birthday);
- th.textContent=b.error?'Tidak tersedia':(b.data&&b.data.thought)||'Belum ada'};
+ th.textContent=b.error?'Tidak tersedia':(b.data&&b.data.thought)||'Belum ada';
+ [ls,ul,th].forEach(e=>{if(/^(Tidak tersedia|Belum ada)$/.test(e.textContent))e.closest('.row').style.display='none'})};
 document.head.insertAdjacentHTML('beforeend','<style>#app #p3 .p32ava{padding-top:54px}</style>');
 if(me)render();
 })();
