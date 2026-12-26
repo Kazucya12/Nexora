@@ -139,6 +139,34 @@ function open(){
  cv.ondblclick=e=>{const[x,y]=pt(e),i=items.find(i=>Math.hypot(i.x-x,i.y-y)<i.s*1.2);if(i)i.s=i.s>240?50:i.s*1.3};
  loop();cam()}
 window.nxEfek=open;
+// ---------- lagu di form "Reel baru" ----------
+let asli=null,sibuk=0,daftar=[];
+const rp=window.rlPick;window.rlPick=el=>{if(sibuk)return;asli=el.files[0];rp(el)};
+async function campur(s){if(sibuk)return;if(!asli)return T('Pilih video dulu');
+ const info=q('#rls'),go=q('#rlgo'),mulai=Math.max(0,+q('#rlm').value||0);let au,r;sibuk=1;go.disabled=true;info.textContent='Mengambil lagu…';
+ const v=document.createElement('video'),u=URL.createObjectURL(asli);
+ try{sac=sac||new AudioContext();await sac.resume();
+  const d=await api('action=song&id='+encodeURIComponent(s.id)),res=await fetch(d.url);if(!res.ok)throw 0;
+  const buf=await sac.decodeAudioData(await res.arrayBuffer());
+  v.muted=v.playsInline=true;v.src=u;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});
+  const c=document.createElement('canvas'),k=Math.min(1,720/v.videoWidth),x=c.getContext('2d');c.width=v.videoWidth*k&~1;c.height=v.videoHeight*k&~1;
+  const out=c.captureStream(30),dst=sac.createMediaStreamDestination();out.addTrack(dst.stream.getAudioTracks()[0]);
+  au=sac.createBufferSource();au.buffer=buf;au.loop=true;au.connect(dst);
+  const type=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),bits=[];
+  r=new MediaRecorder(out,{mimeType:type,videoBitsPerSecond:2500000});r.ondataavailable=e=>bits.push(e.data);
+  const selesai=new Promise(ok=>r.onstop=ok);
+  await v.play();r.start(500);au.start(0,Math.min(mulai,Math.max(0,buf.duration-1)));
+  await new Promise(ok=>{const f=()=>{if(v.ended||!info.isConnected||v.currentTime>90)return ok();x.drawImage(v,0,0,c.width,c.height);info.textContent='Menggabungkan… '+Math.floor(v.currentTime)+' dtk. Jangan tutup layar.';requestAnimationFrame(f)};f()});
+  r.stop();await selesai;out.getTracks().forEach(t=>t.stop());
+  if(info.isConnected){const b=new Blob(bits,{type:type.split(';')[0]});rp({files:[new File([b],type.includes('mp4')?'reel.mp4':'reel.webm',{type:b.type})]});info.textContent='🎶 '+s.title+' sudah ditambahkan. Putar pratinjau untuk cek.'}
+ }catch(e){if(info.isConnected)info.textContent='Lagu gagal ditambahkan. Coba lagu lain.'}
+ finally{try{au&&au.stop()}catch(e){}if(r&&r.state!='inactive')r.stop();v.pause();URL.revokeObjectURL(u);sibuk=0;go.disabled=false}}
+const rn=window.rlNew;window.rlNew=async()=>{asli=null;await rn();const cap=q('#rlcap');if(!cap||q('#rlk'))return;
+ cap.insertAdjacentHTML('beforebegin','<div style="display:flex;gap:8px"><input class="fld" id="rlk" placeholder="🎶 Cari lagu"><button class="btn" id="rlc" style="width:auto">Cari</button></div><input class="fld" id="rlm" type="number" min="0" placeholder="Mulai lagu dari detik ke- (opsional)"><div id="rls"></div><div id="rlh" style="max-height:180px;overflow:auto"></div>');
+ q('#rlc').onclick=async()=>{const k=q('#rlk').value.trim(),box=q('#rlh');if(!k)return;box.textContent='Mencari…';
+  try{daftar=await api('action=search&q='+encodeURIComponent(k));box.innerHTML=daftar.slice(0,10).map((s,i)=>`<button data-i="${i}" style="display:block;width:100%;text-align:left;padding:9px 0;border:0;background:none;color:inherit"><b>${bersih(s.title)}</b><br><small>${bersih(s.artist)}</small></button>`).join('')||'Lagu tidak ditemukan'}
+  catch(e){box.textContent='Gagal mencari lagu'}};
+ q('#rlh').onclick=e=>{const b=e.target.closest('[data-i]');if(b){q('#rlh').textContent='';campur(daftar[+b.dataset.i])}}};
 const sn=window.snew;window.snew=()=>{sn();const b=q('#nxc-go');if(b){b.onclick=open;b.textContent='✨ Studio Story & Reel';b.style.cssText+=';position:static;display:block;width:100%;margin:14px 0;background:var(--ac)';q('#nxp .nxp-b')?.appendChild(b)}};
 })();
 
