@@ -21,7 +21,7 @@ if(app)new MutationObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationF
 pasang();
 
 // Beranda: gabungkan "Untuk kamu" + "Fitur unggulan" (15 kartu, ada yang dobel) jadi 3 kelompok.
-const G=[['Sosial',['Komunitas','Status','Panggilan','Mini Game']],
+const G=[['Sosial',['Channel','Status','Panggilan','Mini Game']],
  ['Konten',['Feed','Reels','Buat Reel','Reels Saya']],
  ['👑 Premium',['ChatHub AI','Smart Search','Theme Studio','Together','Living Messages','Vault']]];
 const old=window.exp48;
