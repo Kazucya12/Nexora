@@ -6,7 +6,7 @@ const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`
 const I={status:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6',home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',reel:'M4 4h16v16H4zM4 9h16M10 12l5 3-5 3z',chat:'M4 4h16v12H9l-5 4z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c1-8 15-8 16 0',
  group:'M9 11a4 4 0 100-8 4 4 0 000 8M2 21c1-8 13-8 14 0M16 4a4 4 0 010 7M18 14c3 1 4 4 4 7',phone:'M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z'};
 // Navigasi: Chat · Grup · Reels · Telepon · Profil (tab 5 = Grup, 1 = Telepon/Panggilan, 3 = Profil; Reels membuka layar penuh)
-const NV=[[0,'chat','Chat','sw(0)'],[5,'group','Grup','sw(5)'],[4,'status','Status','sw(4)'],['r','reel','Reels','rlOpen()'],[1,'phone','Telepon','sw(1)']];
+const NV=[[0,'chat','Chat','sw(0)'],[4,'status','Status','sw(4)'],['r','reel','Reels','rlOpen()'],[1,'phone','Panggilan','sw(1)']];
 // Profil pindah ke menu titik tiga
 const hm56=window.homeMenu;window.homeMenu=()=>{hm56();const b=q('#sheet .sbox [onclick*="Cari pesan"]');if(!b)return;b.insertAdjacentHTML('beforebegin',sr('👤','Profil','','sheetX();sw(3)'));
 const g=q(`#sheet .sbox [onclick*="'grup'"]`);if(g)g.remove();
@@ -63,7 +63,7 @@ function isiGrup(){
   ||(L.length?'<p class="mu" style="padding:24px;text-align:center">Grup tidak ditemukan</p>':'<div class="kosong56"><p class="mu">Belum ada grup.</p><button class="btn" onclick="sub(\'grup\')">Buat grup baru</button></div>')}
 const li=window.list;window.list=()=>{li();if(tab===5&&q('#gl56'))isiGrup()};
 // geser kiri/kanan pindah tab sesuai urutan navigasi (Chat → Grup → Telepon → Profil)
-{let sx=0,sy=0;const URUT=[0,5,4,1];
+{let sx=0,sy=0;const URUT=[0,4,1];
  document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true,capture:true});
  document.addEventListener('touchend',e=>{const t=e.target;if(!t.closest||!t.closest('#main')||t.closest('input,textarea,.chip,.chips,.fchw,[data-noswipe]'))return;
   const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
