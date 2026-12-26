@@ -63,11 +63,11 @@ function isiGrup(){
   ||(L.length?'<p class="mu" style="padding:24px;text-align:center">Grup tidak ditemukan</p>':'<div class="kosong56"><p class="mu">Belum ada grup.</p><button class="btn" onclick="sub(\'grup\')">Buat grup baru</button></div>')}
 const li=window.list;window.list=()=>{li();if(tab===5&&q('#gl56'))isiGrup()};
 // geser kiri/kanan pindah tab sesuai urutan navigasi (Chat → Grup → Telepon → Profil)
-{let sx=0,sy=0;const URUT=[0,4,1];
+{let sx=0,sy=0;const URUT=[0,4,'r',1];
  document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true,capture:true});
- document.addEventListener('touchend',e=>{const t=e.target;if(!t.closest||!t.closest('#main')||t.closest('input,textarea,.chip,.chips,.fchw,[data-noswipe]'))return;
+ document.addEventListener('touchend',e=>{const t=e.target;if(!t.closest||!t.closest('#main,#rl')||t.closest('input,textarea,.chip,.chips,.fchw,[data-noswipe]'))return;
   const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>45)return;
-  const i=URUT.indexOf(tab),n=URUT[i+(dx<0?1:-1)];if(i<0||n===undefined)return;e.stopPropagation();sw(n)},{capture:true,passive:true})}
+  const reel=!!t.closest('#rl'),i=URUT.indexOf(reel?'r':tab),n=URUT[i+(dx<0?1:-1)];if(i<0||n===undefined)return;e.stopPropagation();if(n==='r')return rlOpen();if(reel)rlClose();sw(n)},{capture:true,passive:true})}
 function pasang(){
  const n=q('#nav');if(n&&!n.querySelector('[data-t="r"]'))n.innerHTML=nav(tab);
  else if(n)n.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==String(tab)));
