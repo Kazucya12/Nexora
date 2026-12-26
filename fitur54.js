@@ -140,19 +140,52 @@ window.rlLike=async(id,only)=>{
  catch(e){set(!on);T('Gagal menyimpan suka')}
  finally{wait.delete(id)}};
 
-window.rlCom=async id=>{
- sheet(`<h3>Komentar</h3><div id="fdcl" data-p="${id}"><p class="mu">Memuat…</p></div><div class="fdi"><input class="fld" id="rlci" maxlength="500" placeholder="Tulis komentar…" onkeydown="if(event.key=='Enter')rlSend('${id}')"><button class="btn" onclick="rlSend('${id}')">Kirim</button></div>`);
+// ---------- komentar: teks, balasan, gambar, stiker, suara ----------
+// Isi media disimpan di bucket "posts"; kolom body hanya berisi penanda ⟦jenis:path⟧
+let balas='',perekam=null,daftarK=[];
+const stiker=()=>{try{return JSON.parse(localStorage.getItem('nx_stk'))||[]}catch(e){return[]}};
+const simpanStiker=L=>{try{localStorage.setItem('nx_stk',JSON.stringify(L.slice(0,24)));return 1}catch(e){T('Tempat stiker penuh');return 0}};
+const urai=b=>{let m=b.match(/^⟦re:([^⟧]*)⟧/),re='';if(m){re=m[1];b=b.slice(m[0].length)}
+ m=b.match(/^⟦(img|stk|vn):([\w-]+\/[\w.-]+)⟧$/);return m?{re,jenis:m[1],path:m[2]}:{re,teks:b}};
+// gambar diperkecil; stiker tetap PNG supaya transparan
+const kecil=(file,max,tipe)=>new Promise(async(ok,no)=>{try{const g=await createImageBitmap(file),k=Math.min(1,max/Math.max(g.width,g.height)),c=document.createElement('canvas');c.width=g.width*k;c.height=g.height*k;c.getContext('2d').drawImage(g,0,0,c.width,c.height);ok(c.toDataURL(tipe,.82))}catch(e){no(e)}});
+const pilihGambar=f=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&f(i.files[0]);i.click()};
+async function kirimIsi(id,body){const{error}=await SB().from('post_comments').insert({post_id:id,user_id:ME().id,body:(balas?`⟦re:${balas}⟧`:'')+body});
+ if(error){T('Komentar gagal dikirim');return 0}const p=R.find(x=>x.id==id);if(p){p.nc++;upd(p)}balas='';rlCom(id);return 1}
+async function kirimMedia(id,jenis,blob,cadangan){T('Mengirim…');const st=SB().storage.from('posts'),path=ME().id+'/c'+Date.now()+'.'+(jenis=='vn'?'vn':jenis=='stk'?'png':'jpg');
+ let{error}=await st.upload(path,blob,{contentType:blob.type.split(';')[0]});if(error)({error}=await st.upload(path,blob,{contentType:cadangan}));
+ if(error)return T('Gagal mengunggah');await kirimIsi(id,`⟦${jenis}:${path}⟧`)}
+const dariData=async d=>(await fetch(d)).blob();
+window.rlCom=async id=>{balas='';
+ sheet(`<h3>Komentar</h3><div id="fdcl" data-p="${id}"><p class="mu">Memuat…</p></div><div id="rlre"></div><div id="rlpn"></div><div class="fdi" style="gap:6px"><button class="btn g" id="kg" aria-label="Kirim gambar" style="width:auto">🖼️</button><button class="btn g" id="ks" aria-label="Stiker" style="width:auto">😊</button><button class="btn g" id="kv" aria-label="Rekam suara" style="width:auto">🎤</button><input class="fld" id="rlci" maxlength="440" placeholder="Tulis komentar…" style="min-width:0"><button class="btn" id="kk" style="width:auto">➤</button></div>`);
+ $r('#rlci').onkeydown=e=>{if(e.key=='Enter')rlSend(id)};$r('#kk').onclick=()=>rlSend(id);
+ $r('#kg').onclick=()=>pilihGambar(async f=>{try{await kirimMedia(id,'img',await dariData(await kecil(f,1080,'image/jpeg')),'image/jpeg')}catch(e){T('Gambar tidak bisa dipakai')}});
+ $r('#ks').onclick=()=>panelStiker(id);$r('#kv').onclick=()=>rekam(id);
  const{data,error}=await SB().from('post_comments').select('*').eq('post_id',id).order('created_at',{ascending:false}).limit(100);
  if(!error)await getNames(data.map(c=>c.user_id));
- const b=$r(`#fdcl[data-p="${id}"]`);if(!b)return;
- const p=R.find(x=>x.id==id),mine=ME().id;
- b.innerHTML=error?'<p class="mu">Komentar gagal dimuat.</p>':data.reverse().map(c=>`<div class="fdr"><span><b>@${h(who(c.user_id))}</b> ${h(c.body)}</span>${c.user_id==mine||(p&&p.owner==mine)?`<button aria-label="Hapus komentar" onclick="rlCDel('${c.id}','${id}')">✕</button>`:''}</div>`).join('')||'<p class="mu">Belum ada komentar.</p>'};
-window.rlSend=async id=>{
- const i=$r('#rlci'),v=i&&i.value.trim();if(!v||i.disabled)return;i.disabled=true;
- const{error}=await SB().from('post_comments').insert({post_id:id,user_id:ME().id,body:v});
- if(error){i.disabled=false;return T('Komentar gagal dikirim')}
- const p=R.find(x=>x.id==id);if(p){p.nc++;upd(p)}
- rlCom(id)};
+ const b=$r(`#fdcl[data-p="${id}"]`);if(!b)return;if(error)return b.innerHTML='<p class="mu">Komentar gagal dimuat.</p>';
+ const p=R.find(x=>x.id==id),mine=ME().id;daftarK=data.reverse().map(c=>({...c,...urai(c.body)}));
+ const paths=daftarK.filter(c=>c.path).map(c=>c.path),u={};
+ if(paths.length){const r=await SB().storage.from('posts').createSignedUrls(paths,3600);(r.data||[]).forEach(x=>u[x.path]=x.signedUrl)}
+ const isi=c=>!c.path?h(c.teks):!u[c.path]?'<i>Media tidak tersedia</i>':c.jenis=='vn'?`<audio controls preload="none" src="${h(u[c.path])}" style="max-width:100%"></audio>`:`<img src="${h(u[c.path])}" alt="" style="display:block;border-radius:10px;max-width:${c.jenis=='stk'?110:200}px">`;
+ b.innerHTML=daftarK.map((c,i)=>`<div class="fdr"><span style="min-width:0"><b>@${h(who(c.user_id))}</b> ${c.re?`<small class="mu">↪ @${h(c.re)}</small> `:''}${isi(c)}<br><button class="ib" data-b="${i}" style="font-size:12px;width:auto">Balas</button>${c.jenis=='stk'?`<button class="ib" data-s="${i}" style="font-size:12px;width:auto">Simpan stiker</button>`:''}</span>${c.user_id==mine||(p&&p.owner==mine)?`<button data-h="${i}" aria-label="Hapus komentar">✕</button>`:''}</div>`).join('')||'<p class="mu">Belum ada komentar.</p>';
+ b.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.b){balas=who(daftarK[+d.b].user_id).replace(/[⟦⟧]/g,'');const el=$r('#rlre');el.innerHTML=`<p class="mu">Membalas @${h(balas)} <button class="ib" style="width:auto">✕</button></p>`;el.querySelector('button').onclick=()=>{balas='';el.innerHTML=''};$r('#rlci').focus()}
+  if(d.h){const c=daftarK[+d.h];if(c.path&&c.user_id==mine)SB().storage.from('posts').remove([c.path]);rlCDel(c.id,id)}
+  if(d.s){try{const bl=await(await fetch(u[daftarK[+d.s].path])).blob();if(simpanStiker([await kecil(bl,256,'image/png'),...stiker()]))T('Stiker disimpan')}catch(x){T('Gagal menyimpan stiker')}}}};
+function panelStiker(id){const el=$r('#rlpn');if(!el)return;if(el.dataset.buka){el.innerHTML='';el.dataset.buka='';return}el.dataset.buka=1;
+ const L=stiker();el.innerHTML=`<p class="mu">Stiker tersimpan di HP ini · tahan untuk hapus</p><div style="display:flex;flex-wrap:wrap;gap:8px;max-height:170px;overflow:auto"><button class="btn g" id="kt" style="width:64px;height:64px">＋</button>${L.map((d,i)=>`<img data-i="${i}" src="${h(d)}" alt="stiker" style="width:64px;height:64px;object-fit:contain">`).join('')}</div>`;
+ $r('#kt').onclick=()=>pilihGambar(async f=>{try{if(simpanStiker([await kecil(f,256,'image/png'),...stiker()])){el.dataset.buka='';panelStiker(id)}}catch(e){T('Gambar tidak bisa dipakai')}});
+ el.querySelectorAll('img').forEach(g=>{g.onclick=async()=>kirimMedia(id,'stk',await dariData(g.src),'image/jpeg');
+  g.oncontextmenu=e=>{e.preventDefault();const L=stiker();L.splice(+g.dataset.i,1);simpanStiker(L);el.dataset.buka='';panelStiker(id)}})}
+async function rekam(id){const tb=$r('#kv');if(perekam)return perekam.stop();
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),bits=[],r=perekam=new MediaRecorder(s),mulai=Date.now();
+  r.ondataavailable=e=>bits.push(e.data);
+  const iv=setInterval(()=>{if(!tb.isConnected||Date.now()-mulai>60000)return r.state=='recording'&&r.stop();tb.textContent='⏹ '+Math.floor((Date.now()-mulai)/1000)},500);
+  r.onstop=()=>{clearInterval(iv);perekam=null;s.getTracks().forEach(t=>t.stop());if(!tb.isConnected)return;tb.textContent='🎤';
+   const b=new Blob(bits,{type:r.mimeType||'audio/webm'});kirimMedia(id,'vn',b,b.type.split(';')[0].replace('audio','video'))};
+  r.start();tb.textContent='⏹ 0'}catch(e){perekam=null;T('Mikrofon tidak bisa dibuka')}}
+window.rlSend=async id=>{const i=$r('#rlci'),v=i&&i.value.trim();if(!v||i.disabled)return;i.disabled=true;if(!await kirimIsi(id,v.replace(/[⟦⟧]/g,'')))i.disabled=false};
 window.rlCDel=async(c,id)=>{
  const{error}=await SB().from('post_comments').delete().eq('id',c);if(error)return T('Gagal menghapus');
  const p=R.find(x=>x.id==id);if(p){p.nc=Math.max(0,p.nc-1);upd(p)}
