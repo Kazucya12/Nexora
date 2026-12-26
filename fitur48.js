@@ -31,8 +31,7 @@ const kom0=window.NXKOM;if(kom0)window.NXKOM=(items,buat)=>{KM=items;kom0(items,
 // Explore
 window.exp48=()=>`<div class="top"><h3 style="flex:1">Eksplore</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button></div><div class="body">
 <div class="ban48"><div><b>ChatHub AI</b><small>Asisten cerdas, siap membantu</small><button onclick="ai48()">Mulai</button></div><svg class="bot48" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 20V8" stroke="#8ff" stroke-width="4"/><circle cx="50" cy="8" r="5" fill="#5ff"/><rect x="18" y="20" width="64" height="48" rx="22" fill="#e8fbff"/><rect x="27" y="31" width="46" height="26" rx="13" fill="#052b3a"/><circle cx="40" cy="44" r="5" fill="#4ff5e8"/><circle cx="60" cy="44" r="5" fill="#4ff5e8"/><path d="M30 72h40l-6 24H36z" fill="#bfeaf5"/><circle cx="50" cy="82" r="6" fill="#19c6d1"/></svg></div>
-<h4>Untuk kamu</h4>${grid([['👥','Komunitas','Teman baru','sw(2)'],['📢','Channel','Info terkini','sw(2)'],['🎮','Mini Game','Di dalam chat','game48()'],['⭕','Status','Cerita 24 jam','sw(4)'],['📞','Panggilan','Riwayat telepon','sw(1)'],['🖼️','Feed','Foto teman','fdOpen()'],['🎞️','Reels','Video pendek','rlOpen()'],['➕','Buat Reel','Unggah video','rlNew()'],['📹','Reels Saya','Video unggahanmu','rlMine()']])}
-<h4>Trending</h4><div id="tr48">${tren()}</div>
+<h4>Untuk kamu</h4>${grid([['📢','Channel','Info terkini','sw(4)'],['🎮','Mini Game','Di dalam chat','game48()'],['⭕','Status','Cerita 24 jam','sw(4)'],['📞','Panggilan','Riwayat telepon','sw(1)'],['🖼️','Feed','Foto teman','fdOpen()'],['🎞️','Reels','Video pendek','rlOpen()'],['➕','Buat Reel','Unggah video','rlNew()'],['📹','Reels Saya','Video unggahanmu','rlMine()']])}
 <h4>Fitur unggulan</h4>${grid(F)}</div>`;
 let GL=[];
 window.game48=()=>{GL=Object.keys((window.NXO&&NXO.ids&&NXO.ids())||{});if(!GL.length)return T('Tambah teman dengan akun dulu untuk main bareng');
