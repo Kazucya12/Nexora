@@ -198,3 +198,18 @@ const ss=window.sshow;window.sshow=()=>{ss();const s=SV&&SV.L[SV.i];if(!s||SV.wh
    const bl=await(await fetch(el.currentSrc||el.src)).blob(),f=new File([bl],'status.'+(bl.type.split('/')[1]||'jpg'),{type:bl.type});await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')T('Perangkat ini tidak mendukung berbagi')}};
  q('#story .sv')?.appendChild(b)};
 })();
+
+// Teman yang sudah diterima otomatis saling mengikuti
+(()=>{let jalan=0;
+async function sinkron(){const O=window.NXO,sb=O&&O.sb&&O.sb(),me=sb&&O.mine&&O.mine();if(!me||jalan)return;jalan=1;
+ try{const{data,error}=await sb.from('friends').select('requester,addressee').eq('status','accepted').or(`requester.eq.${me.id},addressee.eq.${me.id}`);if(error)return;
+  const kunci='nx_af_'+me.id;let done={};try{done=JSON.parse(localStorage.getItem(kunci))||{}}catch(e){}
+  const teman=data.map(r=>r.requester==me.id?r.addressee:r.requester);
+  for(const id of teman){if(done[id])continue;const r=await sb.from('follows').insert({following:id});
+   if(!r.error){done[id]=1}else if(r.error.code=='23505')done[id]=2}
+  // pertemanan dihapus: lepas ikuti yang dulu dibuat otomatis
+  for(const id in done){if(teman.includes(id))continue;if(done[id]==1){const r=await sb.from('follows').delete().eq('follower',me.id).eq('following',id);if(r.error)continue}delete done[id]}
+  try{localStorage.setItem(kunci,JSON.stringify(done))}catch(e){}
+ }catch(e){}finally{jalan=0}}
+setTimeout(sinkron,4000);setInterval(sinkron,45000);
+})();
