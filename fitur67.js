@@ -69,6 +69,7 @@ const row=(ic,judul,id)=>`<div class="row"><span class="ico">${svg(ic)}</span><s
 const inf=window.info11;window.info11=async()=>{inf();const n=cur,s=$('#sub');
  const u=s.querySelector('#ultah');u&&u.closest('label').remove();
  const chips=s.querySelector('.chips'),box=chips&&chips.nextElementSibling;if(!box)return;
+ if(C.some(x=>x.n==n&&x.g))return; // grup tidak punya data pribadi
  box.insertAdjacentHTML('afterbegin',row('Jam','Terakhir dilihat','ls67')+row('Kue','Ulang tahun','ul67')+row('Pikir','Sedang dipikirkan','th67'));
  const ls=box.querySelector('#ls67'),ul=box.querySelector('#ul67'),th=box.querySelector('#th67'),to=(O67()&&O67().ids()||{})[n];
  if(!to||!sbc()){ls.textContent=ul.textContent=th.textContent='Tidak tersedia';return}
