@@ -33,7 +33,7 @@ async function media(r,o){const x=r.meta||{};
   if(x.k=='img'||x.k=='stk'||x.k=='once'){const u=await toData(b);if(IMG.test(u)){o[x.k=='once'?'img':x.k]=u;if(x.k=='stk'&&window.nxSnd&&nxSnd.ok(x.snd))o.snd=x.snd;if(x.k=='once')o.once=1}else o.x='📎 Media tidak tersedia';return}}
  if(r.kind=='vn'){const u=await toData(b);if(/^data:audio\/[\w.+-]+(;codecs=[\w.,]+)?;base64,[A-Za-z0-9+\/=]*$/.test(u))o.vn=u;return}
  const name=safe(x.name),fid=await bPut(b);
- if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size}}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}
+ if(r.kind=='video'){o.vid=fid;o.fm={name,size:b.size};if(x.once)o.once=1}else o.file={name,size:b.size,type:/^[\w.+\/-]{0,100}$/.test(b.type)?b.type:'',fid}}
 
 window.nx12={media,toData};
 async function pull(){if(!mine)return;if(window.nxSiap&&!nxSiap())return;if(busy){again=1;return}busy=1;const who=owner;
@@ -63,7 +63,7 @@ async function pull(){if(!mine)return;if(window.nxSiap&&!nxSiap())return;if(busy
    if(r.kind=='cap'){o.x='⏳ Kapsul Waktu';o.cap={o:+k0.o||0,k:+k0.k||0,x:esc(String(k0.x||'').slice(0,2000))};if(IMG.test(k0.i||''))o.cap.i=k0.i}
    else if(r.kind=='ct')o.ct={name:String(k0.name||'').replace(/[<>"'`&\\]/g,'').slice(0,60),phone:String(k0.phone||'').replace(/[^\d+]/g,'').slice(0,20)};
    else if(r.kind=='once'){if(IMG.test(r.img||'')){o.img=r.img;o.once=1}}
-   else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img;if(r.kind=='stk'&&window.nxSnd&&nxSnd.ok(k0.snd))o.snd=k0.snd}else if(r.kind=='text'&&pm.gm&&window.gmIn){const G=gmIn(pm.gm,out);if(!G)continue;o.gm=G;o.x=esc(String(r.body||'🎮').slice(0,40))}else if(r.kind=='text'&&pm.poll&&typeof pm.poll.q=='string'&&Array.isArray(pm.poll.o)){const P=pm.poll,t=P.o.filter(s=>typeof s=='string').map(s=>s.slice(0,60)).filter(Boolean).slice(0,6);if(t.length<2||!P.q)continue;o.poll={q:P.q.slice(0,120),o:t.map(x=>({t:x,v:[]})),mc:P.mc?1:0}}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
+   else if(r.kind=='img'||r.kind=='stk'){if(IMG.test(r.img||''))o[r.kind]=r.img;if(r.kind=='stk'&&window.nxSnd&&nxSnd.ok(k0.snd))o.snd=k0.snd}else if(r.kind=='text'&&pm.gm&&window.gmIn){const G=gmIn(pm.gm,out);if(!G)continue;o.gm=G;o.x=esc(String(r.body||'🎮').slice(0,40))}else if(r.kind=='text'&&pm.poll&&typeof pm.poll.q=='string'&&Array.isArray(pm.poll.o)){const P=pm.poll,t=P.o.filter(s=>typeof s=='string').map(s=>s.slice(0,60)).filter(Boolean).slice(0,6);if(t.length<2||!P.q)continue;o.poll={q:P.q.slice(0,120),o:t.map(x=>({t:x,v:[]})),mc:P.mc?1:0,end:+P.end||0}}else if(r.kind=='text')o.x=esc(r.body||'');else await media(r,o);
    const k=r.meta||{};if(typeof k.qt=='string'){const qt=esc(k.qt.slice(0,150));
     if(ID.test(k.rid||'')){const theirs=!!k.qm!=out;o.q=`<b>${theirs?esc(n):'Kamu'}</b><br>${qt}`;o.rid=(theirs?'r':'')+k.rid}else o.q=qt;if(typeof k.st=='string'&&k.st.length<30000&&IMG.test(k.st))o.q=`<img class="qst" src="${k.st}" alt="Story"><br>`+o.q}
    if(who!=uid)return;M[n].push(o);
@@ -79,14 +79,14 @@ async function flush(){if(!mine||sending||owner!=uid)return;sending=1;
   if(!(m.x||m.img||m.stk||m.vn||m.vid||m.file||m.loc||m.cap||m.ct||m.poll||m.gm)||m.gm&&!m.gm.on&&m.gm.k!='tod')continue;
   const row={sender:mine.id,recipient:id,client_id:m.id};let blob=null;
   if(m.gm){row.kind='text';row.body=String(m.x||'🎮').slice(0,40);row.meta={gm:{k:m.gm.k,t:m.gm.t,q:m.gm.q}}}
-  else if(m.poll){row.kind='text';row.body='📊 '+String(m.poll.q).slice(0,120);row.meta={poll:{q:m.poll.q,o:m.poll.o.map(x=>x.t),mc:m.poll.mc?1:0}}}
+  else if(m.poll){row.kind='text';row.body='📊 '+String(m.poll.q).slice(0,120);row.meta={poll:{q:m.poll.q,o:m.poll.o.map(x=>x.t),mc:m.poll.mc?1:0,end:+m.poll.end||0}}}
   else if(m.cap){const c=m.cap;row.kind='cap';row.meta={o:+c.o||0,k:+c.k||0,x:plain(c.x||'')};if(IMG.test(c.i||''))row.meta.i=c.i}
   else if(m.ct){row.kind='ct';row.meta={name:String(m.ct.name||''),phone:String(m.ct.phone||'')}}
   else if(m.once){if(!IMG.test(m.img||'')){m.net=2;continue}row.kind='once';row.img=m.img}
   else if(m.img||m.stk){row.kind=m.img?'img':'stk';row.img=m.img||m.stk;if(m.stk&&m.snd)row.meta={snd:m.snd}}
   else if(m.loc){row.kind='loc';row.meta=m.ll?{...m.loc,ll:m.ll}:m.loc}
   else if(m.vn){row.kind='vn';blob=await(await fetch(m.vn)).blob()}
-  else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video')};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
+  else if(m.vid||m.file){row.kind=m.vid?'video':'file';row.meta={name:plain((m.file||m.fm||{}).name||'video'),...(m.once&&m.vid?{once:1}:{})};blob=await bGet(m.vid||m.file.fid);if(!blob){m.net=2;continue}}
   else{row.kind='text';row.body=plain(m.x||'')}
   if(m.q){const p=m.q.split('<br>'),h={qt:plain((p[1]!==undefined?p.slice(1).join(' '):p[0]).replace(/<[^>]*>/g,'')).slice(0,150)};
    if(m.rid){h.rid=m.rid.replace(/^r/,'');h.qm=!m.rid.startsWith('r')}if(m.sth&&IMG.test(m.sth)&&m.sth.length<30000)h.st=m.sth;row.meta={...row.meta,...h}}
