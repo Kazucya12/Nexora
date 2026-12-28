@@ -38,7 +38,7 @@ function bub(m){if(m.sys)return`<div class="sysm">${m.x}</div>`;const hl=t=>qs?t
   if(m.vn)h+=`<audio controls src="${m.vn}" style="max-width:220px"></audio><button class="tr" onclick="trk('${m.id}')">${m.tro?'Sembunyikan teks':'Ubah ke teks'}</button>${m.tro?`<div class="trt">${m.tr||'Transkrip tidak tersedia'}</div>`:''}`;
   if(m.file&&!m.gone)h+=`<button class="fc" onclick="fopt('${m.id}')"><span class="ico">${fico(m.file)}</span><span class="m"><b>${m.file.name}</b><span>${fmtS(m.file.size)} · ${(m.file.name.split('.').pop()||'').toUpperCase()}</span></span><span>⬇</span></button>`;
   if(m.loc)h+=petaKartu(+m.loc.lat,+m.loc.lng);
-  if(m.ct)h+=`<div class="fc"><span class="ico">👤</span><span class="m"><b>${m.ct.name}</b><span>${m.ct.phone||'Kontak Nexora'}</span></span><button class="ib" aria-label="Simpan kontak" onclick="ctSave('${m.id}')">＋</button></div>`;
+  if(m.ct)h+=`<div class="fc" role="button" style="cursor:pointer" onclick="ctTap(event,'${m.id}')"><span class="ico">👤</span><span class="m"><b>${m.ct.name}</b><span>${m.ct.phone||'Kontak Nexora'}</span></span><button class="ib" aria-label="Buka kontak">›</button></div>`;
   if(m.x)h+=hl(m.x)}
  return`<div class="b ${m.me?'me':''}${m.sch?' sch':''}" id="m${m.id}" onclick="mact(event,'${m.id}')" oncontextmenu="mact(event,'${m.id}');return false">${h}<small>${m.sch?'⏰ Terjadwal '+hm(m.sch)+' ':''}${m.fav?'⭐ ':''}${m.ex?'⏳ ':''}${m.ed?'diedit · ':''}${m.re||''} ${m.t}${m.me&&!m.sch?' ✓':''}</small></div>`}
 draw=()=>{const e=$('#ms');if(!e||!M[cur])return;M[cur].forEach(m=>{m.id||(m.id=rid());if(typeof m.x=='string'&&m.x.startsWith('🔓 '))m.x=m.x.slice(3)});e.innerHTML=`<div class="sysm">🔒 Pesan tersimpan di perangkat ini.</div>`+(M[cur].map(bub).join('')||'<p class="mu" style="margin:auto;text-align:center">Belum ada pesan<br>Mulai obrolan sekarang 👋</p>');hyd();if(qs)qMark();else e.scrollTop=e.scrollHeight};
@@ -82,7 +82,21 @@ async function fsend(k,f){if(f.size>100e6)return T('Ukuran file maksimal 100 MB'
 function sloc(){if(!navigator.geolocation)return T('Lokasi tidak didukung');T('Mengambil lokasi…');const n=cur;navigator.geolocation.getCurrentPosition(p=>tambah(n,{loc:{lat:p.coords.latitude,lng:p.coords.longitude}},'📍 Lokasi'),()=>T('Izin lokasi ditolak atau tidak tersedia'),{timeout:10000})}
 function kpick(){sheet('<h3>Kirim kontak</h3>'+(K.length?K.map(k=>sr('👤',k,'',`ksend('${k}','')`)).join(''):'<p class="mu">Belum ada kontak tersimpan.</p>')+`<div class="pad" style="gap:8px"><input class="fld" id="kn2" placeholder="Atau ketik nama" maxlength="30"><input class="fld" id="kp2" placeholder="No. HP (opsional)" inputmode="tel" maxlength="16"><button class="btn" onclick="ksend($('#kn2').value,$('#kp2').value)">Kirim</button></div>`)}
 function ksend(n,p){n=bersih(n||'');p=(p||'').replace(/[^\d+]/g,'');if(!n)return T('Isi nama kontak');sheetX();tambah(cur,{ct:{name:n,phone:p}},'👤 '+n)}
-function ctSave(id){const m=fm(id);if(!m||!m.ct)return;const n=m.ct.name;return T('Kontak hanya bisa ditambahkan lewat username (✏️ › Cari teman)')}
+// ketuk kartu kontak yang dibagikan -> menuju kontak itu
+function ctTap(ev,id){const c=$('#chat');if(c&&c.classList.contains('selmode'))return;ev.stopPropagation();ctOpen(id)}
+async function ctOpen(id){const m=fm(id);if(!m||!m.ct||m.del)return;
+ const n=m.ct.name,u=n.replace(/^@/,'').toLowerCase(),at=K.includes('@'+u)?'@'+u:K.includes(n)?n:'';
+ if(at)return openChat(at);
+ const O=window.NXO,sb=O&&O.sb&&O.sb(),me=O&&O.mine&&O.mine();
+ if(n.startsWith('@')&&/^[a-z0-9_]{3,20}$/.test(u)){
+  if(!sb||!me)return T('Server belum tersambung, coba lagi');
+  const{data,error}=await sb.from('profiles').select('id,username').eq('username',u).maybeSingle();
+  if(error)return T('Gagal memuat kontak');
+  if(!data)return T('@'+u+' tidak ditemukan');
+  if(data.id==me.id)return T('Itu akunmu sendiri');
+  return sheet(`<h3>👤 @${u}</h3><div class="pad" style="gap:8px"><button class="btn" onclick="sheetX();kOpen('${data.id}','${u}')">Tambah teman / Chat</button></div>`)}
+ const p=(m.ct.phone||'').replace(/[^\d+]/g,'');
+ sheet(`<h3>👤 ${n}</h3><p class="mu" style="padding:0 16px">${p||'Tidak ada nomor HP'}</p>`+(p?`<div class="pad" style="gap:8px"><a class="btn" style="text-align:center;text-decoration:none" href="tel:${p}">Telepon</a></div>`:''))}
 function fopt(id){const m=fm(id);if(!m)return;const f=m.file||(m.vid?m.fm:null);sheet(`<h3>${f?f.name:'Foto'}</h3><p class="mu">${f?fmtS(f.size):fmtS(Math.round((m.img||'').length*.75))}</p>`+(f?sr('⬇️','Unduh','',`fdl('${id}')`):'')+sr('🗑️','Hapus file dari perangkat','Pesan tetap ada','ffree(\''+id+'\')'))}
 async function fdl(id,fmM){const m=fmM||fm(id)||fmA(id),f=m.file||m.fm,u=await bUrl(m.vid||f.fid);if(!u)return T('File tidak ditemukan di perangkat');const a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
 function ffree(id){const m=fmA(id);if(!m)return;payFid(m).forEach(bDel);if(m.img)m.img='';m.gone=1;save();if(cur)keep(draw);if($('#sub.on h3')&&$('#sub h3').textContent=='Kelola file & media')sub('berkas')}
