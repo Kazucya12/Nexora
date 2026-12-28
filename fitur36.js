@@ -102,9 +102,10 @@ const SUB={
  genre:[['Pop','pop hits'],['Hip hop','hip hop'],['Rock','rock hits'],['Dangdut','dangdut'],['Jazz','jazz'],['R&B','r&b soul'],['EDM','edm'],['Akustik','acoustic cover'],['K-Pop','k-pop'],['Indie','indie']]};
 let P=null,tok=0,dbt=0;
 
-function openPicker(focus){
+window.nxPilihLagu=cb=>openPicker(false,cb);
+function openPicker(focus,cb){
  {const old=q('#nxpick');if(old){if(old.classList.contains('out'))old.remove();else return}}
- P={tab:'rec',sub:0,term:'',list:[],st:'load',play:''};
+ P={tab:'rec',sub:0,term:'',list:[],st:'load',play:'',cb};
  const o=document.createElement('div');o.id='nxpick';
  o.innerHTML=`<div class="nxp-bk"></div><div class="nxp-sh"><div class="nxp-hd" role="button" aria-label="Tutup"><i></i></div>
 <div class="nxp-sr"><span>🔍</span><input id="nxpq" placeholder="Cari lagu atau artis" autocomplete="off" enterkeyhint="search"></div>
@@ -157,7 +158,8 @@ function onList(e){
  else if(a=='use')pick(s)}
 
 function pick(s){
- closePicker();
+ const cb=P&&P.cb;closePicker();
+ if(cb)return cb(s);
  if(SN.mf)bDel(SN.mf);
  SN.mf=0;SN.mus=-1;SN.mfd=0;SN.mfr=0;SN.song=s;SN.sdur=SN.sdur||15;
  scomp();playPA(s,'clip')}
