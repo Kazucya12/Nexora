@@ -10,6 +10,10 @@ window.rowMenu=n=>{
  b.insertAdjacentHTML('beforeend',
   sr('🧹','Kosongkan chat','Hapus semua pesan, chat tetap ada',`chAsk('${q(n)}',0)`)+
   sr('🗑️','Hapus chat','Hapus chat ini dari daftar',`chAsk('${q(n)}',1)`))};
+// menu titik tiga di dalam chat
+const cm1=window.cmenu;
+window.cmenu=()=>{cm1();const b=document.querySelector('#sheet.on .sbox');if(!b||!cur||!C.some(x=>x.n==cur))return;
+ b.insertAdjacentHTML('beforeend',sr('🗑️','Hapus chat','Hapus chat ini dari daftar',`chAsk('${q(cur)}',1)`))};
 window.chAsk=(n,del)=>{
  const c=(M[n]||[]).length;
  sheet(`<h3>${del?'Hapus chat?':'Kosongkan chat?'}</h3><p class="mu" style="padding:0 16px">${c} pesan dengan <b>${esc(n)}</b> akan dihapus dari perangkat ini. Lawan bicaramu tetap menyimpan pesannya. Tindakan ini tidak bisa dibatalkan.</p><div class="pad" style="gap:8px;flex:none"><button class="btn" style="background:#e5384f" onclick="chGo('${q(n)}',${del?1:0})">${del?'Hapus chat':'Kosongkan chat'}</button><button class="btn g" onclick="sheetX()">Batal</button></div>`)};
