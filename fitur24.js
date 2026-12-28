@@ -36,14 +36,14 @@ window.scomp=()=>{const o=$('#story'),t=SN.type;if(last!==SN){last=SN;tool='';se
  const tools=[['teks','Teks'],['musik','Musik'],['stiker','Stiker'],['warna','Warna']].filter(x=>t!='video'||x[0]=='musik');
  o.innerHTML=`<div class="sv ed" style="background:${t=='teks'?SN.bg:'#000'}">
  ${t=='foto'?`<div class="ebg" style="background-image:url('${SN.d}')"></div>`:''}
- <div class="estage">${t=='foto'?`<div class="ebox"><img id="eimg" src="${SN.d}" alt="Pratinjau"><div id="eov"></div></div>`:t=='video'?`<video class="sm" data-fid="${SN.fid}" autoplay loop playsinline muted></video>`:`<textarea id="stt" class="stx" maxlength="140" placeholder="Ketik sesuatu…" aria-label="Teks story">${esc(SN.text||'')}</textarea>`}</div>
+ <div class="estage${t=='teks'?' tx':''}">${t=='foto'?`<div class="ebox"><img id="eimg" src="${SN.d}" alt="Pratinjau"><div id="eov"></div></div>`:t=='video'?`<video class="sm" data-fid="${SN.fid}" autoplay loop playsinline muted></video>`:`<textarea id="stt" class="stx" rows="1" maxlength="140" placeholder="Ketik sesuatu…" aria-label="Teks story">${esc(SN.text||'')}</textarea>`}</div>
  <div class="etop"><button class="eb" aria-label="Tutup" onclick="sclose()">✕</button></div>
  <div class="erail">${tools.map(x=>`<button class="eb${tool==x[0]?' on':''}" data-t="${x[0]}" aria-label="${x[1]}">${I[x[0]]}<small>${x[1]}</small></button>`).join('')}</div>
  <div class="ebot"><div class="epanel"></div>
  ${t!='teks'?`<input class="fld" id="ecap" placeholder="Tambahkan keterangan…" maxlength="100" aria-label="Keterangan">`:''}
  <div class="esend"><select id="epriv" aria-label="Privasi">${[['all','Semua kontak'],['except','Kecuali…'],['only','Hanya…'],['me','Hanya saya']].map(a=>`<option value="${a[0]}"${SN.priv==a[0]?' selected':''}>${a[1]}</option>`).join('')}</select><button class="btn" onclick="spost()">Bagikan story</button></div></div></div>`;
  hyd();
- const st=$('#stt');if(st)st.oninput=()=>SN.text=st.value;
+ const st=$('#stt');if(st){const pas=()=>{st.style.height='0';st.style.height=st.scrollHeight+'px'};st.oninput=()=>{SN.text=st.value;pas()};pas();requestAnimationFrame(pas)}
  const cap=$('#ecap');if(cap){cap.value=SN.cap||'';cap.oninput=()=>SN.cap=cap.value}
  $('#epriv').onchange=e=>spriv(e.target.value);
  o.querySelectorAll('.erail button').forEach(b=>b.onclick=()=>{tool=tool==b.dataset.t?'':b.dataset.t;o.querySelectorAll('.erail button').forEach(x=>x.classList.toggle('on',x.dataset.t==tool));panel()});
