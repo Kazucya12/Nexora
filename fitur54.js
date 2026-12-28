@@ -16,15 +16,15 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+' jt':n>=1e4?(n/1e3).toFixed(1)+' rb':Str
 const vids=()=>[...document.querySelectorAll('#rlf .rls')];
 const vid=id=>{const e=$r('#rl-'+id);return e&&e.querySelector('video')};
 
-let only=null,FL=new Set(),AV={};
+let tagar='',only=null,FL=new Set(),AV={};
 const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const IK={back:sv('M15 5l-7 7 7 7'),plus:sv('M12 5v14M5 12h14'),vol:sv('M11 5L6 9H3v6h3l5 4zM15 9a4 4 0 010 6M18 6a8 8 0 010 12'),mute:sv('M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6')};
 window.rlOpen=(mine,startId)=>{
- only=window.rlWho||null;window.rlWho=null;
+ only=window.rlWho||null;window.rlWho=null;tagar=window.rlTagar||'';window.rlTagar='';
  if(!SB()||!ME())return T('Masuk dengan akun dulu untuk membuka Reels');
  rlClose();mineOnly=!!mine;R=[];end=false;cur=-1;
  const o=document.createElement('div');o.id='rl';o.className=mine?'on mine':'on';
- o.innerHTML=`<div class="rlh"><button class="rlb" aria-label="Kembali" onclick="rlClose()">${IK.back}</button><b>${mine?'Reels Saya':'Reels'}</b><span style="flex:1"></span><button class="rlb" id="rlm" aria-label="Suara" onclick="rlMute()">${M?IK.mute:IK.vol}</button><button class="rlb" aria-label="Buat Reel" onclick="rlNew()">${IK.plus}</button></div><div id="rlf" tabindex="-1"></div>`;
+ o.innerHTML=`<div class="rlh"><button class="rlb" aria-label="Kembali" onclick="rlClose()">${IK.back}</button><b>${tagar?'#'+tagar:mine?'Reels Saya':'Reels'}</b><span style="flex:1"></span><button class="rlb" id="rlm" aria-label="Suara" onclick="rlMute()">${M?IK.mute:IK.vol}</button><button class="rlb" aria-label="Buat Reel" onclick="rlNew()">${IK.plus}</button></div><div id="rlf" tabindex="-1"></div>`;
  ($r('#app')||document.body).appendChild(o);
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=.6)activate(vids().indexOf(e.target))}),{root:$r('#rlf'),threshold:[.6]});
  load(startId)};
@@ -40,7 +40,8 @@ async function load(startId){
  try{
   const sb=SB(),m=ME();
   let q=sb.from('posts').select('*,post_likes(count),post_comments(count)').like('media_path','%.reel').order('created_at',{ascending:false}).limit(N);
-  if(only)q=q.eq('owner',only);
+  if(tagar)q=q.filter('caption','imatch','#'+tagar+'($|[^a-z0-9_])');
+  else if(only)q=q.eq('owner',only);
   else if(mineOnly)q=q.eq('owner',m.id);
   else if(window.rlTab=='ikut'){const f=await sb.from('follows').select('following').eq('follower',m.id);q=q.in('owner',(f.data||[]).map(x=>x.following))}
   if(R.length)q=q.lt('created_at',R[R.length-1].created_at);
@@ -50,7 +51,7 @@ async function load(startId){
   if(data.length){const ow=[...new Set(data.map(p=>p.owner))];
    const[fo,av]=await Promise.all([sb.from('follows').select('following').eq('follower',m.id).in('following',ow),sb.from('profiles').select('id,avatar').in('id',ow)]);
    FL=new Set([...FL,...(fo.data||[]).map(x=>x.following)]);(av.data||[]).forEach(x=>AV[x.id]=x.avatar)}
-  if(window.rlTab=='trend'&&!mineOnly){data.sort((a,b)=>((b.post_likes[0]||{}).count||0)-((a.post_likes[0]||{}).count||0));end=true}
+  if(window.rlTab=='trend'&&!mineOnly&&!tagar){data.sort((a,b)=>((b.post_likes[0]||{}).count||0)-((a.post_likes[0]||{}).count||0));end=true}
   const fresh=[];
   if(data.length){
    const[l,u]=await Promise.all([
@@ -61,7 +62,7 @@ async function load(startId){
    data.forEach((p,i)=>{const r={...p,url:u.data&&u.data[i]&&u.data[i].signedUrl,liked:liked.has(p.id),
     nl:p.post_likes[0]?p.post_likes[0].count:0,nc:p.post_comments[0]?p.post_comments[0].count:0};R.push(r);fresh.push(r)})}
   const f=$r('#rlf');if(!f)return;
-  if(!R.length){f.innerHTML=`<p class="rlmsg">${mineOnly?'Kamu belum mengunggah Reel.':'Belum ada Reel. Jadilah yang pertama!'}<br><button class="rlpill" onclick="rlNew()">＋ Buat Reel</button></p>`;return}
+  if(!R.length){f.innerHTML=`<p class="rlmsg">${tagar?'Belum ada Reel dengan #'+tagar+'.':mineOnly?'Kamu belum mengunggah Reel.':'Belum ada Reel. Jadilah yang pertama!'}<br><button class="rlpill" onclick="rlNew()">＋ Buat Reel</button></p>`;return}
   if(f.querySelector('.rlmsg'))f.innerHTML='';
   f.insertAdjacentHTML('beforeend',fresh.map(item).join(''));
   const all=vids();fresh.forEach(r=>{const e=$r('#rl-'+r.id);e&&io&&io.observe(e)});
@@ -214,7 +215,30 @@ window.rlDel2=async id=>{
 
 // ---------- tag orang: disimpan sebagai @username di caption (tanpa tabel baru) ----------
 let tag=[],cariKe=0;
-const tautTag=c=>h(c).replace(/(^|\s)@([a-z0-9_]{3,20})(?![a-z0-9_])/gi,(x,a,u)=>`${a}<a class="rltag" role="button" onclick="event.stopPropagation();rlTagBuka('${u.toLowerCase()}')">@${u}</a>`);
+const gayaTag='color:#7dd3fc;font-weight:700;cursor:pointer';
+const tautTag=c=>h(c).replace(/(^|\s)([@#])([a-z0-9_]{2,30})(?![a-z0-9_])/gi,(x,a,j,k)=>j=='@'&&(k.length<3||k.length>20)?x:`${a}<a class="rltag" role="button" style="${gayaTag}" onclick="event.stopPropagation();${j=='@'?'rlTagBuka':'rlTagar_'}('${k.toLowerCase()}')">${j}${k}</a>`);
+window.rlTagar_=t=>{window.rlTagar=t;rlOpen()};
+// saran otomatis saat mengetik @ atau # di dalam caption
+let saranKe=0;
+const kataAktif=el=>el.value.slice(0,el.selectionStart).match(/(^|\s)([@#])([a-z0-9_]*)$/i);
+window.rlSaran=async el=>{const b=$r('#rlsr'),n=++saranKe;if(!b)return;const m=kataAktif(el);if(!m)return b.innerHTML='';
+ const j=m[2],k=m[3].toLowerCase();let L=[];
+ try{
+  if(j=='@'){if(!k)return b.innerHTML='<small>Ketik username…</small>';
+   const{data,error}=await SB().from('profiles').select('id,username').ilike('username',k.replace(/_/g,'\\_')+'%').limit(6);if(error)throw error;
+   L=data.filter(x=>x.username&&x.id!=ME().id).map(x=>x.username)}
+  else{const{data,error}=await SB().from('posts').select('caption').like('media_path','%.reel').ilike('caption','%#'+k.replace(/_/g,'\\_')+'%').order('created_at',{ascending:false}).limit(100);if(error)throw error;
+   const hit={};data.forEach(p=>(p.caption.match(/#[a-z0-9_]{2,30}/gi)||[]).forEach(t=>{t=t.slice(1).toLowerCase();if(t.startsWith(k))hit[t]=(hit[t]||0)+1}));
+   L=Object.keys(hit).sort((x,y)=>hit[y]-hit[x]).slice(0,6);if(k.length>1&&!L.includes(k))L.push(k)}
+ }catch(e){if(n==saranKe)b.innerHTML='<small>Pencarian gagal</small>';return}
+ if(n!=saranKe)return;
+ b.innerHTML=L.map(x=>`<button type="button" onclick="rlSaranPilih('${j}','${h(x)}')">${j}${h(x)}</button>`).join('')||`<small>${j=='@'?'Pengguna tidak ditemukan':'Lanjut ketik tagarnya'}</small>`};
+window.rlSaranPilih=(j,x)=>{const el=$r('#rlcap');if(!el||!kataAktif(el))return;const pos=el.selectionStart,
+ awal=el.value.slice(0,pos).replace(/[@#][a-z0-9_]*$/i,j+x+' '),baru=awal+el.value.slice(pos).replace(/^[a-z0-9_]*\s?/i,'');
+ if(baru.length>500)return T('Caption terlalu panjang');
+ el.value=baru;el.focus();el.setSelectionRange(awal.length,awal.length);saranKe++;$r('#rlsr').innerHTML=''};
+window.rlSisip=j=>{const el=$r('#rlcap'),p=el.selectionStart,a=el.value.slice(0,p),t=(a&&!/\s$/.test(a)?' ':'')+j;
+ if(el.value.length+t.length>500)return;el.value=a+t+el.value.slice(p);el.focus();el.setSelectionRange(p+t.length,p+t.length);rlSaran(el)};
 const capTag=c=>{const e=tag.length?'👥 '+tag.map(u=>'@'+u).join(' '):'';return e?(c.slice(0,500-e.length-1)+'\n'+e).trim():c};
 const chip=()=>{const b=$r('#rltp');if(b)b.innerHTML=tag.map(u=>`<button onclick="rlTagHapus('${u}')" aria-label="Hapus tag ${u}">@${u} ✕</button>`).join('')};
 window.rlTagCari=async v=>{const k=v.toLowerCase().replace(/[^a-z0-9_]/g,''),n=++cariKe,b=$r('#rltl');if(!b)return;if(k.length<2)return b.innerHTML='';
@@ -223,12 +247,32 @@ window.rlTagCari=async v=>{const k=v.toLowerCase().replace(/[^a-z0-9_]/g,''),n=+
  b.innerHTML=error?'<small>Pencarian gagal</small>':L.map(x=>`<button onclick="rlTagPilih('${h(x.username)}')">＋ @${h(x.username)}</button>`).join('')||'<small>Tidak ditemukan</small>'};
 window.rlTagPilih=u=>{if(tag.length>=10)return T('Maksimal 10 orang');tag.push(u);cariKe++;$r('#rltq').value='';$r('#rltl').innerHTML='';chip()};
 window.rlTagHapus=u=>{tag=tag.filter(x=>x!=u);chip()};
-window.rlTagBuka=async u=>{const{data}=await SB().from('profiles').select('id').eq('username',u).maybeSingle();if(!data)return T('@'+u+' tidak ditemukan');rlUser(data.id)};
+// tap @username -> profil pengguna
+window.rlTagBuka=async u=>{
+ const sb=SB(),{data:p,error}=await sb.from('profiles').select('id,username,avatar').eq('username',u).maybeSingle();
+ if(error)return T('Gagal memuat profil');if(!p)return T('@'+u+' tidak ditemukan');
+ const saya=ME().id,sendiri=p.id==saya;
+ const[n,fr,fg,aku]=await Promise.all([
+  sb.from('posts').select('id',{count:'exact',head:true}).eq('owner',p.id).like('media_path','%.reel'),
+  sb.from('follows').select('follower',{count:'exact',head:true}).eq('following',p.id),
+  sb.from('follows').select('following',{count:'exact',head:true}).eq('follower',p.id),
+  sb.from('follows').select('following').eq('follower',saya).eq('following',p.id)]);
+ let ikut=!!(aku.data&&aku.data.length);ikut?FL.add(p.id):FL.delete(p.id);
+ const angka=(r,l)=>`<span><b style="display:block;font-size:18px">${r.error?'–':fmt(r.count||0)}</b><small>${l}</small></span>`;
+ sheet(`<div style="text-align:center;padding:4px 16px 16px">
+ <div style="width:88px;height:88px;margin:0 auto 8px;border-radius:50%;overflow:hidden;background:#14b8c4;color:#fff;display:flex;align-items:center;justify-content:center;font-size:34px">${p.avatar?`<img alt="" style="width:100%;height:100%;object-fit:cover" src="${h(NX_SERVER.url+'/storage/v1/object/public/avatars/'+p.avatar)}">`:h(p.username.charAt(0).toUpperCase())}</div>
+ <h3>@${h(p.username)}</h3>
+ <div style="display:flex;justify-content:space-around;margin:12px 0">${angka(n,'Reel')}${angka(fr,'Pengikut')}${angka(fg,'Mengikuti')}</div>
+ <div class="fdf">${sendiri?'':`<button class="btn" id="pfi">${ikut?'Mengikuti ✓':'Ikuti'}</button><button class="btn g" id="pfc">Kirim pesan</button>`}<button class="btn g" id="pfr">Lihat Reels</button></div></div>`);
+ $r('#pfr').onclick=()=>{sheetX();rlUser(p.id)};
+ if(sendiri)return;
+ $r('#pfi').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;await rlFollow(p.id);btn.disabled=false;btn.textContent=FL.has(p.id)?'Mengikuti ✓':'Ikuti'};
+ $r('#pfc').onclick=()=>{const c=NXO.contact(p.username,p.id);save();render();sheetX();rlClose();openChat(c)}};
 
 window.rlNew=()=>{
  if(!SB()||!ME())return T('Masuk dengan akun dulu untuk membuat Reel');
  pick=null;tag=[];
- sheet(`<h3>Reel baru</h3><div class="fdf"><input type="file" accept="video/*" onchange="rlPick(this)"><video id="rlpv" playsinline muted controls hidden style="width:100%;max-height:260px;border-radius:12px;background:#000"></video><textarea class="fld" id="rlcap" maxlength="500" rows="2" placeholder="Tulis caption…"></textarea><input class="fld" id="rltq" placeholder="🏷️ Tandai orang (ketik username)" autocomplete="off" autocapitalize="none" oninput="rlTagCari(this.value)"><div id="rltl" class="rltg"></div><div id="rltp" class="rltg"></div><p class="mu">Maks. ${MAXMB} MB dan ${MAXSEC} detik. Terlihat oleh semua pengguna ChatHub.</p><button class="btn" id="rlgo" onclick="rlPost()">Bagikan</button></div>`)};
+ sheet(`<h3>Reel baru</h3><div class="fdf"><input type="file" accept="video/*" onchange="rlPick(this)"><video id="rlpv" playsinline muted controls hidden style="width:100%;max-height:260px;border-radius:12px;background:#000"></video><textarea class="fld" id="rlcap" maxlength="500" rows="3" placeholder="Tulis caption… pakai @ untuk tag orang, # untuk tagar" oninput="rlSaran(this)" onclick="rlSaran(this)"></textarea><div class="rltg"><button type="button" onclick="rlSisip('@')">@ Tag orang</button><button type="button" onclick="rlSisip('#')"># Tagar</button></div><div id="rlsr" class="rltg"></div><input class="fld" id="rltq" placeholder="🏷️ Tandai orang (ketik username)" autocomplete="off" autocapitalize="none" oninput="rlTagCari(this.value)"><div id="rltl" class="rltg"></div><div id="rltp" class="rltg"></div><p class="mu">Maks. ${MAXMB} MB dan ${MAXSEC} detik. Terlihat oleh semua pengguna ChatHub.</p><button class="btn" id="rlgo" onclick="rlPost()">Bagikan</button></div>`)};
 window.rlPick=el=>{
  const f=el.files[0];if(!f)return;pick=null;
  if(!/^video\//.test(f.type))return T('Pilih file video');
@@ -252,3 +296,5 @@ document.addEventListener('visibilitychange',()=>{if(!$r('#rl'))return;const e=v
  if(!v)return;if(document.hidden)v.pause();else if(!e.classList.contains('paused'))play(v)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$r('#rl')&&!$r('#sheet.on'))rlClose()});
 })();
+// gaya tombol saran/tag
+document.head.insertAdjacentHTML('beforeend','<style>.rltg{display:flex;flex-wrap:wrap;gap:6px}.rltg:empty{display:none}.rltg button{width:auto;border:1px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:6px 12px;font-size:13px}</style>');
