@@ -82,7 +82,7 @@ const item=p=>`<section class="rls" id="rl-${p.id}">
  <button aria-label="Bagikan" onclick="rlShare('${p.id}')"><span>↗️</span><small>Bagikan</small></button>
  ${p.owner==ME().id?`<button aria-label="Hapus Reel" onclick="rlDel('${p.id}')"><span>🗑️</span><small>Hapus</small></button>`:''}
 </div>
-<div class="rlcap"><b onclick="rlUser('${p.owner}')">@${h(who(p.owner))}</b><small class="rlw"></small>${p.caption?`<p>${h(p.caption)}</p>`:''}</div>
+<div class="rlcap"><b onclick="rlUser('${p.owner}')">@${h(who(p.owner))}</b><small class="rlw"></small>${p.caption?`<p>${tautTag(p.caption)}</p>`:''}</div>
 <div class="rlpa">▶</div></section>`;
 
 window.rlMeta=v=>{v.parentNode.classList.toggle('wide',v.videoWidth>v.videoHeight)};
@@ -105,7 +105,10 @@ function win(i){vids().forEach((el,j)=>{const v=el.querySelector('video'),d=Math
  if(d<=1){if(!v.getAttribute('src')&&v.dataset.s){v.muted=M;v.src=v.dataset.s}}
  else if(d>2&&v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}})}
 function play(v){v.muted=M;const pr=v.play();
- if(pr&&pr.catch)pr.catch(()=>{if(!v.muted){M=true;mi();v.muted=true;v.play().catch(()=>{})}})}
+ // hanya kalau browser memblokir suara; video yang terpotong karena digeser (AbortError) diabaikan.
+ // Pilihan suara (M) tidak diubah, jadi reel berikutnya tetap dicoba dengan suara.
+ if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name=='NotAllowedError'&&!v.muted){v.muted=true;v.play().catch(()=>{});T('Ketuk video untuk menyalakan suara')}})}
+const bisu=v=>v&&v.muted&&!M&&!v.paused;
 function activate(i){
  if(i<0||i==cur)return;
  const L=vids();cur=i;win(i);
@@ -113,7 +116,7 @@ function activate(i){
  const v=L[i]&&L[i].querySelector('video');if(v){L[i].classList.remove('paused');play(v)}
  if(i>=L.length-3)load()}
 const mi=()=>{const b=$r('#rlm');if(b)b.innerHTML=M?IK.mute:IK.vol};
-window.rlMute=()=>{M=!M;try{localStorage.setItem('nexora_rl_mute',M?'1':'0')}catch(e){}
+window.rlMute=()=>{const c=vids()[cur]&&vids()[cur].querySelector('video');if(bisu(c)){c.muted=false;return}M=!M;try{localStorage.setItem('nexora_rl_mute',M?'1':'0')}catch(e){}
  document.querySelectorAll('#rlf video').forEach(v=>v.muted=M);mi();
  const v=vids()[cur]&&vids()[cur].querySelector('video');if(v&&v.paused)play(v)};
 
@@ -122,6 +125,7 @@ window.rlTap=(id,ev)=>{
  const n=Date.now();
  if(lid==id&&n-lt<300){clearTimeout(tm);lt=0;heart(id,ev);rlLike(id,true);return}
  lt=n;lid=id;tm=setTimeout(()=>{const v=vid(id);if(!v)return;
+  if(bisu(v)){v.muted=false;return}
   if(v.paused){play(v);v.parentNode.classList.remove('paused')}else{v.pause();v.parentNode.classList.add('paused')}},300)};
 function heart(id,ev){const e=$r('#rl-'+id);if(!e)return;const r=e.getBoundingClientRect(),s=document.createElement('span');
  s.className='rlhrt';s.textContent='❤️';s.style.left=(ev.clientX-r.left)+'px';s.style.top=(ev.clientY-r.top)+'px';e.appendChild(s);setTimeout(()=>s.remove(),800)}
@@ -208,10 +212,23 @@ window.rlDel2=async id=>{
   if(nx&&nx.classList.contains('rls'))nx.scrollIntoView();else $r('#rlf').innerHTML='<p class="rlmsg">Belum ada Reel.</p>'}
  T('Reel dihapus')};
 
+// ---------- tag orang: disimpan sebagai @username di caption (tanpa tabel baru) ----------
+let tag=[],cariKe=0;
+const tautTag=c=>h(c).replace(/(^|\s)@([a-z0-9_]{3,20})(?![a-z0-9_])/gi,(x,a,u)=>`${a}<a class="rltag" role="button" onclick="event.stopPropagation();rlTagBuka('${u.toLowerCase()}')">@${u}</a>`);
+const capTag=c=>{const e=tag.length?'👥 '+tag.map(u=>'@'+u).join(' '):'';return e?(c.slice(0,500-e.length-1)+'\n'+e).trim():c};
+const chip=()=>{const b=$r('#rltp');if(b)b.innerHTML=tag.map(u=>`<button onclick="rlTagHapus('${u}')" aria-label="Hapus tag ${u}">@${u} ✕</button>`).join('')};
+window.rlTagCari=async v=>{const k=v.toLowerCase().replace(/[^a-z0-9_]/g,''),n=++cariKe,b=$r('#rltl');if(!b)return;if(k.length<2)return b.innerHTML='';
+ const{data,error}=await SB().from('profiles').select('id,username').ilike('username',k+'%').limit(6);if(n!=cariKe)return;
+ const L=(data||[]).filter(x=>x.username&&x.id!=ME().id&&!tag.includes(x.username));
+ b.innerHTML=error?'<small>Pencarian gagal</small>':L.map(x=>`<button onclick="rlTagPilih('${h(x.username)}')">＋ @${h(x.username)}</button>`).join('')||'<small>Tidak ditemukan</small>'};
+window.rlTagPilih=u=>{if(tag.length>=10)return T('Maksimal 10 orang');tag.push(u);cariKe++;$r('#rltq').value='';$r('#rltl').innerHTML='';chip()};
+window.rlTagHapus=u=>{tag=tag.filter(x=>x!=u);chip()};
+window.rlTagBuka=async u=>{const{data}=await SB().from('profiles').select('id').eq('username',u).maybeSingle();if(!data)return T('@'+u+' tidak ditemukan');rlUser(data.id)};
+
 window.rlNew=()=>{
  if(!SB()||!ME())return T('Masuk dengan akun dulu untuk membuat Reel');
- pick=null;
- sheet(`<h3>Reel baru</h3><div class="fdf"><input type="file" accept="video/*" onchange="rlPick(this)"><video id="rlpv" playsinline muted controls hidden style="width:100%;max-height:260px;border-radius:12px;background:#000"></video><textarea class="fld" id="rlcap" maxlength="500" rows="2" placeholder="Tulis caption…"></textarea><p class="mu">Maks. ${MAXMB} MB dan ${MAXSEC} detik. Terlihat oleh semua pengguna ChatHub.</p><button class="btn" id="rlgo" onclick="rlPost()">Bagikan</button></div>`)};
+ pick=null;tag=[];
+ sheet(`<h3>Reel baru</h3><div class="fdf"><input type="file" accept="video/*" onchange="rlPick(this)"><video id="rlpv" playsinline muted controls hidden style="width:100%;max-height:260px;border-radius:12px;background:#000"></video><textarea class="fld" id="rlcap" maxlength="500" rows="2" placeholder="Tulis caption…"></textarea><input class="fld" id="rltq" placeholder="🏷️ Tandai orang (ketik username)" autocomplete="off" autocapitalize="none" oninput="rlTagCari(this.value)"><div id="rltl" class="rltg"></div><div id="rltp" class="rltg"></div><p class="mu">Maks. ${MAXMB} MB dan ${MAXSEC} detik. Terlihat oleh semua pengguna ChatHub.</p><button class="btn" id="rlgo" onclick="rlPost()">Bagikan</button></div>`)};
 window.rlPick=el=>{
  const f=el.files[0];if(!f)return;pick=null;
  if(!/^video\//.test(f.type))return T('Pilih file video');
@@ -225,7 +242,7 @@ window.rlPost=async()=>{
  const sb=SB(),m=ME(),path=m.id+'/'+Date.now()+'.reel';
  try{
   let{error}=await sb.storage.from('posts').upload(path,pick,{contentType:pick.type||'video/mp4'});if(error)throw error;
-  ({error}=await sb.from('posts').insert({owner:m.id,media_path:path,caption:$r('#rlcap').value.trim()||null}));
+  ({error}=await sb.from('posts').insert({owner:m.id,media_path:path,caption:capTag($r('#rlcap').value.trim())||null}));
   if(error){await sb.storage.from('posts').remove([path]);throw error}
   sheetX();T('Reel dibagikan');
   if($r('#rl'))rlOpen(mineOnly);else rlOpen()}
