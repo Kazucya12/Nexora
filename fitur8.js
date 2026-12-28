@@ -75,7 +75,7 @@ function skFav(id){const m=fm(id);if(!m||!m.stk)return;if(m.stk.length>=5e4)retu
 const sn1=window.snd;window.snd=()=>{const i=$('#mi'),v=i?i.value:'',td=cur==NOTE&&/^\[\] /.test(v);if(td)i.value=v.slice(3);const L=(M[cur]||[]).length;sn1();if(td&&M[NOTE].length>L){M[NOTE][M[NOTE].length-1].td=1;save();keep(draw)}};
 function tdT(id){const m=fm(id);if(!m)return;m.dn=!m.dn;save();keep(draw)}
 const b0=window.bub;window.bub=m=>{if(!m||m.sys||m.del)return b0(m);
- if(m.once)return b0({...m,img:0,x:m.vu?'🔥 Foto sekali lihat · sudah dibuka':'👁️ Foto sekali lihat · ketuk untuk membuka'}).replace(/onclick="mact\(event,'[^']*'\)"/,`onclick="vOnce('${m.id}')"`);
+ if(m.once)return b0({...m,img:0,vid:0,x:m.vu?'🔥 Foto sekali lihat · sudah dibuka':'👁️ Foto sekali lihat · ketuk untuk membuka'}).replace(/onclick="mact\(event,'[^']*'\)"/,`onclick="vOnce('${m.id}')"`);
  let h=b0(m);if(m.td)h=h.replace(/^(<div class="b )([^>]*>)/,(a,x,y)=>`${x}${m.dn?'tdd ':''}${y}<button class="tdc" aria-label="Selesai" onclick="tdT('${m.id}')">${m.dn?'☑':'☐'}</button> `);return h};
 
 // ---------- 10. Statistik chat ----------
