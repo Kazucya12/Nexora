@@ -22,8 +22,9 @@ function rapi(p){
 const nav=a=>NV.map(n=>`<button data-t="${n[0]}" class="${a===n[0]?'on':''}" onclick="rlClose();${n[3]}"><span>${ic(I[n[1]])}</span>${n[2]}</button>`).join('');
 // Tombol pintasan (+, pojok kanan bawah): panel berisi semua isi Beranda lama (Buat, Sosial, Konten, Alat, Reel populer, Trending)
 const ik=d=>`<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></i>`;
-const BUAT=[['M4 4h16v12H9l-5 4z','Chat baru',"sub('kon')"],['M9 11a4 4 0 100-8 4 4 0 000 8M2 21c1-8 13-8 14 0M19 8v6M16 11h6','Grup baru',"sub('grup')"],['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z','Pindai QR','qrOpen()'],['M3 10v4h4l8 5V5L7 10zM18 9a4 4 0 010 6','Siaran','blPage()'],['M3 6h6l2 2h10v11H3z','Folder baru','foNew()'],['M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01','Posting foto','fdNew()'],['M4 5h16v14H4zM10 9l5 3-5 3z','Reel baru','rlNew()'],['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8v8M8 12h8','Status baru','sw(4)']];
+const BUAT=[['M4 4h16v12H9l-5 4zM12 7v6M9 10h6','Tambah chat','tambahChat()'],['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z','Pindai QR','qrOpen()'],['M3 10v4h4l8 5V5L7 10zM18 9a4 4 0 010 6','Siaran','blPage()'],['M3 6h6l2 2h10v11H3z','Folder baru','foNew()'],['M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15 8h.01','Posting foto','fdNew()'],['M4 5h16v14H4zM10 9l5 3-5 3z','Reel baru','rlNew()'],['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 8v8M8 12h8','Status baru','sw(4)']];
 function tutup58(){const p=q('#plus58');if(!p)return;p.classList.remove('on');setTimeout(()=>{if(!p.classList.contains('on'))p.innerHTML=''},300)}
+window.tambahChat=()=>sheet('<h3>Tambah chat</h3>'+sr('💬','Mulai chat baru','',"sub('kon')")+sr('👥','Grup baru','',"sub('grup')"));
 window.buat56=()=>{
  let p=q('#plus58');
  if(!p){p=document.createElement('div');p.id='plus58';q('#app').appendChild(p);
@@ -35,7 +36,9 @@ window.buat56=()=>{
  try{d.innerHTML=window.exp48()}catch(e){d.innerHTML='<div class="body"></div>'}
  const body=d.querySelector('.body')||d;
  body.querySelectorAll('.c48').forEach(b=>{const n=b.querySelector('b');if(n&&/^(Buat Reel|Reels)$/.test(n.textContent.trim()))b.remove()});
- const buat='<h4>Buat</h4><div class="g48 k57">'+BUAT.map(x=>`<button class="c48" onclick="${x[2]}">${ik(x[0])}<b>${x[1]}</b></button>`).join('')+'</div>';
+ // kelompok Sosial dilebur ke Buat
+ const sos=[];body.querySelectorAll('h4').forEach(h=>{if(h.textContent.trim()!='Sosial')return;const g=h.nextElementSibling;if(g){sos.push(...g.querySelectorAll('.c48'));g.remove()}h.remove()});
+ const buat='<h4>Buat &amp; Sosial</h4><div class="g48 k57">'+BUAT.map(x=>`<button class="c48" onclick="${x[2]}">${ik(x[0])}<b>${x[1]}</b></button>`).join('')+sos.map(b=>b.outerHTML).join('')+'</div>';
  p.innerHTML=`<div class="pb58"></div><div class="pbx58" role="dialog" aria-label="Menu pintasan"><div class="ph58"><h3>Pintasan</h3><button class="ib" aria-label="Cari" onclick="gsOpen()">🔎</button><button class="ib" data-x58 aria-label="Tutup">✕</button></div><div class="body">${buat}${body.innerHTML}</div></div>`;
  rapi(p);p.classList.add('on')};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){const p=q('#plus58.on');if(p&&!q('#sheet.on')){tutup58()}}});
