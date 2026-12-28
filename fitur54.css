@@ -36,3 +36,23 @@ body:has(#rl) #nxmode{display:none!important}
 .rlph img{width:100%;height:100%;object-fit:cover}
 .rlr .rlfo{position:absolute;bottom:-9px;left:12px;min-width:24px;width:24px;height:24px;padding:0;justify-content:center;border-radius:50%;background:var(--ac)}
 .rlcap b{cursor:pointer}.rlw{margin-left:10px;opacity:.8}
+
+/* komentar reel: HP = lembar bawah (video tetap terlihat), web = panel kanan */
+#sheet:has(#fdcl) .sbox{display:flex;flex-direction:column;height:68%;overflow:hidden}
+.kmh{display:flex;align-items:center;gap:8px;padding:0 16px 6px}.kmh h3{margin:0;padding:0;flex:1}.kmh span{font-size:12px;opacity:.6}
+#sheet #fdcl{flex:1;min-height:0;max-height:none;overflow-y:auto;padding:0 16px}
+.kmr{display:flex;gap:10px;padding:9px 0}.kmr.anak{padding-left:46px}
+.kma{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;font:700 12px sans-serif}
+.kmt{flex:1;min-width:0;overflow-wrap:anywhere}.kmt small{opacity:.55}.kmt>div{margin:2px 0}.kmt audio{max-width:100%}
+.kmt button,.kml{border:0;background:none;color:var(--ac);font-weight:600;font-size:12px;padding:4px 12px 4px 0;cursor:pointer}
+.kml{display:block;margin-left:46px}.kmx{border:0;background:none;opacity:.5;align-self:center;cursor:pointer}
+#rlre,#rlpn{padding:0 16px}
+.kmi{display:flex;align-items:center;gap:8px;padding:10px 12px 0;border-top:1px solid #8883}
+.kmf{flex:1;min-width:0;display:flex;align-items:center;border-radius:22px;background:var(--in);padding:0 6px}
+.kmf input{flex:1;min-width:0;border:0;background:none;color:inherit;padding:11px 8px;outline:0;font-size:16px}
+.kmf button{border:0;background:none;padding:4px;font-size:16px;cursor:pointer}
+#kk{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--ac);color:#fff;cursor:pointer}
+@media(min-width:900px){
+ #sheet:has(#fdcl) .sbox{left:auto;top:0;width:400px;max-width:400px;margin:0;height:100%;max-height:100%;border-radius:18px 0 0 18px;background:#1c1c1e;color:#eee;--in:#333336;animation:kmsamping .25s ease-out}
+}
+@keyframes kmsamping{from{transform:translateX(100%)}}
