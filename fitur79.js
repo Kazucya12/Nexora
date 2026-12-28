@@ -19,12 +19,12 @@ function lacak(){if(!S.ar)return;if(!fd)return wajah();if(still||!vid||!vid.vide
  const x=(a[0]+b[0])/2+Math.sin(rot)*naik,y=(a[1]+b[1])/2-Math.cos(rot)*naik,it=items.find(i=>i.ar);if(!it)return;
  const h=mata?.5:1;it.x+=(x-it.x)*h;it.y+=(y-it.y)*h;it.s+=(lebar*.55-it.s)*h;it.rot=rot;mata=1}
 let pick=0,song=null,sac,src,hasil=[],minta=0;
-const api=async p=>{const r=await fetch((window.NX_API_BASE||'')+'/api/jiosaavn?'+p);if(!r.ok)throw 0;return r.json()};
+const api=async p=>{const r=await fetch((window.NX_API_BASE||'')+'/api/jiosaavn?'+p);const j=await r.json().catch(()=>null);if(!r.ok||!j)throw (j&&j.error?j.error+(j.detail?' ('+j.detail+')':''):'server /api tidak menjawab, kode '+r.status);return j};
 const bersih=s=>String(s||'').replace(/[<>&"]/g,'');
 const diam=()=>{try{src&&src.stop()}catch(e){}src=null};
 async function cari(){const k=q('#k79').value.trim(),box=q('#h79');if(!k)return;box.textContent='Mencari…';
  try{hasil=await api('action=search&q='+encodeURIComponent(k));box.innerHTML=hasil.length?hasil.slice(0,15).map((s,i)=>`<button data-j="${i}" style="display:block;width:100%;text-align:left;padding:10px 4px"><b>${bersih(s.title)}</b><br>${bersih(s.artist)}</button>`).join(''):'Lagu tidak ditemukan'}
- catch(e){box.textContent='Gagal mencari lagu. Cek koneksi.'}}
+ catch(e){box.textContent='Gagal mencari lagu: '+(typeof e=='string'?e:'tidak bisa menghubungi server')}}
 async function ambil(s){const my=++minta;diam();T('Mengambil lagu…');
  try{sac=sac||new AudioContext();sac.resume();const d=await api('action=song&id='+encodeURIComponent(s.id));const r=await fetch(d.url);if(!r.ok)throw 0;const buf=await sac.decodeAudioData(await r.arrayBuffer());
   if(my!=minta||!q('#s79'))return;song={buf,start:0,name:s.title+' · '+s.artist};panel('lg')}catch(e){T('Lagu ini tidak bisa diambil')}}
@@ -159,8 +159,8 @@ async function campur(s){if(sibuk)return;if(!asli)return T('Pilih video dulu');
  const info=q('#rls'),go=q('#rlgo'),mulai=Math.max(0,+q('#rlm').value||0);let au,r;sibuk=1;go.disabled=true;info.textContent='Mengambil lagu…';
  const v=document.createElement('video'),u=URL.createObjectURL(asli);
  try{sac=sac||new AudioContext();await sac.resume();
-  const d=await api('action=song&id='+encodeURIComponent(s.id)),res=await fetch(d.url);if(!res.ok)throw 0;
-  const buf=await sac.decodeAudioData(await res.arrayBuffer());
+  let data;if(s.file)data=await s.file.arrayBuffer();else{const d=await api('action=song&id='+encodeURIComponent(s.id)),res=await fetch(d.url);if(!res.ok)throw 0;data=await res.arrayBuffer()}
+  const buf=await sac.decodeAudioData(data);
   v.muted=v.playsInline=true;v.src=u;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});
   const c=document.createElement('canvas'),k=Math.min(1,720/v.videoWidth),x=c.getContext('2d');c.width=v.videoWidth*k&~1;c.height=v.videoHeight*k&~1;
   const out=c.captureStream(30),dst=sac.createMediaStreamDestination();out.addTrack(dst.stream.getAudioTracks()[0]);
@@ -175,10 +175,11 @@ async function campur(s){if(sibuk)return;if(!asli)return T('Pilih video dulu');
  }catch(e){if(info.isConnected)info.textContent='Lagu gagal ditambahkan. Coba lagu lain.'}
  finally{try{au&&au.stop()}catch(e){}if(r&&r.state!='inactive')r.stop();v.pause();URL.revokeObjectURL(u);sibuk=0;go.disabled=false}}
 const rn=window.rlNew;window.rlNew=async()=>{asli=null;await rn();const cap=q('#rlcap');if(!cap||q('#rlk'))return;
- cap.insertAdjacentHTML('beforebegin','<div style="display:flex;gap:8px"><input class="fld" id="rlk" placeholder="🎶 Cari lagu"><button class="btn" id="rlc" style="width:auto">Cari</button></div><input class="fld" id="rlm" type="number" min="0" placeholder="Mulai lagu dari detik ke- (opsional)"><div id="rls"></div><div id="rlh" style="max-height:180px;overflow:auto"></div>');
+ cap.insertAdjacentHTML('beforebegin','<div style="display:flex;gap:8px"><input class="fld" id="rlk" placeholder="🎶 Cari lagu"><button class="btn" id="rlc" style="width:auto">Cari</button></div><input class="fld" id="rlm" type="number" min="0" placeholder="Mulai lagu dari detik ke- (opsional)"><label class="btn g" style="display:block;text-align:center;cursor:pointer">📁 Lagu dari HP<input type="file" id="rlf" accept="audio/*" hidden></label><div id="rls"></div><div id="rlh" style="max-height:180px;overflow:auto"></div>');
  q('#rlc').onclick=async()=>{const k=q('#rlk').value.trim(),box=q('#rlh');if(!k)return;box.textContent='Mencari…';
   try{daftar=await api('action=search&q='+encodeURIComponent(k));box.innerHTML=daftar.slice(0,10).map((s,i)=>`<button data-i="${i}" style="display:block;width:100%;text-align:left;padding:9px 0;border:0;background:none;color:inherit"><b>${bersih(s.title)}</b><br><small>${bersih(s.artist)}</small></button>`).join('')||'Lagu tidak ditemukan'}
-  catch(e){box.textContent='Gagal mencari lagu'}};
+  catch(e){box.textContent='Gagal mencari lagu: '+(typeof e=='string'?e:'tidak bisa menghubungi server')+'. Kamu tetap bisa pakai "Lagu dari HP".'}};
+ q('#rlf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>15e6)return T('Audio maksimal 15 MB');campur({file:f,title:f.name.replace(/\.\w+$/,'').replace(/[<>&"]/g,'')})};
  q('#rlh').onclick=e=>{const b=e.target.closest('[data-i]');if(b){q('#rlh').textContent='';campur(daftar[+b.dataset.i])}}};
 const sn=window.snew;window.snew=()=>{sn();const b=q('#nxc-go');if(b){b.onclick=open;b.textContent='✨ Studio Story & Reel';b.style.cssText+=';position:static;display:block;width:100%;margin:14px 0;background:var(--ac)';q('#nxp .nxp-b')?.appendChild(b)}};
 })();
