@@ -77,18 +77,28 @@ function ttApply(g,mk,i,theirs){const b=[...g.b];b[i]=mk;g.l=i;g.at=theirs?Date.
 function rpsRes(g){if(g.pm<0||g.po<0)return;g.r.push([g.pm,g.po]);g.pm=g.po=-1;const sc=rpsSc(g.r);if(sc[0]>=2)g.s=1;else if(sc[1]>=2)g.s=2;else if(g.r.length>=7)g.s=sc[0]>sc[1]?1:sc[1]>sc[0]?2:3;g.at=Date.now()}
 // dipanggil fitur12.js: game baru dari lawan, dan langkah lawan (atau pemutaran ulang langkah sendiri)
 window.gmIn=(g,out)=>{const k=g&&g.k;if(k=='ttt')return{k:'ttt',b:'         ',s:0,l:-1,at:0,on:1,p:out?'X':'O'};if(k=='rps')return{k:'rps',r:[],s:0,at:0,on:1,pm:-1,po:-1};if(k=='tod')return gClean({k:'tod',t:g.t,q:g.q});return null};
-window.gmRecv=(m,pm,out)=>{const g=gClean(m.gm);if(!g||!g.on||g.s)return;const n=pm.n|0,i=+pm.i;
+window.gmRecv=(m,pm,out)=>{const g=gClean(m.gm);
+ if(g&&g.k=='tod'){if(pm.o||g.a||g.lw)return;const a=String(pm.a||'').trim().slice(0,500);if(a)g.a=a;else if(pm.lw)g.lw=1;else return;m.gm=g;return}
+ if(!g||!g.on||g.s)return;const n=pm.n|0,i=+pm.i;
  if(g.k=='ttt'){const cnt=[...g.b].filter(c=>c!=' ').length,mk=cnt%2?'O':'X';if(n!==cnt||!(i>=0&&i<9)||g.b[i]!=' '||(pm.o?'X':'O')!=mk)return;ttApply(g,mk,i,!out)}
  else if(g.k=='rps'){if(n!==g.r.length||!(i>=0&&i<3))return;if(out){if(g.pm>=0)return;g.pm=i}else{if(g.po>=0)return;g.po=i}rpsRes(g)}
  else return;m.gm=g};
 function gClean(g){if(!g||typeof g!='object')return null;const s=num(g.s,0,3,0)|0,at=num(g.at,0,9e15,0);
  if(g.k=='ttt'){const b=String(g.b||'').slice(0,9).padEnd(9,' ').replace(/[^XO ]/g,' ');return{k:'ttt',b,s,l:num(g.l,-1,8,-1)|0,at,on:g.on?1:0,p:g.p=='O'?'O':'X'}}
  if(g.k=='rps'){const r=(Array.isArray(g.r)?g.r:[]).slice(0,7).map(x=>Array.isArray(x)?[num(x[0],0,2,0)|0,num(x[1],0,2,0)|0]:[0,0]);return{k:'rps',r,s,at,on:g.on?1:0,pm:num(g.pm,-1,2,-1)|0,po:num(g.po,-1,2,-1)|0}}
- if(g.k=='tod'&&(g.t=='j'||g.t=='b'))return{k:'tod',t:g.t,q:String(g.q||'').slice(0,200)};return null}
+ if(g.k=='tod'&&(g.t=='j'||g.t=='b'))return{k:'tod',t:g.t,q:String(g.q||'').slice(0,200),a:String(g.a||'').slice(0,500),lw:g.lw?1:0};return null}
 function gHtml(m,g){const id=m.id,again=g.s?`<button class="tcb" onclick="gmAgain('${id}')">🔁 Main lagi</button>`:'';
  if(g.k=='ttt'){const b=[...g.b],w=g.s==1||g.s==2?tw(b):null;return `<div class="gm"><b>❌⭕ Tic-Tac-Toe</b><div class="tt">${b.map((c,i)=>`<button class="tc${w&&w.includes(i)?' w':''}${g.l===i&&Date.now()-g.at<1500?' lm':''}" ${g.s||c!=' '?'disabled':''} aria-label="Kotak ${i+1}${c!=' '?' '+c:''}" onclick="gmTap('${id}',${i})">${c=='X'?'❌':c=='O'?'⭕':''}</button>`).join('')}</div><span class="mu">${g.s?GS[g.s]:g.on?(tTurn(g)?'Giliranmu ('+(g.p=='O'?'⭕':'❌')+')':'Giliran lawan'):'Giliranmu (❌)'} · lawan: ${g.on?'online':'bot lokal'}</span>${again}</div>`}
  if(g.k=='rps'){const sc=rpsSc(g.r);return `<div class="gm"><b>✊✋✌️ Suit · duluan 2 poin</b><div class="rps">${[0,1,2].map(i=>`<button ${g.s||(g.on&&g.pm>=0)?'disabled':''} aria-label="${RN[i]}" onclick="gmTap('${id}',${i})">${RE[i]}</button>`).join('')}</div><div class="rr">${g.r.map(r=>`<span>${RE[r[0]]} vs ${RE[r[1]]} · ${r[0]==r[1]?'seri':(r[0]-r[1]+3)%3==1?'menang':'kalah'}</span>`).join('')}</div><span class="mu">Kamu ${sc[0]} : ${sc[1]} ${g.on?'lawan':'bot'}${g.s?' · '+GS[g.s]:g.on&&g.pm>=0?' · menunggu lawan…':''}</span>${again}</div>`}
- return `<div class="gm tod t${g.t}"><b>${g.t=='j'?'🫣 JUJUR':'🔥 BERANI'}</b><p>${sx(g.q)}</p><button class="tcb" onclick="gmAgain('${id}')">🎲 Acak lagi</button></div>`}
+ const b=(t,f)=>`<button class="tcb" onclick="${f}">${t}</button>`,done=g.a||g.lw;
+ const isi=g.a?`<p>💬 ${sx(g.a)}</p>`:g.lw?'<span class="mu">⏭️ Pertanyaan dilewati</span>':m.me?'<span class="mu">⏳ Menunggu jawaban…</span>':'';
+ const aksi=done?(m.me?'':b('🔄 Giliranku bertanya',`gmNew('${g.t}')`)):m.me?'':`<div style="display:flex;gap:8px">${b('✍️ Jawab',`gmJawab('${id}')`)}${b('⏭️ Lewati',`gmLewat('${id}')`)}</div>`;
+ return `<div class="gm tod t${g.t}"><b>${g.t=='j'?'🫣 JUJUR':'🔥 BERANI'}</b><p>${sx(g.q)}</p>${isi}${aksi}</div>`}
+function todKirim(id,x){const m=fm(id);if(!m||m.me||m.del||blk(cur))return;const g=gClean(m.gm);if(!g||g.k!='tod'||g.a||g.lw)return;if(!gOn())return T('Kontak belum online');
+ if(x.a)g.a=x.a;else g.lw=1;m.gm=g;save();keep(draw);if(window.gmSend)gmSend(m,x)}
+function gmJawab(id){if(selmode())return;sheet(`<h3>✍️ Jawabanmu</h3><div class="pad" style="gap:8px"><textarea class="fld" id="tja" maxlength="500" placeholder="Tulis jawaban jujurmu…"></textarea><button class="btn" onclick="gmJawabOk('${id}')">Kirim</button></div>`)}
+function gmJawabOk(id){const v=$('#tja').value.trim();if(!v)return T('Tulis jawaban dulu');sheetX();todKirim(id,{a:v})}
+function gmLewat(id){if(selmode())return;todKirim(id,{lw:1})}
 function gameSheet(){if(blk(cur))return;if(!gOn())return T('Game hanya bisa dimainkan dengan kontak online');sheet('<h3>🎮 Main bareng</h3><p class="mu">'+(gOn()?'Main langsung melawan kontak chat ini (online).':'Lawan mainnya bot lokal sampai server tersambung.')+'</p>'+sr('❌','Tic-Tac-Toe','Kamu ❌ jalan duluan',"gmNew('ttt')")+sr('✊','Suit (batu-gunting-kertas)','Duluan 2 poin',"gmNew('rps')")+sr('🫣','Jujur','Pertanyaan untuk dijawab jujur',"gmNew('j')")+sr('🔥','Berani','Tantangan untuk dilakukan',"gmNew('b')")+sr('🎲','Acak jujur atau berani','',"gmNew(Math.random()<.5?'j':'b')"))}
 function gmNew(k){if(blk(cur))return;const L={ttt:'🎮 Tic-Tac-Toe',rps:'✊ Suit',j:'🫣 Jujur',b:'🔥 Berani'};
  const on=gOn()?1:0,g=k=='ttt'?{k:'ttt',b:'         ',s:0,l:-1,at:0,on,p:'X'}:k=='rps'?{k:'rps',r:[],s:0,at:0,on,pm:-1,po:-1}:{k:'tod',t:k,q:pick(TOD[k])};tambah(cur,{x:L[k],gm:g},L[k])}
