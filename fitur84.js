@@ -1,10 +1,9 @@
-// NEXORA fitur84: Live sederhana (WebRTC), koin berkala, dan gift. Butuh live.sql dijalankan di Supabase.
+// NEXORA fitur84: Live lewat LiveKit, koin berkala, dan gift. Butuh live.sql + live2.sql di Supabase dan env LIVEKIT_* di Vercel.
 (()=>{
-const q=s=>document.querySelector(s),MAKS=6;
+const q=s=>document.querySelector(s);
 const G=[['mawar','🌹',5],['hati','❤️',10],['cokelat','🍫',20],['pesta','🎉',50],['roket','🚀',100],['mahkota','👑',300],['naga','🐉',500]];
 const SB=()=>window.NXO&&NXO.sb&&NXO.sb(),ME=()=>window.NXO&&NXO.mine&&NXO.mine();
 const rpc=async(f,a)=>{const{data,error}=await SB().rpc(f,a);if(error)throw error;return data};
-const ICE=()=>window.NX_ICE||[{urls:'stun:stun.l.google.com:19302'}];
 let koin=0,siapPada=0,L=null,nama='';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const tombol=(x,fn,c)=>{const b=el('button',c,x);b.type='button';b.onclick=fn;return b};
@@ -79,14 +78,13 @@ async function daftar(){if(!SB()||!ME())return T('Masuk dengan akun dulu');q('#l
 
 // ---------- layar live ----------
 function layar(judul,host){const o=el('div');o.id='lv84';o.setAttribute('data-noswipe','');
- const v=el('video');v.autoplay=v.playsInline=true;v.muted=host;if(host)v.style.transform='scaleX(-1)';
+ const v=el('video');v.autoplay=v.playsInline=true;v.muted=true;if(host)v.style.transform='scaleX(-1)';
  const at=el('div','at'),st=el('b','',judul);at.append(tombol(host?'■ Akhiri':'✕ Keluar',()=>tutup()),st,tombol('🪙 '+koin,menu,'koin84'));
  const cm=el('div','cm'),bw=el('div','bw'),i=el('input');i.placeholder='Tulis komentar…';i.maxLength=150;
  const kirim=()=>{const t=i.value.trim();if(!t||!L)return;i.value='';pesan(nama,t);siar('chat',{n:nama,t})};
  i.onkeydown=e=>{if(e.key=='Enter')kirim()};bw.append(i,tombol('➤',kirim));
  o.append(v,at,cm);
- if(!host){const gf=el('div','gf');G.forEach(g=>{const b=tombol(g[1],()=>hadiah(g,b));b.appendChild(el('small','','🪙 '+g[2]));gf.appendChild(b)});o.appendChild(gf);
-  v.onclick=()=>{v.muted=false;v.play()}}
+ if(!host){const gf=el('div','gf');G.forEach(g=>{const b=tombol(g[1],()=>hadiah(g,b));b.appendChild(el('small','','🪙 '+g[2]));gf.appendChild(b)});o.appendChild(gf);}
  o.appendChild(bw);document.body.appendChild(o);return{o,v,st,cm}}
 function pesan(n,t){const c=q('#lv84 .cm');if(!c)return;const d=el('div');d.append(el('b','','@'+String(n).slice(0,30)+' '),String(t).slice(0,150));c.appendChild(d);while(c.children.length>50)c.firstChild.remove();c.scrollTop=c.scrollHeight}
 const siar=(event,payload)=>L&&L.ch.send({type:'broadcast',event,payload});
@@ -94,47 +92,62 @@ function efek(p){const g=G.find(a=>a[0]==p.g);if(!g)return;terbang(g[1],'@'+Stri
 async function hadiah(g,b){if(!L)return;if(koin<g[2])return T('Koin belum cukup');b.disabled=true;
  try{const d=await rpc('send_gift',{p_host:L.host,p_gift:g[0]});koin=d.coins;tampilKoin();const p={g:g[0],n:nama};efek(p);siar('gift',p)}
  catch(e){T('Gift gagal dikirim')}finally{b.disabled=false}}
+// library LiveKit baru dimuat saat Live dipakai, supaya aplikasi tetap ringan dibuka
+let lkJanji;
+const muatLK=()=>window.LivekitClient?Promise.resolve():lkJanji||(lkJanji=new Promise((ok,no)=>{const x=el('script');x.src='livekit.js';x.onload=ok;x.onerror=()=>{lkJanji=0;x.remove();no(Error('Gagal memuat Live, cek koneksi'))};document.head.appendChild(x)}));
+async function tiket(host){const{data}=await SB().auth.getSession();
+ const r=await fetch((window.NX_API_BASE||'')+'/api/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({live:'join',host,token:data&&data.session&&data.session.access_token})});
+ const d=await r.json().catch(()=>({}));if(!d.ok)throw Error(d.error||'Server Live tidak menjawab');return d}
 async function siapkan(host,sebagaiHost,judul){
- const s=L={host,h:sebagaiHost,id:ME().id,pc:{},antre:{},timer:[]};Object.assign(s,layar(judul,sebagaiHost));
+ const s=L={host,h:sebagaiHost,id:ME().id,timer:[]};Object.assign(s,layar(judul,sebagaiHost));
  const{data}=await SB().from('profiles').select('username').eq('id',s.id).maybeSingle();nama=data&&data.username||'pengguna';
  if(L!==s)return;
+ // komentar dan gift tetap lewat Supabase; LiveKit hanya membawa video dan suara
  s.ch=SB().channel('live:'+host,{config:{broadcast:{self:false}}});
  const on=(e,f)=>s.ch.on('broadcast',{event:e},m=>{if(L===s)f(m.payload)});
  on('chat',p=>pesan(p.n,p.t));
  on('gift',p=>{efek(p);if(s.h)setTimeout(dompet,800)});
- on('ice',p=>{if(p.to!=s.id)return;const c=s.pc[p.from];if(c&&c.remoteDescription)c.addIceCandidate(p.c).catch(()=>{});else(s.antre[p.from]=s.antre[p.from]||[]).push(p.c)});
  return{s,on,sambung:()=>new Promise(ok=>s.ch.subscribe(st=>{if(st=='SUBSCRIBED')ok()}))}}
-function buatPC(s,lawan){const c=s.pc[lawan]=new RTCPeerConnection({iceServers:ICE()});c.onicecandidate=e=>e.candidate&&L===s&&siar('ice',{from:s.id,to:lawan,c:e.candidate.toJSON()});return c}
-async function isiAntre(s,id){for(const c of s.antre[id]||[])await s.pc[id].addIceCandidate(c).catch(()=>{});delete s.antre[id]}
-const jumlah=s=>{const n=Object.keys(s.pc).length;s.st.textContent='🔴 LIVE · '+n+' penonton';siar('count',{n})};
-const lepas=(s,id)=>{s.pc[id]?.close();delete s.pc[id];jumlah(s)};
+// buat ruang LiveKit; mengembalikan null kalau pengguna sudah keluar selagi menunggu
+async function ruang(s,opsi){await muatLK();const t=await tiket(s.host);if(L!==s)return null;
+ const K=window.LivekitClient,r=s.room=new K.Room({adaptiveStream:true,dynacast:true,...opsi});
+ r.on(K.RoomEvent.Disconnected,()=>{if(L===s){T('Live terputus');tutup()}});
+ return{K,r,sambung:async()=>{await r.connect(t.url,t.token);if(L===s)return true;r.disconnect();return false}}}
+const gagalLive=(s,e)=>{if(L!==s)return;T(e&&e.message||'Live gagal');tutup()};
 
-async function mulai(){if(L)return;let media;
- try{media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true})}catch(e){return T('Izinkan kamera dan mikrofon dulu')}
- try{await rpc('live_beat')}catch(e){media.getTracks().forEach(t=>t.stop());return T('Live belum siap. Jalankan live.sql di Supabase.')}
- const x=await siapkan(ME().id,true,'🔴 LIVE · 0 penonton');if(!x){media.getTracks().forEach(t=>t.stop());return}
- const{s,on,sambung}=x;s.media=media;s.v.srcObject=media;
- on('join',async p=>{if(s.pc[p.from])lepas(s,p.from);if(Object.keys(s.pc).length>=MAKS)return siar('penuh',{to:p.from});
-  const c=buatPC(s,p.from);media.getTracks().forEach(t=>c.addTrack(t,media));
-  c.onconnectionstatechange=()=>{if(s.pc[p.from]===c&&['failed','closed'].includes(c.connectionState))lepas(s,p.from)};
-  await c.setLocalDescription(await c.createOffer());siar('offer',{to:p.from,sdp:c.localDescription.toJSON()});jumlah(s)});
- on('answer',async p=>{const c=s.pc[p.from];if(!c)return;await c.setRemoteDescription(p.sdp);isiAntre(s,p.from)});
- on('bye',p=>lepas(s,p.from));
- await sambung();s.timer.push(setInterval(()=>rpc('live_beat').catch(()=>{}),15000))}
+async function mulai(){if(L)return;
+ try{await muatLK()}catch(e){return T(e.message)}
+ let trek;
+ try{trek=await window.LivekitClient.createLocalTracks({audio:true,video:{facingMode:'user',resolution:window.LivekitClient.VideoPresets.h540.resolution}})}catch(e){return T('Izinkan kamera dan mikrofon dulu')}
+ const stop=()=>trek.forEach(t=>t.stop());
+ if(L)return stop();
+ try{await rpc('live_beat')}catch(e){stop();return T('Live belum siap. Jalankan live.sql di Supabase.')}
+ const x=await siapkan(ME().id,true,'🔴 LIVE · menyambung…');if(!x)return stop();
+ const{s,sambung}=x;s.trek=trek;trek.find(t=>t.kind=='video')?.attach(s.v);s.v.muted=true;
+ try{const R=await ruang(s);if(!R)return;const{K,r}=R;
+  const hitung=()=>{if(L!==s)return;const n=r.remoteParticipants.size;s.st.textContent='🔴 LIVE · '+n+' penonton';siar('count',{n})};
+  r.on(K.RoomEvent.ParticipantConnected,hitung).on(K.RoomEvent.ParticipantDisconnected,hitung);
+  await sambung();if(!await R.sambung())return;
+  for(const t of trek){await r.localParticipant.publishTrack(t);if(L!==s)return}
+  hitung();s.timer.push(setInterval(()=>{rpc('live_beat').catch(()=>{});hitung()},15000))
+ }catch(e){gagalLive(s,e)}}
 
-async function tonton(host,user){if(L)return;const x=await siapkan(host,false,'@'+user);if(!x)return;const{s,on,sambung}=x;let dapat=0,coba=0;
- on('offer',async p=>{if(p.to!=s.id||dapat)return;dapat=1;const c=buatPC(s,host);c.ontrack=e=>{s.v.srcObject=e.streams[0];s.v.play().catch(()=>{s.v.muted=true;s.v.play();T('Ketuk video untuk menyalakan suara')})};
-  c.onconnectionstatechange=()=>{if(c.connectionState=='failed'){T('Koneksi ke live gagal');tutup()}};
-  await c.setRemoteDescription(p.sdp);await c.setLocalDescription(await c.createAnswer());siar('answer',{from:s.id,sdp:c.localDescription.toJSON()});isiAntre(s,host)});
+async function tonton(host,user){if(L)return;const x=await siapkan(host,false,'@'+user);if(!x)return;const{s,on,sambung}=x;
  on('count',p=>s.st.textContent='@'+user+' · '+p.n+' penonton');
- on('penuh',p=>{if(p.to==s.id){T('Live sudah penuh');tutup()}});
  on('end',()=>{T('Live sudah berakhir');tutup()});
- await sambung();
- const gabung=()=>{if(L!==s||dapat)return;if(++coba>5){T('Host tidak menjawab');return tutup()}siar('join',{from:s.id});s.timer.push(setTimeout(gabung,3000))};gabung()}
+ try{const R=await ruang(s);if(!R)return;const{K,r}=R;let ada=false;
+  r.on(K.RoomEvent.TrackSubscribed,t=>{if(L!==s)return;ada=true;
+   if(t.kind=='video'){t.attach(s.v);s.v.play().catch(()=>{})}else s.o.appendChild(t.attach())});
+  r.on(K.RoomEvent.AudioPlaybackStatusChanged,()=>{if(L===s&&!r.canPlaybackAudio)T('Ketuk video untuk menyalakan suara')});
+  r.on(K.RoomEvent.ParticipantDisconnected,p=>{if(L===s&&p.identity==host){T('Live sudah berakhir');tutup()}});
+  s.v.onclick=()=>{r.startAudio().catch(()=>{});s.v.play().catch(()=>{})};
+  await sambung();if(!await R.sambung())return;
+  s.timer.push(setTimeout(()=>{if(L===s&&!ada){T('Host tidak menjawab');tutup()}},15000))
+ }catch(e){gagalLive(s,e)}}
 
-async function tutup(){const s=L;if(!s)return;
- if(s.ch){try{await siar(s.h?'end':'bye',{from:s.id})}catch(e){}SB().removeChannel(s.ch)}
- L=null;s.timer.forEach(t=>{clearInterval(t);clearTimeout(t)});Object.values(s.pc).forEach(c=>c.close());s.media?.getTracks().forEach(t=>t.stop());s.o.remove();q('#kn84')?.remove();
+async function tutup(){const s=L;if(!s)return;L=null;
+ if(s.ch){try{await s.ch.send({type:'broadcast',event:s.h?'end':'bye',payload:{from:s.id}})}catch(e){}SB().removeChannel(s.ch)}
+ s.timer.forEach(t=>{clearInterval(t);clearTimeout(t)});s.trek?.forEach(t=>t.stop());s.room?.disconnect();s.o.remove();q('#kn84')?.remove();
  if(s.h)rpc('live_stop').catch(()=>{})}
 addEventListener('pagehide',tutup);
 })();
