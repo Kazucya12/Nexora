@@ -137,9 +137,9 @@ const li0=window.list;window.list=()=>{li0();const box=$('#cl');if(!box)return;c
  Object.entries(O().bd||{}).forEach(([n,d])=>{if(md(d)==today()&&C.some(c=>c.n==n))box.insertAdjacentHTML('afterbegin',`<div class="tip"><span>🎂 <b>${esc(n)}</b> ulang tahun hari ini</span><button onclick="greet('${n}')">Ucapkan</button></div>`)});mark()};
 
 // ketuk dua kali = ❤️
-const ma0=window.mact;let last='',tm;window.mact=(ev,id)=>{if($('#chat.selmode')||ev.target.closest('a,button,audio,video,img'))return ma0(ev,id);
+const ma0=window.mact;let last='',tm;window.mact=(ev,id)=>{if(ev.type=='contextmenu'||$('#chat.selmode')||ev.target.closest('a,button,audio,video,img'))return ma0(ev,id);
  const f={target:ev.target,currentTarget:ev.currentTarget,preventDefault(){},stopPropagation(){}};
- if(last==id){clearTimeout(tm);last='';return rx(id,'❤️')}clearTimeout(tm);last=id;tm=setTimeout(()=>{last='';ma0(f,id)},260)};
+ if(last==id){clearTimeout(tm);last='';return rx(id,'❤️')}clearTimeout(tm);last=id;tm=setTimeout(()=>{last=''},260)};
 
 // tombol turun ke bawah
 let base=null;const far=e=>e.scrollHeight-e.scrollTop-e.clientHeight>150;
