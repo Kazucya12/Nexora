@@ -102,8 +102,17 @@ const i0=window.info11;window.info11=(...a)=>{const hasil=i0(...a),n=cur,b=q('#s
  const baris=j=>[...b.querySelectorAll('.row')].find(r=>r.querySelector('b')?.textContent.trim()==j);
  ['Folder','Balas cepat','Ringkas obrolan'].forEach(j=>baris(j)?.remove());
  const ls=q('#ls67')?.closest('.row');if(ls){ls.classList.add('ls83');head.after(ls)}
- const ak=document.createElement('div');ak.className='ak83';ak.innerHTML='<button>📹<br>Video</button><button>🔍<br>Cari</button>';(ls||head).after(ak);
- const[v,c]=ak.children;v.onclick=()=>call(n,'video');c.onclick=()=>{q('#sub button')?.click();setTimeout(qOpen,350)};
+ const ak=document.createElement('div');ak.className='ak83';ak.innerHTML='<button>📞<br>Panggilan</button><button>📹<br>Video</button><button>🔍<br>Cari</button>';(ls||head).after(ak);
+ const[su,v,c]=ak.children;su.onclick=()=>call(n,'audio');v.onclick=()=>call(n,'video');c.onclick=()=>{q('#sub button')?.click();setTimeout(qOpen,350)};
  const media=baris('Media, tautan & dokumen');if(media)ak.after(media);
  return hasil};
+// tampilan polos: tanpa cahaya neon dan gradasi
+const polos=document.createElement('style');polos.textContent=`*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}svg,.ico{filter:none!important}.ls83 .mu::before{content:'Terakhir dilihat '}`;document.head.appendChild(polos);
+function datar(rules){for(const r of rules){if(r.cssRules&&!r.style){datar(r.cssRules);continue}if(!r.style)continue;
+ const g=r.style.getPropertyValue('background')||r.style.getPropertyValue('background-image');if(!/gradient\(/.test(g))continue;
+ if(/radial-gradient/.test(g)){r.style.setProperty('background-image','none',r.style.getPropertyPriority('background-image'));continue}
+ const w=g.match(/var\(--[\w-]+\)|#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/i);if(!w||/transparent|url\(/.test(g))continue;
+ const klip=r.style.getPropertyValue('-webkit-background-clip');r.style.setProperty('background',w[0],r.style.getPropertyPriority('background')||r.style.getPropertyPriority('background-image'));
+ if(klip)r.style.setProperty('-webkit-background-clip',klip)}}
+const rata=()=>{for(const s of document.styleSheets){try{datar(s.cssRules)}catch(e){}}};rata();addEventListener('load',rata);setTimeout(rata,2000);
 })();
