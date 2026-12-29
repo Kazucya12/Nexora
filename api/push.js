@@ -157,3 +157,12 @@ module.exports = async (req, res) => {
     return res.status(500).json({ ok: false, error: 'gagal kirim' });
   }
 };
+
+// Dipakai api/_live.js: kirim notifikasi ke daftar pengguna.
+module.exports.kirim = async (ids, data) => {
+  if (!ids.length || !process.env.FIREBASE_SERVICE_ACCOUNT) return;
+  const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT), db = admin();
+  const t = await db.from('push_tokens').select('token').in('user_id', ids).limit(1000);
+  const at = await accessToken(sa), url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
+  await Promise.all((t.data || []).map(({ token }) => fcm(url, at, db, token, { token, data, android: { priority: 'HIGH', ttl: '600s' } })));
+};
