@@ -9,6 +9,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false });
+  if (req.body && req.body.live) return require('./_live')(req, res);
   if (!(await require('./_rl')(req, res, 'turn', 20, 60))) return;
   const keyId = process.env.CF_TURN_KEY_ID, keyTok = process.env.CF_TURN_KEY_TOKEN;
   if (!keyId || !keyTok) return res.status(503).json({ ok: false, error: 'TURN belum dipasang di server' });
