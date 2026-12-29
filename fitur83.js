@@ -95,4 +95,15 @@ function bongkar(){let ubah=0;for(const n in M){for(const m of [...M[n]]){if(!m|
  if(ubah)save();return ubah}
 const dr=window.draw;window.draw=(...a)=>{try{bongkar()}catch(e){console.warn(e)}return dr(...a)};
 setTimeout(()=>{try{if(bongkar()&&cur)draw()}catch(e){}},1500);
+// layar Info ala WhatsApp: terakhir dilihat di bawah nama, tombol Video & Cari, lalu Media
+const gaya=document.createElement('style');gaya.textContent=`#sub .row.ls83{justify-content:center;padding:0;min-height:0;background:none;border:0}.ls83 .ico,.ls83 b{display:none}.ls83 .m{flex:none;text-align:center}
+.ak83{display:flex;gap:12px;width:100%;box-sizing:border-box;padding:14px 16px 4px}.ak83 button{flex:1;padding:12px;border-radius:16px;border:1px solid #8884;background:none;color:inherit;font:inherit;cursor:pointer}`;document.head.appendChild(gaya);
+const i0=window.info11;window.info11=(...a)=>{const hasil=i0(...a),n=cur,b=q('#sub .body');if(!b)return hasil;const head=b.firstElementChild;
+ const baris=j=>[...b.querySelectorAll('.row')].find(r=>r.querySelector('b')?.textContent.trim()==j);
+ ['Folder','Balas cepat','Ringkas obrolan'].forEach(j=>baris(j)?.remove());
+ const ls=q('#ls67')?.closest('.row');if(ls){ls.classList.add('ls83');head.after(ls)}
+ const ak=document.createElement('div');ak.className='ak83';ak.innerHTML='<button>📹<br>Video</button><button>🔍<br>Cari</button>';(ls||head).after(ak);
+ const[v,c]=ak.children;v.onclick=()=>call(n,'video');c.onclick=()=>{q('#sub button')?.click();setTimeout(qOpen,350)};
+ const media=baris('Media, tautan & dokumen');if(media)ak.after(media);
+ return hasil};
 })();
