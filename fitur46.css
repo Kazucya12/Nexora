@@ -86,3 +86,10 @@
 #app #story .ed .esend .btn{background:linear-gradient(135deg,#1fa3dd,#3b52e0 60%,#7a3cf0);box-shadow:0 8px 22px #3b52e066;font-weight:800}
 #app #story .ed .esend select{border-radius:99px;min-height:48px}
 #app #story .ed .ebot .fld{border-radius:99px;padding:13px 18px}
+
+/* teks kartu "Status saya" harus terbaca di semua tema */
+html body #p4 .nx46h .nx46c{background:var(--card)!important;color:var(--tx)!important;border:1.5px solid var(--ac)!important}
+html body #p4 .nx46h .nx46t :is(b,small){color:var(--tx)!important}
+html body #p4 .nx46h .nx46t small{opacity:.75}
+/* tombol "Buat saluran" tidak melebar keluar layar */
+html body #p4 .nxsal>.btn{width:calc(100% - 32px)!important}
