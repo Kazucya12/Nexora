@@ -81,7 +81,7 @@ if(X){const seal=X.seal,open=X.open;
   const b0=row.body,d={...m};delete d.e2;if(['img','stk','once'].includes(k))d.k=k;
   row.body=(b0||'')+SEP+JSON.stringify(d);const r=await seal(row,peer,blob);
   if(!r)row.body=b0;else if(k!='text')row.body=null;return r};
- X.open=async(rows,id)=>{await open(rows,id);for(const r of rows||[]){const i=r&&typeof r.body=='string'?r.body.indexOf(SEP+'{'):-1;if(i<0||!r.meta||!r.meta.e2)continue;
+ X.open=async(rows,id)=>{await open(rows,id);for(const r of rows||[]){if(!r||r.kind=='text')continue;const i=r&&typeof r.body=='string'?r.body.indexOf(SEP+'{'):-1;if(i<0||!r.meta||!r.meta.e2)continue;
   try{r.meta={...r.meta,...JSON.parse(r.body.slice(i+1))};r.body=r.body.slice(0,i)}catch(e){}}}}
 // pengaman kedua: bongkar data titipan yang masih tampil sebagai teks, lewat jalur mana pun pesan itu masuk
 const un=t=>String(t).replace(/&quot;|&#34;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
