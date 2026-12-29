@@ -83,4 +83,16 @@ if(X){const seal=X.seal,open=X.open;
   if(!r)row.body=b0;else if(k!='text')row.body=null;return r};
  X.open=async(rows,id)=>{await open(rows,id);for(const r of rows||[]){const i=r&&typeof r.body=='string'?r.body.indexOf(SEP+'{'):-1;if(i<0||!r.meta||!r.meta.e2)continue;
   try{r.meta={...r.meta,...JSON.parse(r.body.slice(i+1))};r.body=r.body.slice(0,i)}catch(e){}}}}
+// pengaman kedua: bongkar data titipan yang masih tampil sebagai teks, lewat jalur mana pun pesan itu masuk
+const un=t=>String(t).replace(/&quot;|&#34;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+function bongkar(){let ubah=0;for(const n in M){for(const m of [...M[n]]){if(!m||typeof m.x!='string')continue;
+ const x=m.x.match(/^(📊|🗳️?)[\s\S]*?(\{(?:&quot;|&#34;|")(?:poll|pv|pc|i|o|qt|rid|qm)(?:&quot;|&#34;|")[\s\S]*\})$/);if(!x)continue;let d;try{d=JSON.parse(un(x[2]))}catch(e){continue}
+ const P=d.poll;
+ if(P&&Array.isArray(P.o)){m.poll={q:String(P.q),o:P.o.map(t=>({t:String(t),v:[]})),mc:P.mc?1:0,end:+P.end||0,sim:0};delete m.x;ubah=1}
+ else if(d.pv||d.pc){const ref=String(d.pv||d.pc),saya=!!m.me,id=(d.o?saya:!saya)?ref:'r'+ref,t=M[n].find(y=>y.id==id&&y.poll);if(!t)continue;
+  if(d.pc)t.poll.cl=1;else{const siapa=saya?'me':n,pilih=[].concat(d.i??[]).map(Number);t.poll.o.forEach((o,i)=>{o.v=o.v.filter(v=>v!=siapa);if(pilih.includes(i))o.v.push(siapa)})}
+  M[n].splice(M[n].indexOf(m),1);ubah=1}}}
+ if(ubah)save();return ubah}
+const dr=window.draw;window.draw=(...a)=>{try{bongkar()}catch(e){console.warn(e)}return dr(...a)};
+setTimeout(()=>{try{if(bongkar()&&cur)draw()}catch(e){}},1500);
 })();
