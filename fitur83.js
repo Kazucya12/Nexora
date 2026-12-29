@@ -73,4 +73,14 @@ const fp0=window.fpick;window.fpick=k=>{if(k!='foto'&&k!='vid')return fp0(k);pil
 // video sekali lihat
 const vo=window.vOnce,vc=window.vClose;
 window.vOnce=async id=>{const m=fm(id);if(!m||!m.vid)return vo(id);if(m.me)return T('Video sekali lihat terkirim');const b=await bGet(m.vid);if(!b)return T('Video tidak tersedia');const d=document.createElement('div');d.id='ed';d.innerHTML=`<div class="bar"><button>✕ Tutup</button></div><div class="mid"><video src="${URL.createObjectURL(b)}" autoplay controls playsinline controlslist="nodownload"></video></div>`;document.body.appendChild(d);d.querySelector('button').onclick=()=>{URL.revokeObjectURL(d.querySelector('video').src);d.remove();bDel(m.vid);delete m.vid;m.vu=1;save();draw()}};
+// cadangan: di 1:1 isi pesan (body) sampai utuh tetapi data tambahannya hilang, jadi data itu ikut dititipkan di body
+const X=window.NXE,SEP='\u2063';
+if(X){const seal=X.seal,open=X.open;
+ X.seal=async(row,peer,blob)=>{const k=row.kind,m=row.meta||{},media=['img','stk','once','video','file'].includes(k);
+  if(!media&&!(k=='text'&&(m.poll||m.pv||m.pc||m.gv||m.gm)))return seal(row,peer,blob);
+  const b0=row.body,d={...m};delete d.e2;if(['img','stk','once'].includes(k))d.k=k;
+  row.body=(b0||'')+SEP+JSON.stringify(d);const r=await seal(row,peer,blob);
+  if(!r)row.body=b0;else if(k!='text')row.body=null;return r};
+ X.open=async(rows,id)=>{await open(rows,id);for(const r of rows||[]){const i=r&&typeof r.body=='string'?r.body.indexOf(SEP+'{'):-1;if(i<0||!r.meta||!r.meta.e2)continue;
+  try{r.meta={...r.meta,...JSON.parse(r.body.slice(i+1))};r.body=r.body.slice(0,i)}catch(e){}}}}
 })();
