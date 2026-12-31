@@ -1,0 +1,17 @@
+/* unslop: tampilan rata dan tenang. Dimuat paling akhir. Hapus file ini untuk kembali. */
+#app .logo,#app .btn,#app .chip.on,#app .tb13 button.on,#app #chat .b.me:not(.stkb),#app #chat .inp .send{background-image:none!important;background-color:var(--ac)!important;color:var(--on,#fff)!important;box-shadow:none!important}
+#app .b.me:not(.stkb) :is(small,time,span){color:inherit}
+#app .logo{font-style:normal;border-radius:20px}
+#app .logo b,#app #splash h1{background:none!important;-webkit-text-fill-color:currentColor;color:var(--tx)!important;text-shadow:none!important}
+#app .logo b{color:var(--on,#fff)!important}
+body{background:var(--bg)!important}
+#app :is(.hero,#hero48,.nxp-hero){background-image:none!important;background-color:var(--bg2)!important;color:var(--tx)!important}
+#app #splash .center::after,#app .paura,html.aura-on #app .paura{display:none!important}
+/* tanpa glow, kaca buram, dan bayangan tebal pada kartu/tombol */
+#app :is(.card,.btn,.chip,.row,.item,.ebot,.kfab,#fab,.logo,.x48,.pr48,.nx46c,.sw52){box-shadow:none!important;text-shadow:none}
+#app :is(header,nav,.top,.nav,.tb13,.sheet,.modal,.card){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#app :is(header,nav,.top,.nav){box-shadow:none!important;border-color:var(--bd)}
+#app :is(h1,h2,h3){letter-spacing:-.01em}
+/* scroll reveal */
+.sr{opacity:0;translate:0 14px}
+.sr-in{opacity:1;translate:0 0;transition:opacity .45s ease,translate .45s cubic-bezier(.2,.7,.2,1)}
