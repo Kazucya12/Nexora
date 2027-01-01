@@ -16,7 +16,7 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+' jt':n>=1e4?(n/1e3).toFixed(1)+' rb':Str
 const vids=()=>[...document.querySelectorAll('#rlf .rls')];
 const vid=id=>{const e=$r('#rl-'+id);return e&&e.querySelector('video')};
 
-let gen=0,kur=null,tagar='',only=null,FL=new Set(),AV={};
+let antre=[],gen=0,kur=null,tagar='',only=null,FL=new Set(),AV={};
 const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const IK={back:sv('M15 5l-7 7 7 7'),plus:sv('M12 5v14M5 12h14'),vol:sv('M11 5L6 9H3v6h3l5 4zM15 9a4 4 0 010 6M18 6a8 8 0 010 12'),mute:sv('M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6')};
 window.rlOpen=(mine,startId)=>{
@@ -41,21 +41,24 @@ async function load(startId){
   const sb=SB(),m=ME();
   let q=sb.from('posts').select('*,post_likes(count),post_comments(count)').like('media_path','%.reel').order('created_at',{ascending:false}).limit(N);
   await window.rlSiap?.();
-  if(window.rlSimpanan){q=q.in('id',window.rlSimpanan)}
+  const fyp=!!window.rlAntre&&!tagar&&!only&&!mineOnly&&!window.rlSimpanan&&!window.rlTab;let ids=null;
+  if(fyp){if(!R.length)antre=await window.rlAntre();if(g!=gen)return;ids=antre.splice(0,N);q=q.in('id',ids)}
+  else if(window.rlSimpanan){q=q.in('id',window.rlSimpanan)}
   else if(tagar)q=q.filter('caption','imatch','#'+tagar+'($|[^a-z0-9_])');
   else if(only)q=q.eq('owner',only);
   else if(mineOnly)q=q.eq('owner',m.id);
   else if(window.rlTab=='ikut'){const f=await sb.from('follows').select('following').eq('follower',m.id);q=q.in('owner',(f.data||[]).map(x=>x.following))}
-  if(kur)q=q.lt('created_at',kur);
+  if(kur&&!fyp)q=q.lt('created_at',kur);
   const{data,error}=await q;if(g!=gen)return;if(error)throw error;
   end=data.length<N;
   if(data.length)kur=data[data.length-1].created_at;
+  if(fyp){end=!antre.length;data.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id))}
   if(startId&&!R.length&&!data.some(p=>p.id==startId)){const one=await sb.from('posts').select('*,post_likes(count),post_comments(count)').eq('id',startId).like('media_path','%.reel').maybeSingle();if(one.data)data.unshift(one.data)}
   if(data.length){const ow=[...new Set(data.map(p=>p.owner))];
    const[fo,av]=await Promise.all([sb.from('follows').select('following').eq('follower',m.id).in('following',ow),sb.from('profiles').select('id,avatar').in('id',ow)]);
    FL=new Set([...FL,...(fo.data||[]).map(x=>x.following)]);(av.data||[]).forEach(x=>AV[x.id]=x.avatar)}
   if(window.rlTab=='trend'&&!mineOnly&&!tagar){data.sort((a,b)=>((b.post_likes[0]||{}).count||0)-((a.post_likes[0]||{}).count||0));end=true}
-  if(window.rlSaring){const n=data.length;data.splice(0,n,...window.rlSaring(data,!mineOnly&&!tagar&&!only&&!window.rlSimpanan&&window.rlTab!='trend',FL));lagi=n&&!data.length&&!end}
+  if(window.rlSaring){const n=data.length;data.splice(0,n,...window.rlSaring(data,!mineOnly&&!tagar&&!only&&!window.rlSimpanan&&window.rlTab!='trend'&&!fyp,FL));lagi=n&&!data.length&&!end}
   const fresh=[];
   if(data.length){
    const[l,u]=await Promise.all([
