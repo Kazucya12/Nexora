@@ -59,23 +59,25 @@ function tahan(e){const l=e.querySelector('.rlt');let t,aktif,x=0,y=0;
  l.oncontextmenu=ev=>ev.preventDefault()}
 // ketukan setelah tahan tidak dihitung
 document.addEventListener('click',ev=>{const e=ev.target.closest?.('.rls');if(e&&ev.target.classList.contains('rlt')&&Date.now()-e.dataset.tahan<400){ev.stopPropagation();ev.preventDefault()}},true);
-// tayangan: dihitung setelah 3 detik, sekali per akun
-async function tayang(e){const s=e.querySelector('.v85');try{const t=()=>sb().from('post_views');
-  await t().upsert({post_id:id(e),user_id:me().id},{onConflict:'post_id,user_id',ignoreDuplicates:true});
-  const{count,error}=await t().select('*',{count:'exact',head:true}).eq('post_id',id(e));if(!error&&s)s.textContent='👁 '+count}catch(x){}}
-const lihat=new IntersectionObserver(es=>es.forEach(x=>{const e=x.target;clearTimeout(e.t85);if(x.intersectionRatio>=.6)e.t85=setTimeout(()=>e.isConnected&&tayang(e),3000)}),{threshold:[0,.6]});
+// tayangan: tiap putaran (termasuk ulangan) dihitung; pemilik Reel tidak dihitung
+function tayang(e){const v=video(e),o=milik(e);
+ v.addEventListener('timeupdate',()=>{if(e.hit||v.paused||!v.currentTime||v.currentTime<Math.min(3,(v.duration||3)*.9))return;e.hit=1;
+  if(o&&o!=me().id)sb().from('post_views').insert({post_id:id(e),user_id:me().id}).then(()=>{},()=>{})})}
+const lihat=new IntersectionObserver(es=>es.forEach(x=>{if(x.intersectionRatio<.6)x.target.hit=0}),{threshold:[0,.6]});
 let auto=!!baca85('auto',false);
 const label=()=>{const b=q('#g85');if(b){b.textContent=auto?'Auto ✓':'Auto';b.setAttribute('aria-pressed',auto);b.setAttribute('aria-label','Gulir otomatis')}};
 // selesai: lanjut ke Reel berikutnya, atau muat ulang video supaya suaranya ikut mulai lagi
-function selesai(e){const n=e.nextElementSibling;
- if(auto&&n&&!q('#sheet.on')&&!document.hidden)return n.scrollIntoView({behavior:'smooth'});
+function selesai(e){e.hit=0;const n=e.nextElementSibling;
+ if(auto&&n&&!q('#sheet.on')&&!q('#pf85')&&!document.hidden)return n.scrollIntoView({behavior:'smooth'});
  const v=video(e),bisu=v.muted;v.load();v.muted=bisu;v.play().catch(()=>{})}
 function pasang(){
  document.querySelectorAll('#rlf .rls:not([data-85])').forEach(e=>{e.dataset['85']=1;
   e.querySelector('.rlr').insertAdjacentHTML('beforeend','<button aria-label="Opsi lain"><span>⋯</span><small>Lainnya</small></button>');
   e.querySelector('.rlr').lastChild.onclick=()=>menu(e);
-  e.querySelector('.rlcap').insertAdjacentHTML('afterbegin','<small class="v85"></small> ');
-  video(e).defaultPlaybackRate=video(e).playbackRate=laju;geser(e);tahan(e);lihat.observe(e);video(e).loop=false;video(e).onended=()=>selesai(e)});
+  const f=e.querySelector('.rlfo'),nama=e.querySelector('.rlcap b');
+  if(f&&nama&&milik(e)!=me().id){const o=milik(e);nama.insertAdjacentHTML('afterend',`<button class="ik85" data-o="${o}"></button>`);
+   nama.nextElementSibling.onclick=()=>rlFollow(o);tandai(o,f.textContent.includes('✓'))}
+  video(e).defaultPlaybackRate=video(e).playbackRate=laju;geser(e);tahan(e);lihat.observe(e);tayang(e);video(e).loop=false;video(e).onended=()=>selesai(e)});
  const k=q('#rl .rlh');if(k&&!q('#g85')){k.insertAdjacentHTML('beforeend','<button class="rlb" id="g85" style="width:auto;padding:0 8px;font-size:12px"></button>');q('#g85').onclick=()=>{auto=!auto;tulis85('auto',auto);label();T(auto?'Gulir otomatis aktif':'Gulir otomatis mati')};label()}
  const h=q('#rl .rlh');if(h&&!q('#s85h')){h.insertAdjacentHTML('beforeend','<button class="rlb" id="s85h" aria-label="Reels tersimpan">🔖</button>');
   q('#s85h').onclick=()=>{const L=ambil('save');if(!L.length)return T('Belum ada Reel tersimpan');window.rlSimpanan=L;rlOpen();}}}
@@ -83,6 +85,40 @@ new MutationObserver(pasang).observe(q('#app')||document.body,{childList:true,su
 const tutup=window.rlClose,buka=window.rlOpen;
 window.rlClose=()=>{window.rlSimpanan=null;tutup()};
 window.rlOpen=(...a)=>{const s=window.rlSimpanan;buka(...a);window.rlSimpanan=s;const b=q('#rl .rlh b');if(s&&b)b.textContent='Tersimpan'};
+const tandai=(o,ya)=>document.querySelectorAll('.ik85[data-o="'+o+'"]').forEach(b=>{b.textContent=ya?'Diikuti':'Ikuti';b.classList.toggle('ya',ya)});
+const ikuti=window.rlFollow;window.rlFollow=async o=>{await ikuti(o);const f=q('#rl .rlfo[data-o="'+o+'"]');f&&tandai(o,f.textContent.includes('✓'))};
+// halaman profil pembuat Reel
+async function profil(uid){
+ if(!q('#rl'))return;q('#pf85')?.remove();
+ const v=[...document.querySelectorAll('#rlf video')].find(x=>!x.paused);v&&v.pause();
+ const el=document.createElement('div');el.id='pf85';
+ el.innerHTML='<div class="h85"><button class="ib" aria-label="Kembali">←</button><b>Profil</b></div><div class="i85">Memuat…</div>';
+ q('#rl').appendChild(el);el.querySelector('.h85 button').onclick=()=>{el.remove();v&&v.isConnected&&v.play().catch(()=>{})};
+ const isi=el.querySelector('.i85'),c={count:'exact',head:true},saya=me().id;
+ try{
+  const[p,r,pengikut,ikut,aku]=await Promise.all([
+   sb().from('profiles').select('username,avatar').eq('id',uid).maybeSingle(),
+   sb().from('posts').select('id,media_path').eq('owner',uid).like('media_path','%.reel').order('created_at',{ascending:false}).limit(30),
+   sb().from('follows').select('follower',c).eq('following',uid),
+   sb().from('follows').select('following',c).eq('follower',uid),
+   sb().from('follows').select('following').eq('follower',saya).eq('following',uid)]);
+  if(r.error)throw r.error;
+  const L=r.data||[],nm=(p.data||{}).username||'pengguna',av=(p.data||{}).avatar;
+  const url=L.length?(await sb().storage.from('posts').createSignedUrls(L.map(x=>x.media_path),3600)).data||[]:[];
+  let ya=!!(aku.data&&aku.data.length),n=pengikut.count||0;
+  isi.innerHTML=`<div class="a85">${av?`<img alt="" src="${esc(NX_SERVER.url+'/storage/v1/object/public/avatars/'+av)}">`:esc(nm.charAt(0).toUpperCase())}</div><h3>@${esc(nm)}</h3>
+  <div class="s85"><span><b>${L.length}</b>Reel</span><span><b id="n85">${n}</b>Pengikut</span><span><b>${ikut.count||0}</b>Mengikuti</span></div>
+  ${uid==saya?'':'<button class="btn" id="f85"></button>'}
+  <div class="g85">${L.map((x,i)=>`<button data-i="${x.id}"><video muted playsinline preload="metadata" src="${esc((url[i]||{}).signedUrl)}#t=0.1"></video><small data-v="${x.id}">▶ –</small></button>`).join('')||'<p class="mu">Belum ada Reel.</p>'}</div>`;
+  const b=isi.querySelector('#f85'),label=()=>b.textContent=ya?'Diikuti ✓':'Ikuti';
+  if(b){label();b.onclick=async()=>{b.disabled=true;const t=sb().from('follows');
+    const{error}=ya?await t.delete().eq('follower',saya).eq('following',uid):await t.insert({following:uid});
+    b.disabled=false;if(error)return T('Gagal, coba lagi');ya=!ya;n+=ya?1:-1;label();isi.querySelector('#n85').textContent=n;tandai(uid,ya)}}
+  isi.querySelector('.g85').onclick=ev=>{const t=ev.target.closest('[data-i]');if(t){window.rlWho=uid;rlOpen(false,t.dataset.i)}};
+  L.forEach(async x=>{const{count,error}=await sb().from('post_views').select('*',c).eq('post_id',x.id);const s=isi.querySelector('[data-v="'+x.id+'"]');if(s&&!error)s.textContent='▶ '+(count||0)})
+ }catch(x){isi.textContent='Profil gagal dimuat.'}}
+window.rlUser=profil;
+window.rlTagBuka=async u=>{const{data}=await sb().from('profiles').select('id').eq('username',u).maybeSingle();data?profil(data.id):T('@'+u+' tidak ditemukan')};
 // draf (satu per akun) di IndexedDB
 const db=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('nx85',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=()=>no(o.error);
  o.onsuccess=()=>{const tx=o.result.transaction('d',mode),r=fn(tx.objectStore('d'));tx.oncomplete=()=>{o.result.close();ok(r.result)};tx.onerror=()=>no(tx.error)}});
@@ -94,5 +130,5 @@ const baru=window.rlNew;window.rlNew=async(...a)=>{file=null;pakai=0;await baru(
  go.insertAdjacentHTML('afterend','<button class="btn g" id="d85s">Simpan draf</button>'+(d?'<button class="btn g" id="d85o">Buka draf</button>':''));
  q('#d85s').onclick=async()=>{if(!file)return T('Pilih video dulu');try{await db('readwrite',s=>s.put({file,cap:q('#rlcap').value},kunci('draf')));sheetX();T('Draf disimpan di perangkat ini')}catch(x){T('Draf gagal disimpan')}};
  if(d)q('#d85o').onclick=async()=>{pakai=1;q('#rlcap').value=d.cap;await window.rlPick({files:[d.file],value:''})}};
-document.head.insertAdjacentHTML('beforeend','<style>#rl .rlp{height:22px;background:linear-gradient(#0000 16px,#fff3 16px);display:flex;align-items:flex-end;touch-action:none;cursor:pointer}#rl .rlp i{height:6px}#rl .rlt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rl .rlr{gap:8px}.v85{display:block}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>#rl .rlp{height:22px;background:linear-gradient(#0000 16px,#fff3 16px);display:flex;align-items:flex-end;touch-action:none;cursor:pointer}#rl .rlp i{height:6px}#rl .rlt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rl .rlr{gap:8px}#rl .rlfo{display:none}.ik85{width:auto;margin-left:8px;padding:3px 12px;border:1px solid #fff;border-radius:8px;background:none;color:#fff;font:700 12px inherit;vertical-align:middle}.ik85.ya{border-color:#fff6;background:#fff2}#pf85{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg,#031620);color:var(--tx,#fff)}#pf85 .h85{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}#pf85 .i85{flex:1;overflow:auto;text-align:center}#pf85 .a85{width:88px;height:88px;margin:8px auto;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:32px;background:var(--ac);color:#fff}#pf85 .a85 img{width:100%;height:100%;object-fit:cover}#pf85 .s85{display:flex;justify-content:space-around;margin:14px 0}#pf85 .s85 b{display:block;font-size:18px}#pf85 .btn{max-width:240px;margin:0 auto 14px}#pf85 .g85{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#pf85 .g85 p{grid-column:1/-1}#pf85 .g85 button{position:relative;padding:0;border:0;aspect-ratio:9/16;background:#000}#pf85 .g85 video{width:100%;height:100%;object-fit:cover;pointer-events:none}#pf85 .g85 small{position:absolute;left:6px;bottom:4px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}</style>');
 })();
