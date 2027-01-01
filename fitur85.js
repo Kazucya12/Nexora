@@ -90,7 +90,7 @@ const ikuti=window.rlFollow;window.rlFollow=async o=>{await ikuti(o);const f=q('
 // halaman profil pembuat Reel
 async function profil(uid){
  if(!q('#rl'))return;q('#pf85')?.remove();
- const v=[...document.querySelectorAll('#rlf video')].find(x=>!x.paused);v&&v.pause();
+ const semua=[...document.querySelectorAll('#rlf video')],v=(document.querySelector('#rlf .rls:not(.paused) video:not([data-x])')&&semua.find(x=>!x.paused));semua.forEach(x=>x.pause());
  const el=document.createElement('div');el.id='pf85';
  el.innerHTML='<div class="h85"><button class="ib" aria-label="Kembali">←</button><b>Profil</b></div><div class="i85">Memuat…</div>';
  q('#rl').appendChild(el);el.querySelector('.h85 button').onclick=()=>{el.remove();v&&v.isConnected&&v.play().catch(()=>{})};
@@ -120,7 +120,7 @@ async function profil(uid){
    if(k!=urut)return;
    g.innerHTML=L.map((x,i)=>`<button data-i="${x.id}"><video muted playsinline preload="metadata" src="${esc((url[i]||{}).signedUrl)}#t=0.1"></video><small data-v="${x.id}">▷ –</small></button>`).join('')||'<p class="mu">Belum ada video.</p>';
    L.forEach(async x=>{const{count,error}=await sb().from('post_views').select('*',c).eq('post_id',x.id);const s=g.querySelector('[data-v="'+x.id+'"]');if(s&&!error)s.textContent='▷ '+(count||0)});
-   g.onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;if(t=='v')window.rlWho=uid;else window.rlSimpanan=L.map(x=>x.id);rlOpen(false,b.dataset.i)}}
+   g.onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;if(t=='v')window.rlWho=uid;else window.rlSimpanan=L.map(x=>x.id);rlOpen(false,b.dataset.i);tombolX()}}
   isi.querySelector('.tb85').onclick=ev=>{const b=ev.target.closest('[data-t]');b&&tab(b.dataset.t)};
   const f=isi.querySelector('#f85'),label=()=>{f.textContent=ya?'Diikuti ✓':'Ikuti';f.classList.toggle('ut',!ya)};
   if(f){label();f.onclick=async()=>{f.disabled=true;const t=sb().from('follows');
@@ -133,6 +133,10 @@ async function profil(uid){
   tab('v')
  }catch(x){isi.textContent='Profil gagal dimuat.'}}
 window.rlUser=profil;
+// selama profil terbuka, video Reel tidak boleh berbunyi (termasuk yang baru selesai dimuat)
+document.addEventListener('play',ev=>{if(q('#pf85')&&ev.target.closest?.('#rlf'))ev.target.pause()},true);
+// ✕ pada Reel yang dibuka dari profil: tutup semua, kembali ke beranda (Chat)
+function tombolX(){const h=q('#rl .rlh');if(!h)return;h.insertAdjacentHTML('beforeend','<button class="rlb" aria-label="Tutup, kembali ke beranda" style="order:9">✕</button>');h.lastChild.onclick=()=>{rlClose();sw(0)}}
 window.rlTagBuka=async u=>{const{data}=await sb().from('profiles').select('id').eq('username',u).maybeSingle();data?profil(data.id):T('@'+u+' tidak ditemukan')};
 // draf (satu per akun) di IndexedDB
 const db=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('nx85',1);o.onupgradeneeded=()=>o.result.createObjectStore('d');o.onerror=()=>no(o.error);
