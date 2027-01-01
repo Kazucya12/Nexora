@@ -197,6 +197,7 @@ jobs:
             sed "s/__APP_ID__/${APP_ID}/g" native/$f.java > "$D/$f.java"
           done
           cp native/ic_stat_nx.xml cap/android/app/src/main/res/drawable/ic_stat_nx.xml
+          mkdir -p cap/android/app/src/main/res/raw && cp nada-dering.wav cap/android/app/src/main/res/raw/nada_dering.wav
           python3 - <<'PY'
           m = 'cap/android/app/src/main/AndroidManifest.xml'
           x = open(m).read()
@@ -280,6 +281,7 @@ jobs:
             sed "s/__APP_ID__/${APP_ID}/g" native/$f.java > "$D/$f.java"
           done
           cp native/ic_stat_nx.xml cap/android/app/src/main/res/drawable/ic_stat_nx.xml
+          mkdir -p cap/android/app/src/main/res/raw && cp nada-dering.wav cap/android/app/src/main/res/raw/nada_dering.wav
           python3 - <<'PY'
           m = 'cap/android/app/src/main/AndroidManifest.xml'
           x = open(m).read()
