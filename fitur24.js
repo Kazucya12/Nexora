@@ -46,11 +46,19 @@ window.scomp=()=>{const o=$('#story'),t=SN.type;if(last!==SN){last=SN;tool='';se
  const st=$('#stt');if(st){const pas=()=>{st.style.height='0';st.style.height=st.scrollHeight+'px'};st.oninput=()=>{SN.text=st.value;pas()};pas();requestAnimationFrame(pas)}
  const cap=$('#ecap');if(cap){cap.value=SN.cap||'';cap.oninput=()=>SN.cap=cap.value}
  $('#epriv').onchange=e=>spriv(e.target.value);
+ {const S=$('#epriv'),ik={all:'👥',except:'🚫',only:'✅',me:'🔒'},b=document.createElement('button');b.type='button';
+ b.style.cssText='display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;border:1px solid #ffffff33;background:#00000059;backdrop-filter:blur(10px);color:#fff;font:600 14px system-ui;white-space:nowrap;cursor:pointer';
+ b.textContent=ik[S.value]+' '+S.options[S.selectedIndex].text+' ▾';b.setAttribute('aria-haspopup','true');S.style.display='none';S.before(b);
+ b.onclick=()=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#0008;display:flex;align-items:flex-end;justify-content:center';
+  const p=document.createElement('div');p.style.cssText='width:100%;max-width:440px;background:#0f2433;border-radius:24px 24px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:grid;gap:8px;color:#fff';
+  p.innerHTML='<b style="padding:4px 6px">Siapa yang bisa melihat?</b>'+[...S.options].map(x=>`<button type="button" data-v="${x.value}" style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;border:1px solid ${x.selected?'#14b8c4':'#ffffff1a'};background:${x.selected?'#14b8c433':'#ffffff0d'};color:#fff;font:600 15px system-ui;cursor:pointer;text-align:left"><span>${ik[x.value]}</span><span style="flex:1">${x.text}</span>${x.selected?'✓':''}</button>`).join('');
+  o.append(p);document.body.append(o);
+  o.onclick=e=>{const t=e.target.closest('[data-v]');if(t){S.value=t.dataset.v;b.textContent=ik[S.value]+' '+S.options[S.selectedIndex].text+' ▾';o.remove();S.onchange({target:S})}else if(e.target==o)o.remove()}}}
  o.querySelectorAll('.erail button').forEach(b=>b.onclick=()=>{tool=tool==b.dataset.t?'':b.dataset.t;o.querySelectorAll('.erail button').forEach(x=>x.classList.toggle('on',x.dataset.t==tool));panel()});
  const im=$('#eimg');if(im){im.onload=ovDraw;if(im.complete)ovDraw()}
  panel()};
 function panel(){const p=$('#story .epanel');if(!p)return;const t=SN.type;let h='';
- if(tool=='musik')h=`<div class="erow"><button class="chip${SN.mus<0&&!SN.mf?' on':''}" onclick="smus(-1)">Tanpa musik</button>${MUS.map((m,i)=>`<button class="chip${SN.mus==i?' on':''}" onclick="smus(${i})">${m[0]}</button>`).join('')}<button class="chip${SN.mf?' on':''}" onclick="smf()">Dari perangkat</button></div>`;
+ if(tool=='musik')h=`<div class="erow"><button class="chip${SN.mus<0&&!SN.mf?' on':''}" onclick="smus(-1)">Tanpa lagu</button></div>`;
   if(tool=='stiker')h=`<div class="erow">${Object.keys(PAK).map(k=>`<button class="chip${k==pak?' on':''}" data-pak="${k}">${k}</button>`).join('')}</div><div class="erow">${PAK[pak].map(e=>`<button class="estk${e.length>3?' lbl':''}" data-e="${e}">${e}</button>`).join('')}</div>`;
  if(tool=='warna')h=`<div class="erow">${(t=='teks'?BGS:WARNA).map((c,i)=>`<button class="esw${(t=='teks'?SN.bg:SN.col)==c?' on':''}" style="background:${c}" data-c="${i}" aria-label="Warna ${i+1}"></button>`).join('')}</div>`;
  if(tool=='teks')h=t=='foto'?`<div class="erow"><input class="fld" id="etx" maxlength="80" placeholder="Tulis teks di foto"><button class="chip on" id="eadd">Tambah</button></div>`:'';
