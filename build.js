@@ -35,7 +35,7 @@ const brand = s => BRAND === 'Nexora' ? s : s
   .replace(/<b>N<\/b>/g, '<b>' + BRAND[0].toUpperCase() + '</b>')
   .replace(/Nexora/g, BRAND).replace(/NEXORA/g, BRAND.toUpperCase());
 // livekit.js tidak digabung: dimuat hanya saat Live dibuka
-const STATIC = ['manifest.webmanifest', 'livekit.js', 'icon-192.png', 'icon-512.png', 'badge-96.png', ...[1,2,3,4,5,6,7,8,9].map(i => 'ikon-tema' + i + '.png')];
+const STATIC = ['manifest.webmanifest', 'livekit.js', 'nada-dering.wav', 'icon-192.png', 'icon-512.png', 'badge-96.png', ...[1,2,3,4,5,6,7,8,9].map(i => 'ikon-tema' + i + '.png')];
 if (!APK) STATIC.push('privasi.html', 'syarat.html', 'hapus-akun.html'); // halaman publik, hanya untuk web
 
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
