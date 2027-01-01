@@ -5,7 +5,7 @@ const baca85=(k,d)=>{try{return JSON.parse(localStorage.getItem('nx85_'+k))??d}c
 const tulis85=(k,v)=>{try{localStorage.setItem('nx85_'+k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const kunci=k=>k+'_'+((me()||{}).id||'');
-const ambil=k=>baca85(kunci(k),[]),simpan=(k,v)=>tulis85(kunci(k),v.slice(-200));
+const ambil=k=>baca85(kunci(k),[]),simpan=(k,v)=>tulis85(kunci(k),v.slice(k=='lihat'?-500:-200));
 let blk=new Set(),laju=1;
 window.rlSiap=async()=>{blk=new Set(ambil('blk'));try{const{data}=await sb().from('blocks').select('blocked').eq('blocker',me().id);(data||[]).forEach(x=>blk.add(x.blocked))}catch(e){}};
 // saring yang diblokir/disembunyikan; "Untuk Kamu": diikuti + populer + baru, dikurangi kreator yang tidak diminati
@@ -14,6 +14,17 @@ window.rlSaring=(L,acak,FL)=>{const hide=new Set(ambil('hide')),bosan=ambil('bos
  const skor=p=>(FL.has(p.owner)?3:0)+Math.log2(1+((p.post_likes[0]||{}).count||0))-2*bosan.filter(x=>x==p.owner).length-(Date.now()-new Date(p.created_at))/864e5/3;
  return acak?L.sort((a,b)=>skor(b)-skor(a)):L};
 
+// antrean "Untukmu": acak berbobot; yang belum ditonton selalu didahulukan
+window.rlAntre=async()=>{const m=me().id;
+ const[r,f]=await Promise.all([sb().from('posts').select('id,owner,created_at,post_likes(count)').like('media_path','%.reel').order('created_at',{ascending:false}).limit(300),
+  sb().from('follows').select('following').eq('follower',m)]);
+ if(r.error)throw r.error;
+ const ikut=new Set((f.data||[]).map(x=>x.following)),sudah=new Set(ambil('lihat')),bosan=ambil('bosan'),hide=new Set(ambil('hide'));
+ const skor=p=>(sudah.has(p.id)?-100:0)+(p.owner==m?-5:0)+(ikut.has(p.owner)?2:0)+Math.log2(1+(((p.post_likes||[])[0]||{}).count||0))+3/(1+(Date.now()-new Date(p.created_at))/864e5)-2*bosan.filter(x=>x==p.owner).length+Math.random()*4;
+ const L=(r.data||[]).filter(p=>!hide.has(p.id)&&!blk.has(p.owner)).map(p=>[skor(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+ // jangan dua Reel berturut-turut dari orang yang sama
+ for(let i=1;i<L.length;i++)if(L[i].owner==L[i-1].owner){const j=L.findIndex((p,k)=>k>i&&p.owner!=L[i].owner);if(j>0)L.splice(i,0,...L.splice(j,1))}
+ return L.map(p=>p.id)};
 const id=e=>e.id.slice(3),milik=e=>((e.querySelector('.rlph')||{}).getAttribute?.('onclick')||'').split("'")[1];
 const video=e=>e.querySelector('video');
 function buang(e){const n=e.nextElementSibling||e.previousElementSibling;video(e).pause();e.remove();n?n.scrollIntoView():rlOpen()}
@@ -61,7 +72,7 @@ function tahan(e){const l=e.querySelector('.rlt');let t,aktif,x=0,y=0;
 document.addEventListener('click',ev=>{const e=ev.target.closest?.('.rls');if(e&&ev.target.classList.contains('rlt')&&Date.now()-e.dataset.tahan<400){ev.stopPropagation();ev.preventDefault()}},true);
 // tayangan: tiap putaran (termasuk ulangan) dihitung; pemilik Reel tidak dihitung
 function tayang(e){const v=video(e),o=milik(e);
- v.addEventListener('timeupdate',()=>{if(e.hit||v.paused||!v.currentTime||v.currentTime<Math.min(3,(v.duration||3)*.9))return;e.hit=1;
+ v.addEventListener('timeupdate',()=>{if(e.hit||v.paused||!v.currentTime||v.currentTime<Math.min(3,(v.duration||3)*.9))return;e.hit=1;simpan('lihat',[...ambil('lihat').filter(x=>x!=id(e)),id(e)]);
   if(o&&o!=me().id)sb().from('post_views').insert({post_id:id(e),user_id:me().id}).then(()=>{},()=>{})})}
 const lihat=new IntersectionObserver(es=>es.forEach(x=>{if(x.intersectionRatio<.6)x.target.hit=0}),{threshold:[0,.6]});
 let auto=!!baca85('auto',false);
