@@ -12,7 +12,6 @@ function sesi(id,ingat){try{localStorage.removeItem(SS);sessionStorage.removeIte
 try{muat(sessionStorage.getItem(SS)||localStorage.getItem(SS))}catch(e){}
 async function acak(p,salt){const t=salt+p;if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return 'f'+(h>>>0)}
 function mode(m){md=m;const up=m=='up',lp=m=='lupa';$('#jd').textContent=up?'Buat Akun':lp?'Atur Ulang Sandi':'Selamat Datang 👋';$('#js').textContent=up?'Daftar untuk mulai':lp?'Isi akunmu dan sandi baru':'Masuk untuk melanjutkan';$('#rn').hidden=!up;$('#pw2').hidden=m=='in';$('#rm').hidden=m!='in';$('#ok').textContent=up?'Daftar':lp?'Lanjutkan':'Masuk';$('#ganti').textContent=m=='in'?'Belum punya akun? Daftar':'Sudah punya akun? Masuk';$('#er').textContent='';$('#pw').value=$('#pw2').value=''}
-function kode(){code=String(Math.floor(100000+Math.random()*900000));$('#dm').textContent='Mode demo (tanpa SMS/email). Kodemu: '+code;oi_.forEach(e=>e.value='');tick()}
 async function kirim(){const err=t=>$('#er').textContent=t;let id=$('#em').value.trim().toLowerCase();const p=$('#pw').value;
  if(/^[\d\s+-]+$/.test(id))id=id.replace(/[\s-]/g,'').replace(/^(\+62|62)/,'0');
  if(!/^([^\s@]+@[^\s@]+\.[^\s@]+|0\d{8,13})$/.test(id))return err('Isi email atau nomor HP yang benar');
@@ -24,7 +23,7 @@ async function kirim(){const err=t=>$('#er').textContent=t;let id=$('#em').value
  if(md=='lupa'&&!a)return err('Akun tidak ditemukan');
  if(p.length<8)return err('Kata sandi minimal 8 karakter');
  if(p!=$('#pw2').value)return err('Ulangan kata sandi tidak sama');
- const salt=String(Math.random()).slice(2);tmp={id,name,salt,hash:await acak(p,salt)};err('');go('otp');kode()}
+ err('Pendaftaran butuh koneksi ke server. Cek internet lalu muat ulang aplikasi.')}
 function selesai(){const A=baca(AK,{});const name=bersih($('#nm').value)||tmp.name;A[tmp.id]={name,bio:bersih($('#bio').value),salt:tmp.salt,hash:tmp.hash};if(!tulis(AK,A))return T('Penyimpanan browser tidak tersedia');
  const lama=baca(SK,null);if(lama){tulis(SK+':'+tmp.id,lama);localStorage.removeItem(SK)}
  guest=false;muat(tmp.id);sesi(uid,true);tmp={};enter()}
@@ -32,10 +31,6 @@ function go(id){document.querySelectorAll('#app>.scr:not(#main):not(#chat):not(#
 setTimeout(()=>me?enter():go('onb'),3000);
 const OB=[['💬','Terhubung dengan Semua Orang','Chat, berbagi, dan tetap dekat dengan orang yang kamu sayangi.'],['🛡️','Privasi Dijaga','Kamu yang mengatur siapa yang bisa melihat story, status online, dan profilmu.'],['✨','Asisten Pintar','Rangkum obrolan dan periksa tulisan dengan asisten bawaan di perangkatmu.']];let oi=0;
 $('#nx').onclick=()=>{if(oi<2){oi++;$('#hero').textContent=OB[oi][0];$('#ot').textContent=OB[oi][1];$('#od').textContent=OB[oi][2];[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i==oi));if(oi==2)$('#nx').textContent='Mulai Sekarang'}else{mode('in');go('login')}};
-$('#ob').innerHTML=[...Array(6)].map(()=>'<input inputmode="numeric" maxlength="1" aria-label="Digit kode">').join('');
-const oi_=[...$('#ob').children];oi_.forEach((e,i)=>{e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value&&oi_[i+1])oi_[i+1].focus()};e.onkeydown=k=>{if(k.key=='Backspace'&&!e.value&&oi_[i-1])oi_[i-1].focus()}});
-let sec=45,ti;function tick(){sec=45;clearInterval(ti);ti=setInterval(()=>{sec--;$('#rs').textContent=sec>0?'Kirim ulang kode dalam 00:'+String(sec).padStart(2,'0'):'Kirim ulang kode';if(sec<=0)clearInterval(ti)},1000)}
-$('#vf').onclick=()=>{if(oi_.map(e=>e.value).join('')!==code)return T('Kode salah');if(md=='up'){$('#nm').value=tmp.name;$('#bio').value='';return go('prof')}const A=baca(AK,{});Object.assign(A[tmp.id],{salt:tmp.salt,hash:tmp.hash});tulis(AK,A);mode('in');go('login');T('Sandi diganti, silakan masuk')};
 function enter(){save();document.querySelectorAll('#app>.scr.on').forEach(e=>e.classList.remove('on'));tab=0;$('#main').classList.add('on');render()}
 const NAV=[['💬','Chat'],['📞','Panggilan'],['👥','Komunitas'],['👤','Profil']];
 function sw(i){tab=i==2?4:i;render()} // tab 2 (Komunitas) sudah dihapus
