@@ -1,5 +1,6 @@
 package __APP_ID__;
 
+import android.net.Uri;
 import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -26,7 +27,7 @@ import java.util.Map;
  * Server (api/push.js) mengirim pesan data-only: nx=1, type=chat|group|call|story, from, body, api, rt, ...
  */
 public class NxMessagingService extends MessagingService {
-    static final String CH_CHAT = "nx_chat", CH_STORY = "nx_story", CH_CALL = "nx_call2", KEY_REPLY = "nx_reply";
+    static final String CH_CHAT = "nx_chat", CH_STORY = "nx_story", CH_CALL = "nx_call3", KEY_REPLY = "nx_reply";
     static final int CALL_ID = 7771, SUMMARY_ID = 7779;
     static final String GROUP = "nx_msgs";
 
@@ -107,7 +108,7 @@ public class NxMessagingService extends MessagingService {
         sp(c).edit().remove("l" + id).remove("n" + id).apply();
     }
 
-    static void channels(NotificationManager nm) {
+    static void channels(Context c, NotificationManager nm) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationChannel a = new NotificationChannel(CH_CHAT, "Pesan", NotificationManager.IMPORTANCE_HIGH);
         a.enableVibration(true);
@@ -116,7 +117,7 @@ public class NxMessagingService extends MessagingService {
         AudioAttributes aa = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
-        r.setSound(Settings.System.DEFAULT_RINGTONE_URI, aa);
+        r.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/nada_dering"), aa);
         r.enableVibration(true);
         r.setVibrationPattern(new long[] {0, 800, 500, 800, 500, 800});
         r.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -196,7 +197,7 @@ public class NxMessagingService extends MessagingService {
         String from = nz(d.get("from")), body = nz(d.get("body")), rt = nz(d.get("rt")), api = nz(d.get("api")), cid = nz(d.get("cid"));
         boolean grp = "1".equals(d.get("grp"));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        channels(nm);
+        channels(c, nm);
         Intent accept = launch(c);
         if (accept == null) return;
         accept.putExtra("nx_call", "1").putExtra("nx_accept", "1");
@@ -219,7 +220,7 @@ public class NxMessagingService extends MessagingService {
             b.setTimeoutAfter(45000);
         } else {
             b.setPriority(Notification.PRIORITY_MAX);
-            b.setSound(Settings.System.DEFAULT_RINGTONE_URI);
+            b.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/nada_dering"));
             b.setVibrate(new long[] {0, 800, 500, 800, 500, 800});
         }
         if (!grp && rt.length() > 0 && api.startsWith("https://") && cid.length() > 0) {
@@ -240,7 +241,7 @@ public class NxMessagingService extends MessagingService {
         boolean story = "story".equals(type), group = "group".equals(type);
         String from = nz(d.get("from")), body = nz(d.get("body")), rt = nz(d.get("rt")), api = nz(d.get("api"));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        channels(nm);
+        channels(c, nm);
         if (notice == null && muted(c, from)) return; // disenyapkan
         int id = ((story ? "s:" : group ? "g:" : "c:") + from).hashCode() & 0x7fffffff;
         id = (id % 900000) + 1000;
