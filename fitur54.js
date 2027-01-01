@@ -16,13 +16,13 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+' jt':n>=1e4?(n/1e3).toFixed(1)+' rb':Str
 const vids=()=>[...document.querySelectorAll('#rlf .rls')];
 const vid=id=>{const e=$r('#rl-'+id);return e&&e.querySelector('video')};
 
-let kur=null,tagar='',only=null,FL=new Set(),AV={};
+let gen=0,kur=null,tagar='',only=null,FL=new Set(),AV={};
 const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const IK={back:sv('M15 5l-7 7 7 7'),plus:sv('M12 5v14M5 12h14'),vol:sv('M11 5L6 9H3v6h3l5 4zM15 9a4 4 0 010 6M18 6a8 8 0 010 12'),mute:sv('M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6')};
 window.rlOpen=(mine,startId)=>{
  only=window.rlWho||null;window.rlWho=null;tagar=window.rlTagar||'';window.rlTagar='';
  if(!SB()||!ME())return T('Masuk dengan akun dulu untuk membuka Reels');
- rlClose();mineOnly=!!mine;R=[];end=false;cur=-1;
+ rlClose();gen++;busy=false;mineOnly=!!mine;R=[];end=false;cur=-1;
  const o=document.createElement('div');o.id='rl';o.className=mine?'on mine':'on';
  o.innerHTML=`<div class="rlh"><button class="rlb" aria-label="Kembali" onclick="rlClose()">${IK.back}</button><b>${tagar?'#'+tagar:mine?'Reels Saya':'Reels'}</b><span style="flex:1"></span><button class="rlb" id="rlm" aria-label="Suara" onclick="rlMute()">${M?IK.mute:IK.vol}</button><button class="rlb" aria-label="Buat Reel" onclick="rlNew()">${IK.plus}</button></div><div id="rlf" tabindex="-1"></div>`;
  ($r('#app')||document.body).appendChild(o);
@@ -35,7 +35,7 @@ window.rlClose=()=>{
  io&&io.disconnect();io=null;o.remove();cur=-1};
 
 async function load(startId){
- if(busy||end)return;busy=true;let lagi=false;if(!R.length)kur=null;
+ if(busy||end)return;busy=true;let lagi=false;const g=gen;if(!R.length)kur=null;
  const box=$r('#rlf');if(box&&!R.length)box.innerHTML='<p class="rlmsg">Memuat…</p>';
  try{
   const sb=SB(),m=ME();
@@ -47,7 +47,7 @@ async function load(startId){
   else if(mineOnly)q=q.eq('owner',m.id);
   else if(window.rlTab=='ikut'){const f=await sb.from('follows').select('following').eq('follower',m.id);q=q.in('owner',(f.data||[]).map(x=>x.following))}
   if(kur)q=q.lt('created_at',kur);
-  const{data,error}=await q;if(error)throw error;
+  const{data,error}=await q;if(g!=gen)return;if(error)throw error;
   end=data.length<N;
   if(data.length)kur=data[data.length-1].created_at;
   if(startId&&!R.length&&!data.some(p=>p.id==startId)){const one=await sb.from('posts').select('*,post_likes(count),post_comments(count)').eq('id',startId).like('media_path','%.reel').maybeSingle();if(one.data)data.unshift(one.data)}
@@ -65,7 +65,7 @@ async function load(startId){
    const liked=new Set((l.data||[]).map(x=>x.post_id));
    data.forEach((p,i)=>{const r={...p,url:u.data&&u.data[i]&&u.data[i].signedUrl,liked:liked.has(p.id),
     nl:p.post_likes[0]?p.post_likes[0].count:0,nc:p.post_comments[0]?p.post_comments[0].count:0};R.push(r);fresh.push(r)})}
-  const f=$r('#rlf');if(!f)return;
+  const f=$r('#rlf');if(!f||g!=gen)return;
   if(!R.length&&!lagi){f.innerHTML=`<p class="rlmsg">${tagar?'Belum ada Reel dengan #'+tagar+'.':mineOnly?'Kamu belum mengunggah Reel.':'Belum ada Reel. Jadilah yang pertama!'}<br><button class="rlpill" onclick="rlNew()">＋ Buat Reel</button></p>`;return}
   if(f.querySelector('.rlmsg'))f.innerHTML='';
   f.insertAdjacentHTML('beforeend',fresh.map(item).join(''));
@@ -73,7 +73,7 @@ async function load(startId){
   if(startId){const e=$r('#rl-'+startId);e&&e.scrollIntoView()}
   if(cur<0&&all.length)activate(0)}
  catch(e){const f=$r('#rlf');if(f&&!R.length)f.innerHTML='<p class="rlmsg">Reels gagal dimuat.<br><small>Pastikan feed-online.sql sudah dijalankan dan bucket "posts" bisa diakses.</small></p>';else T('Gagal memuat Reels')}
- finally{busy=false;if(lagi&&$r('#rlf'))load(startId)}}
+ finally{if(g==gen){busy=false;if(lagi&&$r('#rlf'))load(startId)}}}
 
 const item=p=>`<section class="rls" id="rl-${p.id}">
 <video playsinline loop preload="auto" ${M?'muted':''} data-s="${h(p.url)}" onloadedmetadata="rlMeta(this)" onerror="this.parentNode.classList.add('err')" ontimeupdate="rlTime(this)"></video>
