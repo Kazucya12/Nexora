@@ -15,3 +15,5 @@ body{background:var(--bg)!important}
 /* scroll reveal */
 .sr{opacity:0;translate:0 14px}
 .sr-in{opacity:1;translate:0 0;transition:opacity .45s ease,translate .45s cubic-bezier(.2,.7,.2,1)}
+/* halaman fitur harus solid: latar cadangan tanpa gradient/color-mix */
+html #app #sub:not(#_){background:var(--bg,#031620)!important}
