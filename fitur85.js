@@ -94,28 +94,43 @@ async function profil(uid){
  const el=document.createElement('div');el.id='pf85';
  el.innerHTML='<div class="h85"><button class="ib" aria-label="Kembali">←</button><b>Profil</b></div><div class="i85">Memuat…</div>';
  q('#rl').appendChild(el);el.querySelector('.h85 button').onclick=()=>{el.remove();v&&v.isConnected&&v.play().catch(()=>{})};
- const isi=el.querySelector('.i85'),c={count:'exact',head:true},saya=me().id;
+ const isi=el.querySelector('.i85'),c={count:'exact',head:true},saya=me().id,sendiri=uid==saya;
+ const reel=()=>sb().from('posts').select('id,media_path,post_likes(count)').like('media_path','%.reel').order('created_at',{ascending:false}).limit(30);
  try{
   const[p,r,pengikut,ikut,aku]=await Promise.all([
-   sb().from('profiles').select('username,avatar').eq('id',uid).maybeSingle(),
-   sb().from('posts').select('id,media_path').eq('owner',uid).like('media_path','%.reel').order('created_at',{ascending:false}).limit(30),
+   sb().from('profiles').select('*').eq('id',uid).maybeSingle(),reel().eq('owner',uid),
    sb().from('follows').select('follower',c).eq('following',uid),
    sb().from('follows').select('following',c).eq('follower',uid),
    sb().from('follows').select('following').eq('follower',saya).eq('following',uid)]);
   if(r.error)throw r.error;
-  const L=r.data||[],nm=(p.data||{}).username||'pengguna',av=(p.data||{}).avatar;
-  const url=L.length?(await sb().storage.from('posts').createSignedUrls(L.map(x=>x.media_path),3600)).data||[]:[];
+  const d=p.data||{},nm=d.username||'pengguna',video=r.data||[],suka=video.reduce((a,x)=>a+(((x.post_likes||[])[0]||{}).count||0),0);
   let ya=!!(aku.data&&aku.data.length),n=pengikut.count||0;
-  isi.innerHTML=`<div class="a85">${av?`<img alt="" src="${esc(NX_SERVER.url+'/storage/v1/object/public/avatars/'+av)}">`:esc(nm.charAt(0).toUpperCase())}</div><h3>@${esc(nm)}</h3>
-  <div class="s85"><span><b>${L.length}</b>Reel</span><span><b id="n85">${n}</b>Pengikut</span><span><b>${ikut.count||0}</b>Mengikuti</span></div>
-  ${uid==saya?'':'<button class="btn" id="f85"></button>'}
-  <div class="g85">${L.map((x,i)=>`<button data-i="${x.id}"><video muted playsinline preload="metadata" src="${esc((url[i]||{}).signedUrl)}#t=0.1"></video><small data-v="${x.id}">▶ –</small></button>`).join('')||'<p class="mu">Belum ada Reel.</p>'}</div>`;
-  const b=isi.querySelector('#f85'),label=()=>b.textContent=ya?'Diikuti ✓':'Ikuti';
-  if(b){label();b.onclick=async()=>{b.disabled=true;const t=sb().from('follows');
+  isi.innerHTML=`<div class="w85"><div class="t85"><div class="a85">${d.avatar?`<img alt="" src="${esc(NX_SERVER.url+'/storage/v1/object/public/avatars/'+d.avatar)}">`:esc(nm.charAt(0).toUpperCase())}</div>
+   <div class="d85"><h3>${esc(d.name||d.display_name||nm)} <small>@${esc(nm)}</small></h3>
+   <div class="s85"><span><b>${ikut.count||0}</b> Mengikuti</span><span><b id="n85">${n}</b> Pengikut</span><span><b>${suka}</b> Suka</span></div>
+   <div class="k85">${sendiri?'<button id="e85">Edit profil</button>':'<button id="f85"></button><button id="m85p">Kirim pesan</button>'}<button id="sh85" aria-label="Bagikan profil">↗</button></div>
+   <p>${esc(d.bio||'Belum ada biodata.')}</p></div></div>
+   <div class="tb85"><button data-t="v">Video</button>${sendiri?'<button data-t="f">Favorit</button><button data-t="l">Disukai</button>':''}</div><div class="g85"></div></div>`;
+  const g=isi.querySelector('.g85');let urut=0;
+  async function tab(t){const k=++urut;isi.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==t));g.innerHTML='<p>Memuat…</p>';
+   let L=video;
+   if(t!='v'){let ids=ambil('save');if(t=='l')ids=((await sb().from('post_likes').select('post_id').eq('user_id',saya).limit(200)).data||[]).map(x=>x.post_id);
+    L=ids.length?(await reel().in('id',ids)).data||[]:[]}
+   const url=L.length?(await sb().storage.from('posts').createSignedUrls(L.map(x=>x.media_path),3600)).data||[]:[];
+   if(k!=urut)return;
+   g.innerHTML=L.map((x,i)=>`<button data-i="${x.id}"><video muted playsinline preload="metadata" src="${esc((url[i]||{}).signedUrl)}#t=0.1"></video><small data-v="${x.id}">▷ –</small></button>`).join('')||'<p class="mu">Belum ada video.</p>';
+   L.forEach(async x=>{const{count,error}=await sb().from('post_views').select('*',c).eq('post_id',x.id);const s=g.querySelector('[data-v="'+x.id+'"]');if(s&&!error)s.textContent='▷ '+(count||0)});
+   g.onclick=ev=>{const b=ev.target.closest('[data-i]');if(!b)return;if(t=='v')window.rlWho=uid;else window.rlSimpanan=L.map(x=>x.id);rlOpen(false,b.dataset.i)}}
+  isi.querySelector('.tb85').onclick=ev=>{const b=ev.target.closest('[data-t]');b&&tab(b.dataset.t)};
+  const f=isi.querySelector('#f85'),label=()=>{f.textContent=ya?'Diikuti ✓':'Ikuti';f.classList.toggle('ut',!ya)};
+  if(f){label();f.onclick=async()=>{f.disabled=true;const t=sb().from('follows');
     const{error}=ya?await t.delete().eq('follower',saya).eq('following',uid):await t.insert({following:uid});
-    b.disabled=false;if(error)return T('Gagal, coba lagi');ya=!ya;n+=ya?1:-1;label();isi.querySelector('#n85').textContent=n;tandai(uid,ya)}}
-  isi.querySelector('.g85').onclick=ev=>{const t=ev.target.closest('[data-i]');if(t){window.rlWho=uid;rlOpen(false,t.dataset.i)}};
-  L.forEach(async x=>{const{count,error}=await sb().from('post_views').select('*',c).eq('post_id',x.id);const s=isi.querySelector('[data-v="'+x.id+'"]');if(s&&!error)s.textContent='▶ '+(count||0)})
+    f.disabled=false;if(error)return T('Gagal, coba lagi');ya=!ya;n+=ya?1:-1;label();isi.querySelector('#n85').textContent=n;tandai(uid,ya)};
+   isi.querySelector('#m85p').onclick=()=>{const k=NXO.contact(nm,uid);save();render();rlClose();openChat(k)}}
+  const e=isi.querySelector('#e85');e&&(e.onclick=()=>{rlClose();sw(3)});
+  isi.querySelector('#sh85').onclick=async()=>{const url=(window.NX_API_BASE||location.origin)+'/#add='+nm;
+   try{if(navigator.share)await navigator.share({url});else{await navigator.clipboard.writeText(url);T('Tautan disalin')}}catch(x){}};
+  tab('v')
  }catch(x){isi.textContent='Profil gagal dimuat.'}}
 window.rlUser=profil;
 window.rlTagBuka=async u=>{const{data}=await sb().from('profiles').select('id').eq('username',u).maybeSingle();data?profil(data.id):T('@'+u+' tidak ditemukan')};
@@ -130,5 +145,5 @@ const baru=window.rlNew;window.rlNew=async(...a)=>{file=null;pakai=0;await baru(
  go.insertAdjacentHTML('afterend','<button class="btn g" id="d85s">Simpan draf</button>'+(d?'<button class="btn g" id="d85o">Buka draf</button>':''));
  q('#d85s').onclick=async()=>{if(!file)return T('Pilih video dulu');try{await db('readwrite',s=>s.put({file,cap:q('#rlcap').value},kunci('draf')));sheetX();T('Draf disimpan di perangkat ini')}catch(x){T('Draf gagal disimpan')}};
  if(d)q('#d85o').onclick=async()=>{pakai=1;q('#rlcap').value=d.cap;await window.rlPick({files:[d.file],value:''})}};
-document.head.insertAdjacentHTML('beforeend','<style>#rl .rlp{height:22px;background:linear-gradient(#0000 16px,#fff3 16px);display:flex;align-items:flex-end;touch-action:none;cursor:pointer}#rl .rlp i{height:6px}#rl .rlt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rl .rlr{gap:8px}#rl .rlfo{display:none}.ik85{width:auto;margin-left:8px;padding:3px 12px;border:1px solid #fff;border-radius:8px;background:none;color:#fff;font:700 12px inherit;vertical-align:middle}.ik85.ya{border-color:#fff6;background:#fff2}#pf85{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg,#031620);color:var(--tx,#fff)}#pf85 .h85{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}#pf85 .i85{flex:1;overflow:auto;text-align:center}#pf85 .a85{width:88px;height:88px;margin:8px auto;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:32px;background:var(--ac);color:#fff}#pf85 .a85 img{width:100%;height:100%;object-fit:cover}#pf85 .s85{display:flex;justify-content:space-around;margin:14px 0}#pf85 .s85 b{display:block;font-size:18px}#pf85 .btn{max-width:240px;margin:0 auto 14px}#pf85 .g85{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#pf85 .g85 p{grid-column:1/-1}#pf85 .g85 button{position:relative;padding:0;border:0;aspect-ratio:9/16;background:#000}#pf85 .g85 video{width:100%;height:100%;object-fit:cover;pointer-events:none}#pf85 .g85 small{position:absolute;left:6px;bottom:4px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>#rl .rlp{height:22px;background:linear-gradient(#0000 16px,#fff3 16px);display:flex;align-items:flex-end;touch-action:none;cursor:pointer}#rl .rlp i{height:6px}#rl .rlt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#rl .rlr{gap:8px}#rl .rlfo{display:none}.ik85{width:auto;margin-left:8px;padding:3px 12px;border:1px solid #fff;border-radius:8px;background:none;color:#fff;font:700 12px inherit;vertical-align:middle}.ik85.ya{border-color:#fff6;background:#fff2}#pf85{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg,#031620);color:var(--tx,#fff)}#pf85 .h85{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}#pf85 .i85{flex:1;overflow:auto;text-align:center}#pf85 .w85{max-width:860px;margin:0 auto;padding:8px 14px;text-align:left}#pf85 .t85{display:flex;gap:16px;align-items:flex-start}#pf85 .d85{flex:1;min-width:0}#pf85 .a85{flex:none;width:clamp(72px,18vw,128px);aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:36px;background:#7e57c2;color:#fff}#pf85 .a85 img{width:100%;height:100%;object-fit:cover}#pf85 h3{margin:0 0 6px;font-size:18px;overflow-wrap:anywhere}#pf85 h3 small{font-weight:400;font-size:13px;opacity:.65}#pf85 .s85{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}#pf85 p{margin:8px 0;font-size:13px}#pf85 .k85{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#pf85 .k85 button{width:auto;border:0;border-radius:99px;padding:8px 14px;background:#8883;color:inherit;font:600 13px inherit}#pf85 .k85 button.ut{background:var(--ac);color:#fff}#pf85 .tb85{display:flex;margin:10px 0 12px;border-bottom:1px solid #8883}#pf85 .tb85 button{width:auto;padding:10px 20px;border:0;border-bottom:2px solid transparent;background:none;color:inherit;font:600 14px inherit;opacity:.6}#pf85 .tb85 button.on{opacity:1;border-color:currentColor}#pf85 .g85{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}@media(min-width:600px){#pf85 .g85{grid-template-columns:repeat(auto-fill,180px)}}#pf85 .g85 p{grid-column:1/-1}#pf85 .g85 button{position:relative;width:100%;padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:#000}#pf85 .g85 video{width:100%;height:100%;object-fit:cover;pointer-events:none}#pf85 .g85 small{position:absolute;left:8px;bottom:6px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}</style>');
 })();
