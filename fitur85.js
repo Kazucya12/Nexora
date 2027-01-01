@@ -64,12 +64,19 @@ async function tayang(e){const s=e.querySelector('.v85');try{const t=()=>sb().fr
   await t().upsert({post_id:id(e),user_id:me().id},{onConflict:'post_id,user_id',ignoreDuplicates:true});
   const{count,error}=await t().select('*',{count:'exact',head:true}).eq('post_id',id(e));if(!error&&s)s.textContent='👁 '+count}catch(x){}}
 const lihat=new IntersectionObserver(es=>es.forEach(x=>{const e=x.target;clearTimeout(e.t85);if(x.intersectionRatio>=.6)e.t85=setTimeout(()=>e.isConnected&&tayang(e),3000)}),{threshold:[0,.6]});
+let auto=!!baca85('auto',false);
+const label=()=>{const b=q('#g85');if(b){b.textContent=auto?'Auto ✓':'Auto';b.setAttribute('aria-pressed',auto);b.setAttribute('aria-label','Gulir otomatis')}};
+// selesai: lanjut ke Reel berikutnya, atau muat ulang video supaya suaranya ikut mulai lagi
+function selesai(e){const n=e.nextElementSibling;
+ if(auto&&n&&!q('#sheet.on')&&!document.hidden)return n.scrollIntoView({behavior:'smooth'});
+ const v=video(e),bisu=v.muted;v.load();v.muted=bisu;v.play().catch(()=>{})}
 function pasang(){
  document.querySelectorAll('#rlf .rls:not([data-85])').forEach(e=>{e.dataset['85']=1;
   e.querySelector('.rlr').insertAdjacentHTML('beforeend','<button aria-label="Opsi lain"><span>⋯</span><small>Lainnya</small></button>');
   e.querySelector('.rlr').lastChild.onclick=()=>menu(e);
   e.querySelector('.rlcap').insertAdjacentHTML('afterbegin','<small class="v85"></small> ');
-  video(e).defaultPlaybackRate=video(e).playbackRate=laju;geser(e);tahan(e);lihat.observe(e)});
+  video(e).defaultPlaybackRate=video(e).playbackRate=laju;geser(e);tahan(e);lihat.observe(e);video(e).loop=false;video(e).onended=()=>selesai(e)});
+ const k=q('#rl .rlh');if(k&&!q('#g85')){k.insertAdjacentHTML('beforeend','<button class="rlb" id="g85" style="width:auto;padding:0 8px;font-size:12px"></button>');q('#g85').onclick=()=>{auto=!auto;tulis85('auto',auto);label();T(auto?'Gulir otomatis aktif':'Gulir otomatis mati')};label()}
  const h=q('#rl .rlh');if(h&&!q('#s85h')){h.insertAdjacentHTML('beforeend','<button class="rlb" id="s85h" aria-label="Reels tersimpan">🔖</button>');
   q('#s85h').onclick=()=>{const L=ambil('save');if(!L.length)return T('Belum ada Reel tersimpan');window.rlSimpanan=L;rlOpen();}}}
 new MutationObserver(pasang).observe(q('#app')||document.body,{childList:true,subtree:true});
