@@ -197,7 +197,7 @@ window.scomp=()=>{
  if(q('#story .sv.ed')){editorUI();return}
  const ch=q('#story .scp .chips');if(!ch)return;
  const f=ch.firstElementChild;if(SN.song&&f)f.classList.remove('on');
- const b=document.createElement('button');b.className='chip'+(SN.song?' on':'');b.textContent=SN.song?'🎵 Ganti lagu':'🎵 Pilih lagu';b.onclick=()=>openPicker();
+ const b=document.createElement('button');b.className='chip'+(SN.song?' on':'');b.textContent=SN.song?'🎵 Ganti lagu':'🔍 Cari lagu';b.onclick=()=>openPicker();
  ch.insertBefore(b,ch.firstChild);
  if(SN.song){
   const host=q('#story .svb');if(host)host.appendChild(pillEl(SN.song));
