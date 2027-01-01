@@ -16,7 +16,7 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+' jt':n>=1e4?(n/1e3).toFixed(1)+' rb':Str
 const vids=()=>[...document.querySelectorAll('#rlf .rls')];
 const vid=id=>{const e=$r('#rl-'+id);return e&&e.querySelector('video')};
 
-let tagar='',only=null,FL=new Set(),AV={};
+let kur=null,tagar='',only=null,FL=new Set(),AV={};
 const sv=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const IK={back:sv('M15 5l-7 7 7 7'),plus:sv('M12 5v14M5 12h14'),vol:sv('M11 5L6 9H3v6h3l5 4zM15 9a4 4 0 010 6M18 6a8 8 0 010 12'),mute:sv('M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6')};
 window.rlOpen=(mine,startId)=>{
@@ -35,23 +35,27 @@ window.rlClose=()=>{
  io&&io.disconnect();io=null;o.remove();cur=-1};
 
 async function load(startId){
- if(busy||end)return;busy=true;
+ if(busy||end)return;busy=true;let lagi=false;if(!R.length)kur=null;
  const box=$r('#rlf');if(box&&!R.length)box.innerHTML='<p class="rlmsg">Memuat…</p>';
  try{
   const sb=SB(),m=ME();
   let q=sb.from('posts').select('*,post_likes(count),post_comments(count)').like('media_path','%.reel').order('created_at',{ascending:false}).limit(N);
-  if(tagar)q=q.filter('caption','imatch','#'+tagar+'($|[^a-z0-9_])');
+  await window.rlSiap?.();
+  if(window.rlSimpanan){q=q.in('id',window.rlSimpanan)}
+  else if(tagar)q=q.filter('caption','imatch','#'+tagar+'($|[^a-z0-9_])');
   else if(only)q=q.eq('owner',only);
   else if(mineOnly)q=q.eq('owner',m.id);
   else if(window.rlTab=='ikut'){const f=await sb.from('follows').select('following').eq('follower',m.id);q=q.in('owner',(f.data||[]).map(x=>x.following))}
-  if(R.length)q=q.lt('created_at',R[R.length-1].created_at);
+  if(kur)q=q.lt('created_at',kur);
   const{data,error}=await q;if(error)throw error;
   end=data.length<N;
+  if(data.length)kur=data[data.length-1].created_at;
   if(startId&&!R.length&&!data.some(p=>p.id==startId)){const one=await sb.from('posts').select('*,post_likes(count),post_comments(count)').eq('id',startId).like('media_path','%.reel').maybeSingle();if(one.data)data.unshift(one.data)}
   if(data.length){const ow=[...new Set(data.map(p=>p.owner))];
    const[fo,av]=await Promise.all([sb.from('follows').select('following').eq('follower',m.id).in('following',ow),sb.from('profiles').select('id,avatar').in('id',ow)]);
    FL=new Set([...FL,...(fo.data||[]).map(x=>x.following)]);(av.data||[]).forEach(x=>AV[x.id]=x.avatar)}
   if(window.rlTab=='trend'&&!mineOnly&&!tagar){data.sort((a,b)=>((b.post_likes[0]||{}).count||0)-((a.post_likes[0]||{}).count||0));end=true}
+  if(window.rlSaring){const n=data.length;data.splice(0,n,...window.rlSaring(data,!mineOnly&&!tagar&&!only&&!window.rlSimpanan&&window.rlTab!='trend',FL));lagi=n&&!data.length&&!end}
   const fresh=[];
   if(data.length){
    const[l,u]=await Promise.all([
@@ -62,14 +66,14 @@ async function load(startId){
    data.forEach((p,i)=>{const r={...p,url:u.data&&u.data[i]&&u.data[i].signedUrl,liked:liked.has(p.id),
     nl:p.post_likes[0]?p.post_likes[0].count:0,nc:p.post_comments[0]?p.post_comments[0].count:0};R.push(r);fresh.push(r)})}
   const f=$r('#rlf');if(!f)return;
-  if(!R.length){f.innerHTML=`<p class="rlmsg">${tagar?'Belum ada Reel dengan #'+tagar+'.':mineOnly?'Kamu belum mengunggah Reel.':'Belum ada Reel. Jadilah yang pertama!'}<br><button class="rlpill" onclick="rlNew()">＋ Buat Reel</button></p>`;return}
+  if(!R.length&&!lagi){f.innerHTML=`<p class="rlmsg">${tagar?'Belum ada Reel dengan #'+tagar+'.':mineOnly?'Kamu belum mengunggah Reel.':'Belum ada Reel. Jadilah yang pertama!'}<br><button class="rlpill" onclick="rlNew()">＋ Buat Reel</button></p>`;return}
   if(f.querySelector('.rlmsg'))f.innerHTML='';
   f.insertAdjacentHTML('beforeend',fresh.map(item).join(''));
   const all=vids();fresh.forEach(r=>{const e=$r('#rl-'+r.id);e&&io&&io.observe(e)});
   if(startId){const e=$r('#rl-'+startId);e&&e.scrollIntoView()}
   if(cur<0&&all.length)activate(0)}
  catch(e){const f=$r('#rlf');if(f&&!R.length)f.innerHTML='<p class="rlmsg">Reels gagal dimuat.<br><small>Pastikan feed-online.sql sudah dijalankan dan bucket "posts" bisa diakses.</small></p>';else T('Gagal memuat Reels')}
- finally{busy=false}}
+ finally{busy=false;if(lagi&&$r('#rlf'))load(startId)}}
 
 const item=p=>`<section class="rls" id="rl-${p.id}">
 <video playsinline loop preload="auto" ${M?'muted':''} data-s="${h(p.url)}" onloadedmetadata="rlMeta(this)" onerror="this.parentNode.classList.add('err')" ontimeupdate="rlTime(this)"></video>
@@ -288,7 +292,7 @@ window.rlPost=async()=>{
   let{error}=await sb.storage.from('posts').upload(path,pick,{contentType:pick.type||'video/mp4'});if(error)throw error;
   ({error}=await sb.from('posts').insert({owner:m.id,media_path:path,caption:capTag($r('#rlcap').value.trim())||null}));
   if(error){await sb.storage.from('posts').remove([path]);throw error}
-  sheetX();T('Reel dibagikan');
+  sheetX();T('Reel dibagikan');window.rlDrafSelesai?.();
   if($r('#rl'))rlOpen(mineOnly);else rlOpen()}
  catch(e){btn.disabled=false;btn.textContent='Bagikan';T('Gagal mengunggah: '+((e&&e.message)||'tidak diketahui'))}};
 
